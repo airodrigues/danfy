@@ -2,9 +2,36 @@ import { X509Certificate } from "node:crypto";
 import { XMLSerializer } from "@xmldom/xmldom";
 import { C14nCanonicalization, ExclusiveCanonicalization, findAncestorNs, SignedXml } from "xml-crypto";
 import { DanfyError } from "../errors.js";
+import { cnpjsDoCertificado } from "./icp-san.js";
 import type { TrustStore } from "./trust-store.js";
 
-export type MotivoAssinatura = "AUSENTE" | "REFERENCIA" | "DIGEST" | "ASSINATURA" | "CADEIA" | "VALIDADE";
+export type MotivoAssinatura =
+  | "AUSENTE"
+  | "REFERENCIA"
+  | "DIGEST"
+  | "ASSINATURA"
+  | "CADEIA"
+  | "VALIDADE"
+  | "SIGNATARIO";
+
+/** Quem pode assinar: o CNPJ do titular do certificado final (SAN ICP-Brasil 2.16.76.1.3.3). */
+export interface SignerPolicy {
+  nome: string;
+  cnpjs: readonly string[];
+}
+
+/**
+ * Signatário do Sistema Nacional NFS-e. CNPJ extraído em 2026-11-07 do SubjectAltName
+ * (otherName 2.16.76.1.3.3) dos certificados finais das 4 NFS-e reais de `fixtures-private/`
+ * (2 de produção, tpAmb=1, e 2 de homologação, tpAmb=2): o mesmo CNPJ nos dois ambientes
+ * (SERPRO, que também consta no OU do subject). Emissor: AC SERPRO Final SSL.
+ */
+export const SIGNATARIO_SISTEMA_NACIONAL_NFSE: SignerPolicy = Object.freeze({
+  nome: "Sistema Nacional NFS-e",
+  cnpjs: Object.freeze(["33683111000107"]),
+});
+
+const CNPJ_RE = /^\d{14}$/;
 
 const DSIG = "http://www.w3.org/2000/09/xmldsig#";
 
@@ -245,7 +272,12 @@ function verificarCadeia(leaf: X509Certificate, store: TrustStore, at: Date): vo
  * e a cadeia do certificado signatário até uma raiz do `store`, com validade em `opts.at`.
  * Lança `ASSINATURA_INVALIDA` com `detalhes.motivo`.
  */
-export function verifySignature(doc: Document, target: Element, store: TrustStore, opts: { at: Date }): void {
+export function verifySignature(
+  doc: Document,
+  target: Element,
+  store: TrustStore,
+  opts: { at: Date; signer: SignerPolicy },
+): void {
   // 1. Identidade do alvo: Id bem formado e único no documento inteiro.
   if (target.ownerDocument !== doc || target.nodeType !== 1) falha("REFERENCIA");
   const id = target.getAttribute("Id") ?? "";
@@ -303,4 +335,19 @@ export function verifySignature(doc: Document, target: Element, store: TrustStor
 
   // 7. Cadeia ICP-Brasil (ou do store dado) e validade em opts.at.
   verificarCadeia(verificado.cert, store, opts.at);
+
+  // 8. Titular do certificado: CNPJ (SAN otherName 2.16.76.1.3.3) tem que estar na política.
+  verificarSignatario(verificado.cert, opts.signer);
+}
+
+function verificarSignatario(cert: X509Certificate, politica: SignerPolicy): void {
+  if (!politica || !Array.isArray(politica.cnpjs) || politica.cnpjs.length === 0) falha("SIGNATARIO");
+  let cnpjs: string[];
+  try {
+    cnpjs = cnpjsDoCertificado(cert);
+  } catch {
+    falha("SIGNATARIO");
+  }
+  // Exatamente um CNPJ, com 14 dígitos, e presente na lista da política.
+  if (cnpjs.length !== 1 || !CNPJ_RE.test(cnpjs[0]!) || !politica.cnpjs.includes(cnpjs[0]!)) falha("SIGNATARIO");
 }

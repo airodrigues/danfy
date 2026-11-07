@@ -17,7 +17,20 @@ export interface TestCaOptions {
   rootCn?: string;
   /** Emite o certificado final com outro certificado (ex.: um certificado final, não-CA) em vez da raiz. */
   issuedBy?: { certPem: string; keyPem: string };
+  /** Atalho: SAN do certificado final com otherName ICP-Brasil 2.16.76.1.3.3 (CNPJ) = este valor. */
+  leafCnpj?: string;
+  /** SAN do certificado final com estes otherNames (OID, valor e tipo ASN.1 do valor). */
+  leafOtherNames?: OtherName[];
 }
+
+export interface OtherName {
+  oid: string;
+  value: string;
+  /** Tipo universal ASN.1 do valor (padrão OCTET STRING, como nos certificados ICP-Brasil reais). */
+  tipo?: "octet" | "utf8" | "printable" | "integer";
+}
+
+export const OID_ICP_CNPJ = "2.16.76.1.3.3";
 
 export interface TestCa {
   store: TrustStore;
@@ -52,6 +65,7 @@ function makeCert(
   selfKey: forge.pki.rsa.PrivateKey,
   validade: Validade,
   ca: boolean,
+  otherNames: OtherName[] = [],
 ): forge.pki.Certificate {
   const cert = forge.pki.createCertificate();
   cert.publicKey = publicKey;
@@ -65,12 +79,34 @@ function makeCert(
   ];
   cert.setSubject(subject);
   cert.setIssuer(signer ? signer.subject : subject);
-  cert.setExtensions([
+  const exts: object[] = [
     { name: "basicConstraints", cA: ca, critical: true },
     { name: "keyUsage", keyCertSign: ca, cRLSign: ca, digitalSignature: !ca, critical: true },
-  ]);
+  ];
+  if (otherNames.length > 0) exts.push({ id: "2.5.29.17", value: sanDer(otherNames) });
+  cert.setExtensions(exts);
   cert.sign(signer ? signer.key : selfKey, forge.md.sha256.create());
   return cert;
+}
+
+/** GeneralNames DER (string binária forge) só com otherNames, no formato ICP-Brasil. */
+function sanDer(names: OtherName[]): string {
+  const { asn1 } = forge;
+  const tipos = { octet: asn1.Type.OCTETSTRING, utf8: asn1.Type.UTF8, printable: asn1.Type.PRINTABLESTRING, integer: asn1.Type.INTEGER };
+  const gn = asn1.create(
+    asn1.Class.UNIVERSAL,
+    asn1.Type.SEQUENCE,
+    true,
+    names.map((n) =>
+      asn1.create(asn1.Class.CONTEXT_SPECIFIC, 0, true, [
+        asn1.create(asn1.Class.UNIVERSAL, asn1.Type.OID, false, asn1.oidToDer(n.oid).getBytes()),
+        asn1.create(asn1.Class.CONTEXT_SPECIFIC, 0, true, [
+          asn1.create(asn1.Class.UNIVERSAL, tipos[n.tipo ?? "octet"], false, n.value),
+        ]),
+      ]),
+    ),
+  );
+  return asn1.toDer(gn).getBytes();
 }
 
 /** CA de teste (raiz + certificado final) para assinar XML sinteticamente. */
@@ -91,6 +127,7 @@ export function createTestCa(opts: TestCaOptions = {}): TestCa {
     leafKeys.privateKey,
     opts.leaf ?? PADRAO_LEAF,
     false,
+    [...(opts.leafOtherNames ?? []), ...(opts.leafCnpj ? [{ oid: OID_ICP_CNPJ, value: opts.leafCnpj }] : [])],
   );
   const rootPem = forge.pki.certificateToPem(root);
   const leafPem = forge.pki.certificateToPem(leaf);

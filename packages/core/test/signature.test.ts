@@ -6,9 +6,9 @@ import { loadXml } from "../src/xml/load.js";
 import { NFSE_NS, q, text } from "../src/xml/query.js";
 import { detectDocument } from "../src/detect.js";
 import { loadIcpBrasilTrustStore, type TrustStore } from "../src/validation/trust-store.js";
-import { verifySignature } from "../src/validation/signature.js";
+import { SIGNATARIO_SISTEMA_NACIONAL_NFSE, verifySignature, type SignerPolicy } from "../src/validation/signature.js";
 import { hasPrivateFixtures, listPrivateNfse } from "./helpers/fixtures.js";
-import { createTestCa } from "./helpers/test-ca.js";
+import { createTestCa, OID_ICP_CNPJ } from "./helpers/test-ca.js";
 
 const DSIG = "http://www.w3.org/2000/09/xmldsig#";
 const CH = "3".repeat(50);
@@ -20,7 +20,11 @@ const sintetico = (extra = "") =>
   `<NFSe xmlns="${NFSE_NS}" versao="1.01"><infNFSe Id="${ID}"><xLocEmi>SEGREDO-VALOR</xLocEmi>` +
   `<valores><vLiq>100.00</vLiq></valores>${extra}<DPS versao="1.01"><infDPS Id="DPS${"4".repeat(42)}"><tpAmb>2</tpAmb></infDPS></DPS></infNFSe></NFSe>`;
 
-const ca = createTestCa();
+const CNPJ_TESTE = "11222333000181";
+const POL_TESTE: SignerPolicy = { nome: "Teste", cnpjs: [CNPJ_TESTE] };
+const NACIONAL = SIGNATARIO_SISTEMA_NACIONAL_NFSE;
+// SAN no formato ICP-Brasil: outros otherNames (CPF/nome do responsável etc.) antes do CNPJ.
+const ca = createTestCa({ leafOtherNames: [{ oid: "2.16.76.1.3.4", value: "0".repeat(45) }], leafCnpj: CNPJ_TESTE });
 const assinado = ca.signXml(sintetico(), ID);
 
 function motivoDe(fn: () => void): string {
@@ -40,10 +44,16 @@ function motivoDe(fn: () => void): string {
   throw new Error("não lançou");
 }
 
-function verificar(xml: string, store: TrustStore, at = AT, alvo?: (doc: Document) => Element): void {
+function verificar(
+  xml: string,
+  store: TrustStore,
+  at = AT,
+  alvo?: (doc: Document) => Element,
+  signer: SignerPolicy = POL_TESTE,
+): void {
   const doc = loadXml(xml, { maxBytes: MAX });
   const target = alvo ? alvo(doc) : detectDocument(doc).infNFSe;
-  verifySignature(doc, target, store, { at });
+  verifySignature(doc, target, store, { at, signer });
 }
 
 function elementos(doc: Document, ns: string, nome: string): Element[] {
@@ -78,7 +88,7 @@ describe.skipIf(!hasPrivateFixtures)("verifySignature com NFS-e reais", () => {
     for (const n of lista) {
       const doc = loadXml(n.xml, { maxBytes: MAX });
       const { infNFSe } = detectDocument(doc);
-      expect(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe) }), n.name).not.toThrow();
+      expect(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe), signer: NACIONAL }), n.name).not.toThrow();
     }
   });
 
@@ -90,7 +100,7 @@ describe.skipIf(!hasPrivateFixtures)("verifySignature com NFS-e reais", () => {
       const vLiq = elementos(doc, NFSE_NS, "vLiq")[0];
       expect(vLiq).toBeDefined();
       vLiq!.textContent = "999999.99";
-      expect(motivoDe(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe) }))).toBe("DIGEST");
+      expect(motivoDe(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe), signer: NACIONAL }))).toBe("DIGEST");
     }
   });
 
@@ -98,7 +108,16 @@ describe.skipIf(!hasPrivateFixtures)("verifySignature com NFS-e reais", () => {
     const n = listPrivateNfse()[0]!;
     const doc = loadXml(n.xml, { maxBytes: MAX });
     const { infNFSe } = detectDocument(doc);
-    expect(motivoDe(() => verifySignature(doc, infNFSe, ca.store, { at: dhProc(doc, infNFSe) }))).toBe("CADEIA");
+    expect(motivoDe(() => verifySignature(doc, infNFSe, ca.store, { at: dhProc(doc, infNFSe), signer: NACIONAL }))).toBe("CADEIA");
+  });
+
+  it("NFS-e real com política de outro CNPJ → SIGNATARIO", () => {
+    const n = listPrivateNfse()[0]!;
+    const doc = loadXml(n.xml, { maxBytes: MAX });
+    const { infNFSe } = detectDocument(doc);
+    const store = loadIcpBrasilTrustStore();
+    const outra: SignerPolicy = { nome: "Outro", cnpjs: [CNPJ_TESTE] };
+    expect(motivoDe(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe), signer: outra }))).toBe("SIGNATARIO");
   });
 
   it("NFS-e real fora da validade do certificado → VALIDADE", () => {
@@ -106,7 +125,7 @@ describe.skipIf(!hasPrivateFixtures)("verifySignature com NFS-e reais", () => {
     const doc = loadXml(n.xml, { maxBytes: MAX });
     const { infNFSe } = detectDocument(doc);
     const store = loadIcpBrasilTrustStore();
-    expect(motivoDe(() => verifySignature(doc, infNFSe, store, { at: new Date("2050-01-01T00:00:00Z") }))).toBe("VALIDADE");
+    expect(motivoDe(() => verifySignature(doc, infNFSe, store, { at: new Date("2050-01-01T00:00:00Z"), signer: NACIONAL }))).toBe("VALIDADE");
   });
 });
 
@@ -136,7 +155,8 @@ describe("verifySignature sintético", () => {
   });
 
   it("assinado pela CA de teste e verificado com o trust store ICP → CADEIA", () => {
-    expect(motivoDe(() => verificar(assinado, loadIcpBrasilTrustStore()))).toBe("CADEIA");
+    // A cadeia é conferida antes do signatário: mesmo com a política nacional, o motivo é CADEIA.
+    expect(motivoDe(() => verificar(assinado, loadIcpBrasilTrustStore(), AT, undefined, NACIONAL))).toBe("CADEIA");
   });
 
   it("assinado por outra CA de teste → CADEIA", () => {
@@ -254,7 +274,7 @@ describe("verifySignature sintético", () => {
       return (n as unknown) === doc ? assinado : orig.call(this, n, ...r);
     });
     try {
-      expect(motivoDe(() => verifySignature(doc, infNFSe, ca.store, { at: AT }))).toBe("REFERENCIA");
+      expect(motivoDe(() => verifySignature(doc, infNFSe, ca.store, { at: AT, signer: POL_TESTE }))).toBe("REFERENCIA");
     } finally {
       spy.mockRestore();
     }
@@ -350,5 +370,43 @@ describe("verifySignature sintético", () => {
 
   it("target que não é o infNFSe da NFSe (ex.: infDPS sem Signature irmã) → AUSENTE", () => {
     expect(motivoDe(() => verificar(assinado, ca.store, AT, (d) => q(q(d.documentElement, "infNFSe")!, "DPS/infDPS")!))).toBe("AUSENTE");
+  });
+
+  it("certificado com SAN ICP de outro CNPJ, cadeia válida → SIGNATARIO", () => {
+    expect(motivoDe(() => verificar(assinado, ca.store, AT, undefined, NACIONAL))).toBe("SIGNATARIO");
+  });
+
+  it("o mesmo certificado com o CNPJ dele na política → passa", () => {
+    expect(() => verificar(assinado, ca.store, AT, undefined, { nome: "X", cnpjs: ["00000000000191", CNPJ_TESTE] })).not.toThrow();
+  });
+
+  it("política vazia → SIGNATARIO", () => {
+    expect(motivoDe(() => verificar(assinado, ca.store, AT, undefined, { nome: "Vazia", cnpjs: [] }))).toBe("SIGNATARIO");
+  });
+
+  describe("SAN do certificado final", () => {
+    const signer = { nome: "T", cnpjs: [CNPJ_TESTE, "1122233300018"] };
+    const caso = (opts: Parameters<typeof createTestCa>[0]) => {
+      const c = createTestCa(opts);
+      return () => verificar(c.signXml(sintetico(), ID), c.store, AT, undefined, signer);
+    };
+    it("sem SAN → SIGNATARIO", () => {
+      expect(motivoDe(caso({}))).toBe("SIGNATARIO");
+    });
+    it("SAN só com outros otherNames ICP (o CNPJ como CPF 2.16.76.1.3.1) → SIGNATARIO", () => {
+      expect(motivoDe(caso({ leafOtherNames: [{ oid: "2.16.76.1.3.1", value: CNPJ_TESTE }] }))).toBe("SIGNATARIO");
+    });
+    it("dois CNPJs no SAN → SIGNATARIO", () => {
+      expect(motivoDe(caso({ leafOtherNames: [{ oid: OID_ICP_CNPJ, value: "00000000000191" }], leafCnpj: CNPJ_TESTE }))).toBe("SIGNATARIO");
+    });
+    it("CNPJ sem 14 dígitos, mesmo listado na política → SIGNATARIO", () => {
+      expect(motivoDe(caso({ leafCnpj: "1122233300018" }))).toBe("SIGNATARIO");
+    });
+    it("valor do CNPJ com tipo ASN.1 inesperado (INTEGER) → SIGNATARIO", () => {
+      expect(motivoDe(caso({ leafOtherNames: [{ oid: OID_ICP_CNPJ, value: CNPJ_TESTE, tipo: "integer" }] }))).toBe("SIGNATARIO");
+    });
+    it("CNPJ em UTF8String → passa", () => {
+      expect(caso({ leafOtherNames: [{ oid: OID_ICP_CNPJ, value: CNPJ_TESTE, tipo: "utf8" }] })).not.toThrow();
+    });
   });
 });
