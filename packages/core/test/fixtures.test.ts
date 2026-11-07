@@ -29,4 +29,12 @@ describe.skipIf(!hasPrivateFixtures)("fixtures privadas", () => {
   it("exatamente 1 item com evento", () => {
     expect(notas.filter((n) => n.evento !== undefined)).toHaveLength(1);
   });
+  it("chaves têm 50 dígitos", () => {
+    for (const n of notas) expect(n.chave, n.name).toMatch(/^\d{50}$/);
+  });
+  it("evento corresponde à chave da nota", () => {
+    const n = notas.find((x) => x.evento !== undefined);
+    const ch = /<chNFSe>\s*(\d{50})\s*<\/chNFSe>/.exec(n?.evento ?? "")?.[1];
+    expect(ch).toBe(n?.chave);
+  });
 });
