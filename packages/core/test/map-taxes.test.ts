@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mapDanfse } from "../src/documents/danfse/map.js";
-import { buildInfNFSe, NFSE_DEFAULTS } from "./helpers/nfse-builder.js";
+import { CONJUNTOS_XSD, validarEm } from "../src/validation/xsd.js";
+import { buildInfNFSe, buildNfseXml, NFSE_DEFAULTS } from "./helpers/nfse-builder.js";
 
 const map = (o: Parameters<typeof buildInfNFSe>[0] = {}) => mapDanfse(buildInfNFSe(o));
 const D = NFSE_DEFAULTS;
@@ -77,6 +78,34 @@ describe("ISSQN (Nota 4)", () => {
     expect(m.calcBM).toBe("R$ 4,00");
     expect(m.totDedRed).toBe("R$ 3,00"); // vDR + vCalcReeRepRes (0.00)
     expect(m.tpRetISSQN).toBe("Retido pelo Tomador");
+  });
+});
+
+describe("Total Deduções/Reduções no leiaute 2026-10-20", () => {
+  const B = {
+    leiaute: "2026-10-20" as const,
+    vAjusteBCISSQN: "3.00",
+    valoresNFSe: { ...D.valoresNFSe, vCalcAjusteBCISSQN: "3.00" },
+    ibscbs: { ...D.ibscbs!, vCalcAjusteBCIBSCBS: "1.50", vCalcAjusteBCLocImoveis: "2.25" },
+  };
+  it("a NFS-e sintética do leiaute novo valida no conjunto 2026-10-20 (e não no 2026-02-09)", async () => {
+    expect(CONJUNTOS_XSD[0].nome).toBe("pr-20261020");
+    expect(await validarEm(buildNfseXml(B), "nfse-1.01", CONJUNTOS_XSD[0])).toEqual([]);
+    expect((await validarEm(buildNfseXml(B), "nfse-1.01", CONJUNTOS_XSD[1])).length).toBeGreaterThan(0);
+  });
+  it("totDedRed = vAjusteBCISSQN (ou vCalcAjusteBCISSQN) + vCalcAjusteBCIBSCBS + vCalcAjusteBCLocImoveis", () => {
+    expect(map(B).totDedRed).toBe("R$ 6,75");
+    expect(map({ ...B, vAjusteBCISSQN: undefined }).totDedRed).toBe("R$ 6,75"); // valor calculado
+    expect(map({ ...B, vAjusteBCISSQN: undefined, valoresNFSe: D.valoresNFSe }).totDedRed).toBe("R$ 3,75");
+    expect(map({ leiaute: "2026-10-20", ibscbs: { ...D.ibscbs!, vCalcReeRepRes: undefined } }).totDedRed).toBe("-");
+  });
+  it("exclRedBC soma o ajuste de BC do IBS/CBS do leiaute novo", () => {
+    // vCalcAjusteBCIBSCBS 1,50 + vCalcAjusteBCLocImoveis 2,25 + vISSQN 20,00 + vPis 6,50 + vCofins 30,00
+    expect(map(B).exclRedBC).toBe("R$ 60,25");
+  });
+  it("leiaute 2026-02-09 continua lendo vDR", () => {
+    expect(map({ vDR: "3.00" }).totDedRed).toBe("R$ 3,00");
+    expect(map({ valoresNFSe: { ...D.valoresNFSe, vCalcDR: "4.00" } }).totDedRed).toBe("R$ 4,00");
   });
 });
 

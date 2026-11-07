@@ -58,14 +58,33 @@ function servico({ nfse, dps }: Ctx) {
   };
 }
 
+/**
+ * Dedução/redução da BC do ISSQN (NT 2.4.5, "vDR ou vCalcDR").
+ *   Leiaute 2026-02-09: DPS/infDPS/valores/vDedRed/vDR, senão infNFSe/valores/vCalcDR.
+ *   Leiaute 2026-10-20: DPS/infDPS/valores/vAjusteBC/vAjusteBCISSQN (valor padrão declarado), senão
+ *   infNFSe/valores/vCalcAjusteBCISSQN (valor do ajuste calculado pelo Sistema Nacional).
+ * Percentuais (pDR, pAjusteBCISSQN) não entram: o total é monetário e o valor calculado já os reflete.
+ */
+function deducaoIssqn({ nfse, dps }: Ctx): bigint | undefined {
+  return cents(dps, "valores/vDedRed/vDR") ?? cents(nfse, "valores/vCalcDR") ??
+    cents(dps, "valores/vAjusteBC/vAjusteBCISSQN") ?? cents(nfse, "valores/vCalcAjusteBCISSQN");
+}
+
+/**
+ * Ajuste da BC do IBS/CBS (NT 2.4.5, "vCalcReeRepRes").
+ *   Leiaute 2026-02-09: infNFSe/IBSCBS/valores/vCalcReeRepRes.
+ *   Leiaute 2026-10-20: infNFSe/IBSCBS/valores/vCalcAjusteBCIBSCBS (reembolso/repasse/ressarcimento, sucessor de
+ *   vCalcReeRepRes) + infNFSe/IBSCBS/valores/vCalcAjusteBCLocImoveis (ajuste de locação de imóveis, item 99.03).
+ */
+function ajusteBcIbsCbs(nfse: Element): bigint | undefined {
+  const v = q(nfse, "IBSCBS/valores");
+  return cents(v, "vCalcReeRepRes") ?? sumCents(cents(v, "vCalcAjusteBCIBSCBS"), cents(v, "vCalcAjusteBCLocImoveis"));
+}
+
 function issqn({ nfse, dps }: Ctx) {
   const tribMun = dps ? q(dps, "valores/trib/tribMun") : null;
   const valores = q(nfse, "valores");
   const tribISSQN = t(tribMun, "tribISSQN");
-  // Leiaute 2026-10-20 renomeia vCalcReeRepRes para vCalcAjusteBCIBSCBS e vCalcDR para vCalcAjusteBCISSQN.
-  const vCalcReeRepRes = cents(nfse, "IBSCBS/valores/vCalcReeRepRes") ??
-    cents(nfse, "IBSCBS/valores/vCalcAjusteBCIBSCBS");
-  const vDR = cents(dps, "valores/vDedRed/vDR") ?? cents(valores, "vCalcDR") ?? cents(valores, "vCalcAjusteBCISSQN");
   return {
     // Nota 4: tribISSQN = 4 (não incidência) ou grupo tribMun ausente.
     issqnNaoSujeito: tribMun === null || tribISSQN === "4",
@@ -78,7 +97,7 @@ function issqn({ nfse, dps }: Ctx) {
     nProcesso: txt(t(tribMun, "exigSusp/nProcesso"), LIMITES.nProcesso),
     tpBM: descricao("tpBM", t(valores, "tpBM"), LIMITES.tpBM),
     calcBM: fmtMoney(cents(valores, "vCalcBM") ?? cents(tribMun, "BM/vRedBCBM")),
-    totDedRed: fmtMoney(sumCents(vDR, vCalcReeRepRes)),
+    totDedRed: fmtMoney(sumCents(deducaoIssqn({ nfse, dps }), ajusteBcIbsCbs(nfse))),
     vDescIncondISSQN: money(dps, "valores/vDescCondIncond/vDescIncond"),
     vBC: money(valores, "vBC"),
     pAliqAplic: pct(valores, "pAliqAplic"),
@@ -120,7 +139,7 @@ function ibsCbs({ nfse, dps }: Ctx) {
   const pc = dps ? q(dps, "valores/trib/tribFed/piscofins") : null;
   const exclRedBC = sumCents(
     cents(dps, "valores/vDescCondIncond/vDescIncond"),
-    cents(val, "vCalcReeRepRes") ?? cents(val, "vCalcAjusteBCIBSCBS"),
+    ajusteBcIbsCbs(nfse),
     cents(nfse, "valores/vISSQN"),
     cents(pc, "vPis"),
     cents(pc, "vCofins"),

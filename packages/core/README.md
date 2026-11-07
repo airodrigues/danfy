@@ -21,4 +21,6 @@ si em formatação (`R$`, espaço antes de `%`, máscara de telefone e de códig
 
 Leiautes: as notas de produção seguem os esquemas 2026-02-09 e as de homologação os de 2026-10-20 (produção restrita).
 Onde o leiaute novo mudou o caminho (`finNFSe`, `CST`/`cClassTrib` sem `gIBSCBS`, `imovel/gUnidImob/inscImobFisc`,
-`vCalcAjusteBCIBSCBS`, `vCalcAjusteBCISSQN`), o mapeamento lê o caminho da NT e, na falta dele, o do leiaute novo.
+`vCalcAjusteBCIBSCBS` + `vCalcAjusteBCLocImoveis`, `vAjusteBC/vAjusteBCISSQN` ou `vCalcAjusteBCISSQN` para Total
+Deduções/Reduções), o mapeamento lê o caminho da NT e, na falta dele, o do leiaute novo (caminhos exatos em
+`src/documents/danfse/map-taxes.ts`).

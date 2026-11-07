@@ -1,7 +1,7 @@
 // Prestador, tomador, destinatário e intermediário (NT-008 v1.02, item 2.4.5 e Notas 2 e 3).
 
 import { DASH } from "../../format/money.js";
-import { fmtDoc, truncate } from "../../format/text.js";
+import { fmtCep, fmtDoc, truncate } from "../../format/text.js";
 import { getMunicipio, ufFromCMun } from "../../reference/ibge.js";
 import { q } from "../../xml/query.js";
 import { type DanfseModel, type DanfsePessoa, type DanfsePrestador, type DestinatarioModo, LIMITES } from "./model.js";
@@ -11,12 +11,6 @@ export type PartiesSlice = Pick<
   DanfseModel,
   "prestador" | "tomador" | "destinatario" | "destinatarioModo" | "intermediario"
 >;
-
-/** CEP no formato da NT (item 2.4.5, "nn.nnn-nnn"). */
-export function fmtCepNt(cep: string): string {
-  const d = cep.replace(/\D/g, "");
-  return d.length === 8 ? `${d.slice(0, 2)}.${d.slice(2, 5)}-${d.slice(5)}` : cep;
-}
 
 interface Endereco {
   cMun?: string;
@@ -34,7 +28,7 @@ function local(e: Endereco | null): Pick<DanfsePessoa, "municipioUf" | "ibgeCep"
   let ibgeCep = DASH;
   if (e.cMun) {
     mun = municipioUf(e.cMun);
-    ibgeCep = `${e.cMun} / ${e.CEP ? fmtCepNt(e.CEP) : DASH}`;
+    ibgeCep = `${e.cMun} / ${e.CEP ? fmtCep(e.CEP) : DASH}`;
   } else if (e.ext) {
     const cidade = t(e.ext, "xCidade");
     const prov = t(e.ext, "xEstProvReg");

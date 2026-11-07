@@ -15,10 +15,11 @@ export function fmtCpf(s: string): string {
   return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
 }
 
+/** CEP no formato da NT-008 (item 2.4.5): "nn.nnn-nnn". */
 export function fmtCep(s: string): string {
   const d = digits(s);
   if (d.length !== 8) return s;
-  return `${d.slice(0, 5)}-${d.slice(5)}`;
+  return `${d.slice(0, 2)}.${d.slice(2, 5)}-${d.slice(5)}`;
 }
 
 /** CNPJ, CPF ou NIF (nessa ordem); cNaoNIF ou ausente → DASH. */

@@ -58,7 +58,7 @@ describe("texto", () => {
     expect(fmtCnpj("123")).toBe("123");
     expect(fmtCpf("12345678901")).toBe("123.456.789-01");
     expect(fmtCpf("1234")).toBe("1234");
-    expect(fmtCep("01310100")).toBe("01310-100");
+    expect(fmtCep("01310100")).toBe("01.310-100");
     expect(fmtCep("123")).toBe("123");
   });
   it("fmtDoc", () => {

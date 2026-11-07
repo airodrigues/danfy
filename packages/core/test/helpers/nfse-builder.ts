@@ -27,6 +27,12 @@ export interface PessoaOpts {
 }
 
 export interface NfseFixtureOpts {
+  /**
+   * Conjunto de esquemas: "2026-02-09" (padrão, notas de produção) ou "2026-10-20" (produção restrita/homologação):
+   * finNFSe em infDPS, cNBS antes de xDescServ, vAjusteBC no lugar de vDedRed, CST/cClassTrib direto em
+   * IBSCBS/valores/trib e vCalcAjusteBC* no lugar de vCalcDR/vCalcReeRepRes. Campos de um conjunto são ignorados no outro.
+   */
+  leiaute: "2026-02-09" | "2026-10-20";
   chave: string;
   tpAmb: "1" | "2";
   ambGer: "1" | "2";
@@ -66,6 +72,8 @@ export interface NfseFixtureOpts {
   vDescIncond?: string;
   vDescCond?: string;
   vDR?: string;
+  /** Leiaute 2026-10-20: DPS/infDPS/valores/vAjusteBC/vAjusteBCISSQN. */
+  vAjusteBCISSQN?: string;
   /** null omite o grupo tribMun (estrutura fora do XSD, usada só no teste da Nota 4). */
   tribMun: {
     tribISSQN: string;
@@ -85,10 +93,13 @@ export interface NfseFixtureOpts {
   totTrib:
     | { vTotTribFed: string; vTotTribEst: string; vTotTribMun: string }
     | { pTotTribFed: string; pTotTribEst: string; pTotTribMun: string }
+    | { pTotTribSN: string }
     | "indTotTrib"
     | null;
   valoresNFSe: {
     vCalcDR?: string;
+    /** Leiaute 2026-10-20. */
+    vCalcAjusteBCISSQN?: string;
     tpBM?: string;
     vCalcBM?: string;
     vBC?: string;
@@ -104,6 +115,9 @@ export interface NfseFixtureOpts {
     xLocalidadeIncid: string;
     vBC: string;
     vCalcReeRepRes?: string;
+    /** Leiaute 2026-10-20. */
+    vCalcAjusteBCLocImoveis?: string;
+    vCalcAjusteBCIBSCBS?: string;
     pIBSUF: string;
     pRedAliqUF?: string;
     pAliqEfetUF: string;
@@ -132,6 +146,7 @@ export interface NfseFixtureOpts {
 }
 
 export const NFSE_DEFAULTS: NfseFixtureOpts = {
+  leiaute: "2026-02-09",
   chave: "35503082123456780001950000000000012326100000000001",
   tpAmb: "1",
   ambGer: "2",
@@ -227,6 +242,7 @@ function pessoa(p: PessoaOpts, comIM = true): string {
 function totTrib(t: NfseFixtureOpts["totTrib"]): string {
   if (t === null) return "";
   if (t === "indTotTrib") return grp("totTrib", el("indTotTrib", "0"));
+  if ("pTotTribSN" in t) return grp("totTrib", el("pTotTribSN", t.pTotTribSN));
   if ("vTotTribFed" in t) {
     return grp("totTrib", grp("vTotTrib", el("vTotTribFed", t.vTotTribFed) + el("vTotTribEst", t.vTotTribEst) +
       el("vTotTribMun", t.vTotTribMun)));
@@ -245,6 +261,9 @@ const SIGNATURE =
 
 export function buildNfseXml(o: Partial<NfseFixtureOpts> = {}): string {
   const x: NfseFixtureOpts = { ...NFSE_DEFAULTS, ...o };
+  const B = x.leiaute === "2026-10-20";
+  const soA = (s: string | undefined) => (B ? undefined : s);
+  const soB = (s: string | undefined) => (B ? s : undefined);
   const v = x.valoresNFSe;
   const ib = x.ibscbs;
   const d = x.ibscbsDps;
@@ -264,12 +283,13 @@ export function buildNfseXml(o: Partial<NfseFixtureOpts> = {}): string {
         el("xBairro", x.emit.end.xBairro) + el("cMun", x.emit.end.cMun) + el("UF", x.emit.end.UF) +
         el("CEP", x.emit.end.CEP)) +
       el("fone", x.emit.fone) + el("email", x.emit.email)) +
-    grp("valores", el("vCalcDR", v.vCalcDR) + el("tpBM", v.tpBM) + el("vCalcBM", v.vCalcBM) + el("vBC", v.vBC) +
+    grp("valores", el("vCalcDR", soA(v.vCalcDR)) + el("vCalcAjusteBCISSQN", soB(v.vCalcAjusteBCISSQN)) + el("tpBM", v.tpBM) + el("vCalcBM", v.vCalcBM) + el("vBC", v.vBC) +
       el("pAliqAplic", v.pAliqAplic) + el("vISSQN", v.vISSQN) + el("vTotalRet", v.vTotalRet) + el("vLiq", v.vLiq)) +
     el("xOutInf", x.xOutInf) +
     (ib
       ? grp("IBSCBS", el("cLocalidadeIncid", ib.cLocalidadeIncid) + el("xLocalidadeIncid", ib.xLocalidadeIncid) +
-          grp("valores", el("vBC", ib.vBC) + el("vCalcReeRepRes", ib.vCalcReeRepRes) +
+          grp("valores", el("vBC", ib.vBC) + el("vCalcReeRepRes", soA(ib.vCalcReeRepRes)) +
+            el("vCalcAjusteBCLocImoveis", soB(ib.vCalcAjusteBCLocImoveis)) + el("vCalcAjusteBCIBSCBS", soB(ib.vCalcAjusteBCIBSCBS)) +
             grp("uf", el("pIBSUF", ib.pIBSUF) + el("pRedAliqUF", ib.pRedAliqUF) + el("pAliqEfetUF", ib.pAliqEfetUF)) +
             grp("mun", el("pIBSMun", ib.pIBSMun) + el("pRedAliqMun", ib.pRedAliqMun) +
               el("pAliqEfetMun", ib.pAliqEfetMun)) +
@@ -282,8 +302,8 @@ export function buildNfseXml(o: Partial<NfseFixtureOpts> = {}): string {
 
   const serv =
     grp("locPrest", el("cLocPrestacao", x.cLocPrestacao) + el("cPaisPrestacao", x.cPaisPrestacao)) +
-    grp("cServ", el("cTribNac", x.cTribNac) + el("cTribMun", x.cTribMun) + el("xDescServ", x.xDescServ) +
-      el("cNBS", x.cNBS)) +
+    grp("cServ", el("cTribNac", x.cTribNac) + el("cTribMun", x.cTribMun) +
+      (B ? el("cNBS", x.cNBS) + el("xDescServ", x.xDescServ) : el("xDescServ", x.xDescServ) + el("cNBS", x.cNBS))) +
     grp("obra", el("cObra", x.cObra)) +
     (x.idAtvEvt
       ? grp("atvEvento", el("xNome", "Evento") + el("dtIni", "2026-10-01") + el("dtFim", "2026-10-02") +
@@ -297,7 +317,8 @@ export function buildNfseXml(o: Partial<NfseFixtureOpts> = {}): string {
   const valores =
     grp("vServPrest", el("vServ", x.vServ)) +
     grp("vDescCondIncond", el("vDescIncond", x.vDescIncond) + el("vDescCond", x.vDescCond)) +
-    grp("vDedRed", el("vDR", x.vDR)) +
+    grp("vDedRed", el("vDR", soA(x.vDR))) +
+    grp("vAjusteBC", el("vAjusteBCISSQN", soB(x.vAjusteBCISSQN))) +
     grp("trib",
       (tm
         ? grp("tribMun", el("tribISSQN", tm.tribISSQN) + el("cPaisResult", tm.cPaisResult) +
@@ -315,15 +336,17 @@ export function buildNfseXml(o: Partial<NfseFixtureOpts> = {}): string {
       totTrib(x.totTrib));
 
   const ibsDps = d
-    ? grp("IBSCBS", el("finNFSe", x.finNFSe) + el("indFinal", d.indFinal) + el("cIndOp", d.cIndOp) +
+    ? grp("IBSCBS", el("finNFSe", soA(x.finNFSe)) + el("indFinal", d.indFinal) + el("cIndOp", d.cIndOp) +
         el("indDest", d.indDest) + (d.dest ? grp("dest", pessoa(d.dest, false)) : "") +
-        (d.inscImobFisc ? grp("imovel", el("inscImobFisc", d.inscImobFisc) + el("cCIB", "12345678")) : "") +
-        grp("valores", grp("trib", grp("gIBSCBS", el("CST", d.CST) + el("cClassTrib", d.cClassTrib)))))
+        (d.inscImobFisc && !B ? grp("imovel", el("inscImobFisc", d.inscImobFisc) + el("cCIB", "12345678")) : "") +
+        grp("valores", grp("trib", B
+          ? el("CST", d.CST) + el("cClassTrib", d.cClassTrib)
+          : grp("gIBSCBS", el("CST", d.CST) + el("cClassTrib", d.cClassTrib)))))
     : "";
 
   const infDPS =
     el("tpAmb", x.tpAmb) + el("dhEmi", x.dhEmi) + el("verAplic", "EmissorWeb_1.0") + el("serie", x.serie) +
-    el("nDPS", x.nDPS) + el("dCompet", x.dCompet) + el("tpEmit", x.tpEmit) + el("cLocEmi", x.emit.end.cMun) +
+    el("nDPS", x.nDPS) + el("dCompet", x.dCompet) + el("tpEmit", x.tpEmit) + el("finNFSe", soB(x.finNFSe)) + el("cLocEmi", x.emit.end.cMun) +
     (x.chSubstda ? grp("subst", el("chSubstda", x.chSubstda) + el("cMotivo", "01")) : "") +
     grp("prest", pessoa(x.prest) + grp("regTrib", el("opSimpNac", x.regTrib.opSimpNac) +
       el("regApTribSN", x.regTrib.regApTribSN) + el("regEspTrib", x.regTrib.regEspTrib))) +

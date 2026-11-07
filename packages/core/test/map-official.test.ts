@@ -13,6 +13,8 @@ const norm = (s: string) =>
 /**
  * Forma compacta: só letras e dígitos, sem "R$". Os dois geradores oficiais divergem em pontuação
  * (produção: "R$ 1,00", "2,00 %", "(11) 5555-1234", "35.50308 / ..."; homologação: "1,00", "2,00%", dígitos crus).
+ * É permissiva de propósito: confere a presença do conteúdo, não a pontuação nem a posição; valores curtos
+ * (ex.: série "1") casam trivialmente. A conformidade de layout é verificada nos testes do renderizador.
  */
 const compact = (s: string) => norm(s).replace(/R\$/g, "").replace(/[^A-Z0-9]/g, "");
 

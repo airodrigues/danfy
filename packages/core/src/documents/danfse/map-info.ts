@@ -25,11 +25,16 @@ const ITENS: readonly { prefixo: string; dps?: string[]; nfse?: string }[] = [
   { prefixo: "Inf. A. T. Mun.:", nfse: "xOutInf" },
 ];
 
-/** Nota 10: valores monetários (vTotTrib) OU percentuais (pTotTrib); sem totTrib, "-" nos três. */
+/**
+ * Nota 10: valores monetários (vTotTrib) OU percentuais (pTotTrib). Optante do Simples Nacional (pTotTribSN): um
+ * único percentual. indTotTrib (opção de não informar) ou sem totTrib: "-" nos três valores.
+ */
 function totaisAproximados(dps: Element | null): string {
   const tot = dps ? q(dps, "valores/trib/totTrib") : null;
   const v = tot ? q(tot, "vTotTrib") : null;
   const p = tot ? q(tot, "pTotTrib") : null;
+  const sn = t(tot, "pTotTribSN");
+  if (sn !== undefined) return `${LEI_TRANSPARENCIA}: Simples Nacional: ${fmtPct(sn)}`;
   const valor = (sufixo: "Fed" | "Est" | "Mun") =>
     v ? fmtMoney(toCents(t(v, `vTotTrib${sufixo}`))) : p ? fmtPct(t(p, `pTotTrib${sufixo}`)) : DASH;
   return `${LEI_TRANSPARENCIA}: Federais: ${valor("Fed")} ; Estaduais: ${valor("Est")} ; Municipais: ${valor("Mun")}`;
