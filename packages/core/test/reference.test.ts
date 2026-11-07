@@ -95,7 +95,7 @@ describe("rótulos de exibição", () => {
   it("nenhum texto exibido contém nomes de campo do XSD", () => {
     for (const nome of nomes)
       for (const c of domainCodes(nome))
-        expect(domain(nome, c), `${nome} ${c}`).not.toMatch(/'[a-z]+[A-Z]\w*'|b(?:pp|v|aliq)[A-Z]\w*BMb/);
+        expect(domain(nome, c), `${nome} ${c}`).not.toMatch(/'[a-z]+[A-Z]\w*'|\b(?:pp|v|aliq)[A-Z]\w*BM\b/);
   });
 });
 
