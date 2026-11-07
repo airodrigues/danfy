@@ -143,7 +143,7 @@ Os três canais compartilham o mesmo pipeline. Só muda o que acontece antes (id
 **Pipeline (`core.render`):**
 
 1. Tamanho e formato: no máximo `xml_tamanho_max` (1 MB), UTF-8, XML bem formado → `ARQUIVO_GRANDE` / `XML_MALFORMADO`.
-2. Detecção do tipo: NFS-e Nacional → `TIPO_NAO_SUPORTADO`.
+2. Detecção do tipo: NFS-e Nacional (raiz `<NFSe>`) → `TIPO_NAO_SUPORTADO`. Se a raiz for `<DPS>` (o pedido do emissor, sem chave nem assinatura do Sistema Nacional), `detalhes.motivo = "DPS"`, com a mensagem "Este arquivo é uma DPS; envie o XML da NFS-e autorizada".
 3. Validação contra o XSD oficial → `XSD_INVALIDO`.
 4. Assinatura XMLDSig da NFS-e + cadeia ICP-Brasil + validade na data da assinatura → `ASSINATURA_INVALIDA`.
 5. Evento (opcional): XSD + assinatura + mesma chave de acesso → `EVENTO_INVALIDO`.
@@ -381,7 +381,7 @@ Cada geração registra:
 
 ## 11. Pontos a confirmar na implementação
 
-1. Nome do campo indicador de destinatário igual ao tomador no XSD vigente (provavelmente `indDest`).
-2. Códigos e estrutura dos eventos de cancelamento e de substituição no leiaute de eventos da NFS-e Nacional.
-3. Elemento assinado e certificado esperado na assinatura da NFS-e (assinatura do Sistema Nacional sobre `infNFSe`).
+1. ~~Nome do campo indicador de destinatário~~ — **confirmado: `indDest`** (presente nos XMLs reais, `IBSCBS/indDest`). Valores exatos a confirmar no XSD.
+2. Códigos e estrutura dos eventos de cancelamento e de substituição no leiaute de eventos da NFS-e Nacional. **Pendente:** obter um XML de evento real para `fixtures-private/`.
+3. Assinatura da NFS-e: os XMLs reais de produção (leiaute 1.01, `SefinNacional_1.6.0`) trazem **duas** assinaturas, a da DPS pelo emissor (rsa-sha1) e a da NFS-e pelo Sistema Nacional (rsa-sha256). **Validar obrigatoriamente a do Sistema Nacional sobre `infNFSe`.** A política para a assinatura interna da DPS (validar também ou ignorar) fica a confirmar.
 4. Versão vigente dos XSDs e dos domínios de código.
