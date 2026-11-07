@@ -5595,3 +5595,6 @@ export function ufFromCMun(cMun: string): string {
   const c = cMun.trim();
   return getMunicipio(c)?.uf ?? UF_POR_CODIGO[c.slice(0, 2)] ?? "-";
 }
+
+/** Quantidade de municípios na tabela (usada em teste de integridade). */
+export const MUNICIPIOS_TOTAL: number = Object.keys(MUNICIPIOS).length;

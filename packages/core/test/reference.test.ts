@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARIMO_BOLD, ARIMO_REGULAR, LOGO_NFSE_PNG } from "../src/reference/assets.js";
 import { DOMAIN_XSD_TYPE, ROTULOS_EXIBICAO, domain, domainCodes, domainXsd, type DomainName } from "../src/reference/domains.js";
-import { getMunicipio, ufFromCMun } from "../src/reference/ibge.js";
+import { MUNICIPIOS_TOTAL, getMunicipio, ufFromCMun } from "../src/reference/ibge.js";
 import { CONJUNTOS_XSD } from "../src/validation/xsd.js";
 
 const XSD_ROOT = new URL("../src/reference/xsd/", import.meta.url);
 const nomes = Object.keys(DOMAIN_XSD_TYPE) as DomainName[];
 
-// Texto do tiposSimples de cada conjunto (do mais novo para o mais antigo).
+// Texto do tiposSimples de cada conjunto (do mais novo para o mais antigo; ver teste de ordem).
 const simples = CONJUNTOS_XSD.map((c) =>
   readFileSync(new URL(`${c.dir}tiposSimples_v1.01.xsd`, XSD_ROOT), "utf8"),
 );
@@ -37,6 +37,9 @@ const norm = (s: string) =>
   s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 describe("IBGE", () => {
+  it("tabela com 5571 municípios", () => {
+    expect(MUNICIPIOS_TOTAL).toBe(5571);
+  });
   it("getMunicipio", () => {
     expect(getMunicipio("3550308")).toEqual({ nome: "SÃO PAULO", uf: "SP" });
     expect(getMunicipio("5300108")?.uf).toBe("DF");
@@ -51,6 +54,9 @@ describe("IBGE", () => {
 });
 
 describe("domínios", () => {
+  it("CONJUNTOS_XSD está ordenado do mais novo para o mais antigo", () => {
+    expect(CONJUNTOS_XSD.map((c) => c.nome)).toEqual(["pr-20261020", "20260209"]);
+  });
   it("valores fixados", () => {
     expect(domain("tpEmit", "1")).toBe("Prestador");
     expect(domain("tpRetPisCofins", "1")).toBe("PIS/COFINS Retidos");
@@ -92,10 +98,17 @@ describe("rótulos de exibição", () => {
       for (const k of Object.keys(mapa)) expect(uniao.has(k), `${nome} ${k}`).toBe(true);
     }
   });
+  const MARCADOR = /'[a-z]+[A-Z]\w*'|\b(?:pp|v|aliq)[A-Za-z]*BM\b/;
+  it("a varredura de marcadores detecta marcadores e poupa rótulos limpos", () => {
+    for (const s of ["Redução em ppBM %", "vInfoBM", "aliqDifBM", "Redução em 'ppBM' %"])
+      expect(s).toMatch(MARCADOR);
+    for (const s of ["Isenção", "Redução da BC em %", "Redução da BC em R$"])
+      expect(s).not.toMatch(MARCADOR);
+  });
   it("nenhum texto exibido contém nomes de campo do XSD", () => {
     for (const nome of nomes)
       for (const c of domainCodes(nome))
-        expect(domain(nome, c), `${nome} ${c}`).not.toMatch(/'[a-z]+[A-Z]\w*'|\b(?:pp|v|aliq)[A-Z]\w*BM\b/);
+        expect(domain(nome, c), `${nome} ${c}`).not.toMatch(MARCADOR);
   });
 });
 
