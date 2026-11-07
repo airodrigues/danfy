@@ -5,40 +5,76 @@ import type { DanfseModel } from "../src/documents/danfse/model.js";
 import { DASH } from "../src/format/money.js";
 import { loadXml } from "../src/xml/load.js";
 import { hasPrivateFixtures, listPrivateNfse } from "./helpers/fixtures.js";
-import { extractPdfText } from "./helpers/pdf-text.js";
+import { extractPdfText, type PdfTextItem } from "./helpers/pdf-text.js";
 
 /** Caixa alta, sem acentos, espaços colapsados. */
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
-/**
- * Forma compacta: só letras e dígitos, sem "R$". Os dois geradores oficiais divergem em pontuação
- * (produção: "R$ 1,00", "2,00 %", "(11) 5555-1234", "35.50308 / ..."; homologação: "1,00", "2,00%", dígitos crus).
- * É permissiva de propósito: confere a presença do conteúdo, não a pontuação nem a posição; valores curtos
- * (ex.: série "1") casam trivialmente. A conformidade de layout é verificada nos testes do renderizador.
- */
+/** Só letras e dígitos, sem "R$". */
 const compact = (s: string) => norm(s).replace(/R\$/g, "").replace(/[^A-Z0-9]/g, "");
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const MONEY = /^-?R\$ [\d.]+,\d{2}$/;
+const PCT = /^\d+,\d{2,4}%$/;
+
+/**
+ * Os dois geradores oficiais divergem em pontuação (produção: "R$ 1,00", "2,00 %", "(11) 5555-1234",
+ * "35.50308 / ..."; homologação: "1,00", "2,00%" ou "2,00", dígitos crus). Por isso há, além da comparação exata
+ * (normalizada), um fallback:
+ * - dinheiro e percentual: o número com fronteira de dígitos (não pode ser pedaço de número maior), "R$" e "%"
+ *   opcionais;
+ * - demais textos: forma compacta (só letras e dígitos) com no mínimo 4 caracteres, para não casar por acaso.
+ * O fallback confere a presença do conteúdo, não pontuação nem posição; a conformidade de layout é dos testes do
+ * renderizador. Pelo menos metade dos campos tem de casar de forma exata.
+ */
+function casa(valor: string, alvo: string, alvoCompacto: string): "exato" | "fallback" | null {
+  const n = norm(valor);
+  const numero = MONEY.test(n) ? n.replace(/^(-?)R\$ /, "$1") : PCT.test(n) ? n.slice(0, -1) : undefined;
+  if (numero !== undefined) {
+    const sufixo = PCT.test(n) ? "(?:\\s?%)?" : "";
+    const prefixo = MONEY.test(n) ? "(?:R\\$\\s?)?" : "";
+    const re = new RegExp(`(?<![\\d.,])${prefixo}${escRe(numero)}${sufixo}(?![\\d]|[.,]\\d)`);
+    if (alvo.includes(n) && re.test(alvo)) return "exato";
+    return re.test(alvo) ? "fallback" : null;
+  }
+  if (alvo.includes(n)) return "exato";
+  const c = compact(valor);
+  return c.length >= 4 && alvoCompacto.includes(c) ? "fallback" : null;
+}
 
 /** Descrições de domínio e textos longos (quebram linha no PDF oficial) ficam fora da comparação. */
 const EXCLUIDOS = new Set([
   "ambGer", "tpAmb", "tpEmit", "cStat", "finNFSe", "prestador.opSimpNac", "prestador.regApTribSN", "tribISSQN",
   "regEspTrib", "tpImunidade", "tpSusp", "tpBM", "tpRetISSQN", "tpRetPisCofins",
-  "infoCompl", "totaisAproximados", "descCodTrib", "xDescServ",
-  // NT 2.4.5, Cabeçalho: "Informar 'Município: CCCC / CC'". O PDF de produção usa " - " e o de homologação omite o
-  // prefixo "Município:".
-  "municipio",
-  // NT 2.4.5, Local da Prestação: "Município / UF / País ... utilizar o código de 2 dígitos ... Ex.: BR". O PDF de
-  // produção imprime "-" no país de prestação nacional; o de homologação imprime o código (como aqui).
-  "localPrestacao", "localIncid",
-  // Não são campos impressos com valor próprio (URL do QR Code e o canhoto opcional).
-  "qrUrl", "canhotNumChave",
-  // Enum de controle do layout, não é texto impresso.
-  "destinatarioModo",
-  // Verificado à parte (abaixo): o PDF de homologação omite " / cTribMun", que a NT 2.4.5 manda exibir ("nn.nn.nn / nnn").
-  "codTrib",
-  // NT 2.4.5 traz o caminho DPS/prest/fone e DPS/prest/email; as notas reais só têm CNPJ em prest e o brief manda
-  // usar emit. O PDF de homologação mostra emit/fone e emit/email; o de produção imprime "-".
-  "prestador.fone", "prestador.email",
+  "infoCompl", "totaisAproximados", "descCodTrib",
+  // Não são campos impressos com valor próprio (URL do QR Code, canhoto opcional, código cru do item 99, enum).
+  "qrUrl", "canhotNumChave", "cTribNac", "destinatarioModo",
+  // Verificados por partes (PARCIAIS, abaixo).
+  "xDescServ", "codTrib", "municipio", "localPrestacao", "localIncid", "prestador.fone", "prestador.email",
 ]);
+
+/** Parte comum aos dois geradores oficiais, para campos em que eles divergem da NT ou entre si. */
+const PARCIAIS: Record<string, (m: DanfseModel) => string> = {
+  // xDescServ quebra linha no PDF: os 40 primeiros caracteres.
+  xDescServ: (m) => m.xDescServ.slice(0, 40),
+  // NT 2.4.5 manda "nn.nn.nn / nnn"; a homologação omite " / cTribMun". Confere-se "nn.nn.nn".
+  codTrib: (m) => m.codTrib.split(" / ")[0]!,
+  // NT 2.4.5: "Município: CCCC / CC". Produção usa " - " e homologação omite o prefixo. Confere-se o nome.
+  municipio: (m) => m.municipio.replace(/^Município: /, "").split(" / ")[0]!,
+  // NT 2.4.5: "Município / UF / País" (Ex.: BR). Produção imprime "-" no país nacional. Confere-se "Município / UF".
+  localPrestacao: (m) => m.localPrestacao.split(" / ").slice(0, 2).join(" / "),
+  localIncid: (m) => m.localIncid.split(" / ").slice(0, 2).join(" / "),
+};
+
+/** Texto do item logo abaixo do n-ésimo rótulo (mesma coluna), ou undefined. */
+function valorAbaixo(items: PdfTextItem[], rotulo: string, n = 0): string | undefined {
+  const rotulos = items.filter((i) => norm(i.str) === norm(rotulo));
+  const r = rotulos[n];
+  if (!r) return undefined;
+  const abaixo = items.filter((i) => Math.abs(i.x - r.x) < 3 && i.y < r.y && r.y - i.y < 15 && i.str.trim());
+  abaixo.sort((a, b) => b.y - a.y);
+  return abaixo[0]?.str;
+}
 
 function camposExibidos(m: DanfseModel): [string, string][] {
   const out: [string, string][] = [];
@@ -63,20 +99,37 @@ describe.skipIf(!hasPrivateFixtures)("mapDanfse × PDF oficial (fixtures privada
   for (const nota of notas) {
     it(`campos do modelo aparecem no PDF oficial: ${nota.name}`, async () => {
       const m = mapDanfse(detectDocument(loadXml(nota.xml, { maxBytes: 1_048_576 })).infNFSe);
-      const { text } = await extractPdfText(nota.officialPdf!);
+      const { text, items } = await extractPdfText(nota.officialPdf!);
       const alvo = norm(text);
       const alvoCompacto = compact(text);
       const divergentes: string[] = [];
-      for (const [campo, valor] of camposExibidos(m)) {
-        if (valor === DASH || EXCLUIDOS.has(campo)) continue;
-        if (!alvo.includes(norm(valor)) && !alvoCompacto.includes(compact(valor))) divergentes.push(campo);
+      let exatos = 0;
+      let fallback = 0;
+      const conferir = (campo: string, valor: string) => {
+        if (valor === DASH || compact(valor) === "") return;
+        const r = casa(valor, alvo, alvoCompacto);
+        if (r === "exato") exatos++;
+        else if (r === "fallback") fallback++;
+        else divergentes.push(campo);
+      };
+
+      for (const [campo, valor] of camposExibidos(m)) if (!EXCLUIDOS.has(campo)) conferir(campo, valor);
+      for (const [campo, parte] of Object.entries(PARCIAIS)) {
+        const v = (m as unknown as Record<string, string>)[campo]!;
+        if (v !== DASH) conferir(campo, parte(m));
       }
-      // xDescServ quebra linha no PDF: os 40 primeiros caracteres normalizados.
-      if (m.xDescServ !== DASH && !alvo.includes(norm(m.xDescServ).slice(0, 40))) divergentes.push("xDescServ");
-      // codTrib: ao menos o código nacional "nn.nn.nn".
-      if (m.codTrib !== DASH && !alvo.includes(norm(m.codTrib.split(" / ")[0]!))) divergentes.push("codTrib");
-      // Só nomes de campo na mensagem, nunca valores.
+      // NT 2.4.5 dá DPS/prest/fone e DPS/prest/email; as notas reais só têm CNPJ em prest e usamos emit (brief).
+      // A homologação imprime emit; a produção imprime "-". Confere-se só quando o oficial mostra um valor no
+      // primeiro bloco (prestador).
+      for (const [campo, rotulo] of [["fone", "Telefone"], ["email", "E-mail"]] as const) {
+        const oficial = valorAbaixo(items, rotulo);
+        if (oficial !== undefined && oficial.trim() !== DASH) conferir(`prestador.${campo}`, m.prestador[campo]);
+      }
+
+      // Só contagens e nomes de campo, nunca valores.
+      console.log(`${nota.name}: exatos=${exatos} fallback=${fallback} divergentes=${divergentes.length}`);
       expect(divergentes, `campos divergentes: ${divergentes.join(", ")}`).toEqual([]);
+      expect(exatos, "menos da metade dos campos casou de forma exata").toBeGreaterThanOrEqual(fallback);
     });
   }
 });

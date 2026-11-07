@@ -146,7 +146,7 @@ describe("IBS/CBS", () => {
     expect(map()).toMatchObject({
       cstClass: "000 / 000001",
       vBCIbs: "R$ 943,50",
-      redAliq: "- / - / -",
+      redAliq: "-", // Nota 12: todas as partes ausentes
       aliqIbs: "0,10% / 0,00%",
       pAliqEfetUF: "0,10%",
       pAliqEfetMun: "0,00%",
@@ -160,6 +160,7 @@ describe("IBS/CBS", () => {
     });
     const ib = { ...D.ibscbs!, pRedAliqUF: "10.00", pRedAliqMun: "20.00", pRedAliqCBS: "30.00" };
     expect(map({ ibscbs: ib }).redAliq).toBe("10,00% / 20,00% / 30,00%");
+    expect(map({ ibscbs: { ...D.ibscbs!, pRedAliqMun: "20.00" } }).redAliq).toBe("- / 20,00% / -");
   });
   it("sem os blocos IBSCBS os campos saem como '-'", () => {
     const m = map({ ibscbs: null, ibscbsDps: null });

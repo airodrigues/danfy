@@ -37,7 +37,7 @@ export function mapHeader({ nfse, dps }: Ctx): HeaderSlice {
     tpAmb: descricao("tpAmb", tpAmb, Infinity),
     homologacao: tpAmb === "2",
     qrUrl: QR_URL_BASE + chave,
-    chaveAcesso: chave,
+    chaveAcesso: truncate(chave, LIMITES.chaveAcesso),
     nNFSe,
     dCompet: fmtDate(t(dps, "dCompet")),
     dhProc: fmtDateTime(t(nfse, "dhProc")),

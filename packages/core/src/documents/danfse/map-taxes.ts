@@ -47,7 +47,7 @@ function servico({ nfse, dps }: Ctx) {
   const cTribNac = t(cServ, "cTribNac");
   const cNBS = t(cServ, "cNBS");
   return {
-    codTrib: cTribNac ? `${fmtCTribNac(cTribNac)} / ${orDash(t(cServ, "cTribMun"))}` : DASH,
+    codTrib: cTribNac ? truncate(`${fmtCTribNac(cTribNac)} / ${orDash(t(cServ, "cTribMun"))}`, LIMITES.codTrib) : DASH,
     cNBS: cNBS ? truncate(fmtNbs(cNBS), LIMITES.cNBS) : DASH,
     localPrestacao: truncate(
       localUfPais(t(nfse, "xLocPrestacao"), t(dps, "serv/locPrest/cLocPrestacao"), t(dps, "serv/locPrest/cPaisPrestacao")),
@@ -150,8 +150,9 @@ function ibsCbs({ nfse, dps }: Ctx) {
     indOpLocal: truncate(juntar(indOp.map(orDash)), LIMITES.indOpLocal),
     exclRedBC: fmtMoney(exclRedBC),
     vBCIbs: money(val, "vBC"),
-    redAliq: val ? [pct(val, "uf/pRedAliqUF"), pct(val, "mun/pRedAliqMun"), pct(val, "fed/pRedAliqCBS")].join(" / ") : DASH,
-    aliqIbs: val ? [pct(val, "uf/pIBSUF"), pct(val, "mun/pIBSMun")].join(" / ") : DASH,
+    // Campos compostos (Nota 12): "-" quando todas as partes forem "-".
+    redAliq: juntar([pct(val, "uf/pRedAliqUF"), pct(val, "mun/pRedAliqMun"), pct(val, "fed/pRedAliqCBS")]),
+    aliqIbs: juntar([pct(val, "uf/pIBSUF"), pct(val, "mun/pIBSMun")]),
     pAliqEfetMun: pct(val, "mun/pAliqEfetMun"),
     vIBSMun: money(tot, "gIBS/gIBSMunTot/vIBSMun"),
     pAliqEfetUF: pct(val, "uf/pAliqEfetUF"),

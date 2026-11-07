@@ -64,6 +64,9 @@ describe("tomador e intermediário", () => {
     expect(t.municipioUf).toBe("New York / NY");
     expect(t.ibgeCep).toBe("- / 10001");
     expect(t.endereco).toBe("5th Avenue, 350, Midtown");
+    // Nota 12: composto com todas as partes ausentes → "-"
+    const semPostal = { ...ext, end: { ...ext.end!, ext: { ...ext.end!.ext!, cEndPost: "" } } };
+    expect(map({ toma: semPostal }).tomador!.ibgeCep).toBe("-");
   });
   it("NIF", () => {
     expect(map({ toma: ext }).tomador!.doc).toBe("US-998877");

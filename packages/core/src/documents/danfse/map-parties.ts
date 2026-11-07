@@ -5,7 +5,7 @@ import { fmtCep, fmtDoc, truncate } from "../../format/text.js";
 import { getMunicipio, ufFromCMun } from "../../reference/ibge.js";
 import { q } from "../../xml/query.js";
 import { type DanfseModel, type DanfsePessoa, type DanfsePrestador, type DestinatarioModo, LIMITES } from "./model.js";
-import { type Ctx, descricao, t, txt } from "./map-util.js";
+import { type Ctx, descricao, juntar, t, txt } from "./map-util.js";
 
 export type PartiesSlice = Pick<
   DanfseModel,
@@ -28,12 +28,12 @@ function local(e: Endereco | null): Pick<DanfsePessoa, "municipioUf" | "ibgeCep"
   let ibgeCep = DASH;
   if (e.cMun) {
     mun = municipioUf(e.cMun);
-    ibgeCep = `${e.cMun} / ${e.CEP ? fmtCep(e.CEP) : DASH}`;
+    ibgeCep = juntar([e.cMun, e.CEP ? fmtCep(e.CEP) : DASH]);
   } else if (e.ext) {
     const cidade = t(e.ext, "xCidade");
     const prov = t(e.ext, "xEstProvReg");
     mun = cidade ? (prov ? `${cidade} / ${prov}` : cidade) : DASH;
-    ibgeCep = `${DASH} / ${t(e.ext, "cEndPost") ?? DASH}`;
+    ibgeCep = juntar([DASH, t(e.ext, "cEndPost") ?? DASH]);
   }
   const partes = ["xLgr", "nro", "xCpl", "xBairro"].map((p) => t(e.linha, p)).filter((v) => v !== undefined);
   return {
