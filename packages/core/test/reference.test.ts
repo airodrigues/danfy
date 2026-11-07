@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARIMO_BOLD, ARIMO_REGULAR, LOGO_NFSE_PNG } from "../src/reference/assets.js";
-import { DOMAIN_XSD_TYPE, domain, domainCodes, type DomainName } from "../src/reference/domains.js";
+import { DOMAIN_XSD_TYPE, ROTULOS_EXIBICAO, domain, domainCodes, domainXsd, type DomainName } from "../src/reference/domains.js";
 import { getMunicipio, ufFromCMun } from "../src/reference/ibge.js";
 import { CONJUNTOS_XSD } from "../src/validation/xsd.js";
 
@@ -74,8 +74,28 @@ describe("domínios", () => {
     }, new Map<string, string>());
     for (const c of domainCodes(nome)) {
       expect(doc.has(c), `${nome} ${c} sem texto no XSD`).toBe(true);
-      expect(norm(domain(nome, c)!)).toBe(norm(doc.get(c)!));
+      expect(norm(domainXsd(nome, c)!)).toBe(norm(doc.get(c)!));
     }
+  });
+});
+
+describe("rótulos de exibição", () => {
+  it("tpBM", () => {
+    expect(domain("tpBM", "1")).toBe("Isenção");
+    expect(domain("tpBM", "2")).toBe("Redução da BC em %");
+    expect(domain("tpBM", "3")).toBe("Redução da BC em R$");
+    expect(domain("tpBM", "4")).toBe("Alíquota Diferenciada");
+  });
+  it("cada chave de override existe na enumeração do XSD (união)", () => {
+    for (const [nome, mapa] of Object.entries(ROTULOS_EXIBICAO) as [DomainName, Record<string, string>][]) {
+      const uniao = new Set(simples.flatMap((x) => enumeracoes(x, DOMAIN_XSD_TYPE[nome])));
+      for (const k of Object.keys(mapa)) expect(uniao.has(k), `${nome} ${k}`).toBe(true);
+    }
+  });
+  it("nenhum texto exibido contém nomes de campo do XSD", () => {
+    for (const nome of nomes)
+      for (const c of domainCodes(nome))
+        expect(domain(nome, c), `${nome} ${c}`).not.toMatch(/'[a-z]+[A-Z]\w*'|b(?:pp|v|aliq)[A-Z]\w*BMb/);
   });
 });
 

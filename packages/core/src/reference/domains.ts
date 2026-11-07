@@ -109,9 +109,30 @@ const DOMAINS: Readonly<Record<DomainName, Readonly<Record<string, string>>>> = 
   tpAmb: { "1": "Produção", "2": "Homologação" },
 };
 
-export function domain(nome: DomainName, codigo: string): string | undefined {
+/**
+ * Rótulos de exibição para códigos cujo texto no XSD cita nomes de campo ('ppBM', 'vInfoBM', 'aliqDifBM').
+ * Códigos conferidos contra o XSD tpBM (TBMISSQN): 1 Isenção; 2 Redução da BC em %; 3 Redução da BC em R$;
+ * 4 Alíquota Diferenciada.
+ */
+export const ROTULOS_EXIBICAO: Readonly<Partial<Record<DomainName, Readonly<Record<string, string>>>>> = {
+  tpBM: {
+    "1": "Isenção",
+    "2": "Redução da BC em %",
+    "3": "Redução da BC em R$",
+    "4": "Alíquota Diferenciada",
+  },
+};
+
+/** Texto do domínio como no XSD (sem o override de exibição). */
+export function domainXsd(nome: DomainName, codigo: string): string | undefined {
   const t = DOMAINS[nome];
   return Object.hasOwn(t, codigo) ? t[codigo] : undefined;
+}
+
+export function domain(nome: DomainName, codigo: string): string | undefined {
+  const o = ROTULOS_EXIBICAO[nome];
+  if (o && Object.hasOwn(o, codigo)) return o[codigo];
+  return domainXsd(nome, codigo);
 }
 
 /** Códigos conhecidos de um domínio. */
