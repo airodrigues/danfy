@@ -5,7 +5,9 @@
 Origem: https://github.com/wedigibrasil/notaas-danfse, commit `85a810d068d173b4b5546f6d92add76a28740fbf`.
 O repositório não traz arquivo LICENSE; o `package.json` declara a licença MIT.
 Derivados neste pacote: `src/reference/ibge.ts` (tabela de municípios do IBGE), `src/reference/logo-nfse.png`
-(logotipo NFS-e) e os textos de domínio de `src/reference/domains.ts` (ponto de partida, conferidos contra o XSD oficial).
+(logotipo NFS-e), os textos de domínio de `src/reference/domains.ts` (ponto de partida, conferidos contra o XSD oficial),
+`src/documents/danfse/model.ts` (modelo de dados, a partir de `types.ts`) e `src/documents/danfse/map-taxes.ts` (regra de
+`tpRetPisCofins`/Nota 6 e leitura dos dois blocos `IBSCBS`, a partir de `parser.ts`).
 
 ```
 MIT License
