@@ -97,7 +97,7 @@ packages/core/
 - Produz:
   - `hasPrivateFixtures: boolean`;
   - `privateFixture(name: string): string`, que lê de `<repo>/fixtures-private/` (UTF-8);
-  - `listPrivateNfse(): { xml: string; officialPdf?: Uint8Array; name: string }[]`, com todos os `*.xml` de raiz `<NFSe` e o PDF cujo nome contém a chave (50 dígitos);
+  - `listPrivateNfse(): { xml: string; officialPdf?: Uint8Array; name: string; chave: string; evento?: string }[]`, com todos os `*.xml` de raiz `<NFSe`. O PDF oficial é aquele cujo nome contém **a chave (50 dígitos) ou os dígitos do `Id` da DPS** (`infDPS Id="DPS<42 dígitos>"`). As NFS-e de homologação estão nomeadas pelo Id da DPS. `evento` é o conteúdo do `*.xml` de raiz `<evento` cujo `<chNFSe>` é igual à chave;
   - `anonFixture(name): string`;
   - `LAYOUT_VERSAO`, `MOTOR_VERSAO`.
 - Scripts na raiz: `pnpm test` (turbo → vitest), `pnpm typecheck`, `pnpm lint`.
@@ -105,7 +105,10 @@ packages/core/
 - [ ] **Passo 1:** Escrever o teste `fixtures.test.ts`:
   - `LAYOUT_VERSAO === "danfse-nt008-v1.02"`;
   - `MOTOR_VERSAO` igual ao `version` do `package.json`;
-  - em `describe.skipIf(!hasPrivateFixtures)`, `listPrivateNfse().length >= 2` e cada item com `officialPdf` definido.
+  - em `describe.skipIf(!hasPrivateFixtures)`:
+    - `listPrivateNfse().length >= 4` (2 de produção e 2 de homologação);
+    - cada item com `officialPdf` definido;
+    - exatamente 1 item com `evento` definido (o cancelamento da nota de homologação 2376).
 - [ ] **Passo 2:** `pnpm test` → falha (módulos inexistentes).
 - [ ] **Passo 3:** Criar o scaffold e implementar os helpers. A raiz do repositório é encontrada subindo diretórios até achar `pnpm-workspace.yaml`. A associação XML↔PDF é feita pela chave extraída do `Id="NFS<chave>"`.
 - [ ] **Passo 4:** `pnpm test` → PASS. `pnpm typecheck` → sem erros.
@@ -183,7 +186,7 @@ packages/core/
 
 - [ ] **Passo 1:** Baixar o pacote oficial de esquemas da NFS-e Nacional, leiaute 1.01 (NFS-e, DPS, eventos e tipos), no portal `https://www.gov.br/nfse` → Documentação técnica → Esquemas XSD. Salvar em `src/reference/xsd/nfse-1.01/` com um `README.md` registrando URL e data. Neste passo, **anotar no README**:
   - os valores do domínio `indDest`;
-  - os códigos de evento de cancelamento e de cancelamento por substituição (esperado: `e101101` e `e105102`).
+  - os códigos de evento de cancelamento e de cancelamento por substituição. **`e101101` (cancelamento) já está confirmado pela fixture real.** O código de substituição esperado é `e105102`; confirmar no XSD de eventos.
 
   Se os valores diferirem do esperado, ajustar as Tarefas 8 e 9.
 - [ ] **Passo 2:** Escrever os testes:
@@ -366,7 +369,9 @@ packages/core/
   - chave de outra nota → `CHAVE_DIVERGENTE`;
   - assinatura adulterada → `ASSINATURA`;
   - outro tipo de evento → `TIPO`;
-  - (privado, `skipIf` sem arquivo `*evento*.xml`) evento real passa com o trust store ICP.
+  - (privado) o evento real de cancelamento (`e101101`, raiz `<evento>`, assinado) com a chave da nota 2376 → `'cancelada'` com o trust store ICP;
+  - (privado) o mesmo evento com a chave de outra fixture → `CHAVE_DIVERGENTE`.
+  - A substituição é testada só com evento sintético. Não há fixture real de substituição; o caso fica pendente até o mantenedor obter uma.
 - [ ] **Passo 2:** FAIL → **Passo 3:** implementar → **Passo 4:** PASS.
 - [ ] **Passo 5:** Commit: `feat(core): leitura e validação de eventos`.
 
@@ -518,6 +523,7 @@ packages/core/
 
 - [ ] **Passo 1:** Escrever os testes:
   - (privado) cada NFS-e real → PDF com 1 página, `metadados.chave` igual à chave e `xmlSha256` igual a `sha256(xml)` em hexadecimal;
+  - (privado) a NFS-e de homologação 2376 com o seu evento real → `situacao 'cancelada'`, `situacaoOrigem 'evento'`, e o PDF contém `"CANCELADA"` e `"NFS-e SEM VALIDADE JURÍDICA"`;
   - XML real com valor adulterado → `ASSINATURA_INVALIDA`;
   - DPS → `TIPO_NAO_SUPORTADO`;
   - sintético assinado pela CA de teste e `deps.trustStore` da CA → sucesso;
@@ -560,7 +566,4 @@ packages/core/
 
 **Plano 2: `apps/web`** (Next.js, Supabase, API, histórico, administração, i18n), consumindo `render()` e `DanfyError`. Será escrito depois que o motor estiver aprovado no relatório visual. O limite de 10 s por geração (spec, seção 9) fica no Plano 2: `render()` roda num worker thread que é encerrado no tempo-limite, porque o core é síncrono em CPU.
 
-**Pendências de fixtures** que melhoram a cobertura sem bloquear este plano:
-- XML **NFS-e** (não DPS) das 2 notas de homologação;
-- um XML de evento de cancelamento;
-- se possível, um XML de evento de substituição.
+**Fixtures disponíveis:** 2 NFS-e de produção, 2 NFS-e de homologação (uma delas cancelada pelo evento `e101101` incluído) e os 4 PDFs oficiais. **Pendente:** um evento de substituição real. O mantenedor fornecerá depois; até lá, só testes sintéticos.
