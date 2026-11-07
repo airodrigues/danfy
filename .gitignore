@@ -4,3 +4,5 @@ node_modules/
 !.env.example
 # XMLs reais de clientes: nunca versionar
 fixtures-private/
+.turbo/
+dist/
