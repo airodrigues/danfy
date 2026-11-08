@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   hasPrivateFixtures,
   listPrivateNfse,
+  verificarFixturesPrivadas,
 } from "./helpers/fixtures.js";
 import { LAYOUT_VERSAO, MOTOR_VERSAO } from "../src/version.js";
 
@@ -18,19 +19,28 @@ describe("versões", () => {
   });
 });
 
+describe("REQUIRE_PRIVATE_FIXTURES", () => {
+  it("sem a variável, a ausência só pula; com =1, a ausência é falha", () => {
+    expect(verificarFixturesPrivadas(false, {})).toBe(false);
+    expect(verificarFixturesPrivadas(true, {})).toBe(true);
+    expect(verificarFixturesPrivadas(true, { REQUIRE_PRIVATE_FIXTURES: "1" })).toBe(true);
+    expect(() => verificarFixturesPrivadas(false, { REQUIRE_PRIVATE_FIXTURES: "1" })).toThrow(/fixtures-private/);
+  });
+});
+
 describe.skipIf(!hasPrivateFixtures)("fixtures privadas", () => {
   const notas = hasPrivateFixtures ? listPrivateNfse() : [];
   it("lista ao menos 4 NFS-e", () => {
     expect(notas.length).toBeGreaterThanOrEqual(4);
   });
   it("cada item tem PDF oficial", () => {
-    for (const n of notas) expect(n.officialPdf, n.name).toBeDefined();
+    notas.forEach((n, i) => expect(n.officialPdf, `nota #${i + 1}`).toBeDefined());
   });
   it("exatamente 1 item com evento", () => {
     expect(notas.filter((n) => n.evento !== undefined)).toHaveLength(1);
   });
   it("chaves têm 50 dígitos", () => {
-    for (const n of notas) expect(n.chave, n.name).toMatch(/^\d{50}$/);
+    notas.forEach((n, i) => expect(n.chave, `nota #${i + 1}`).toMatch(/^\d{50}$/));
   });
   it("evento corresponde à chave da nota", () => {
     const n = notas.find((x) => x.evento !== undefined);

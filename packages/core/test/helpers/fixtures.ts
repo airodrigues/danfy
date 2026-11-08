@@ -18,7 +18,19 @@ const REPO_ROOT = findRepoRoot();
 const PRIVATE_DIR = join(REPO_ROOT, "fixtures-private");
 const ANON_DIR = join(REPO_ROOT, "packages", "core", "test", "fixtures", "anon");
 
-export const hasPrivateFixtures: boolean = existsSync(PRIVATE_DIR);
+/**
+ * Presença de `fixtures-private/`. Sem ela, os testes que dependem dela são pulados (`describe.skipIf`), a menos que
+ * `REQUIRE_PRIVATE_FIXTURES=1`: aí a ausência é falha (lança ao importar este módulo), para que uma máquina que
+ * deveria ter as fixtures não passe "verde" pulando tudo.
+ */
+export function verificarFixturesPrivadas(existe: boolean, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (!existe && env.REQUIRE_PRIVATE_FIXTURES === "1") {
+    throw new Error("REQUIRE_PRIVATE_FIXTURES=1, mas fixtures-private/ não existe na raiz do repositório");
+  }
+  return existe;
+}
+
+export const hasPrivateFixtures: boolean = verificarFixturesPrivadas(existsSync(PRIVATE_DIR));
 
 export function privateFixture(name: string): string {
   return readFileSync(join(PRIVATE_DIR, name), "utf8");

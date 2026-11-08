@@ -333,11 +333,24 @@ export function verifySignature(
   }
   if (assinados.length !== 1 || assinados[0] !== canonico) falha("REFERENCIA");
 
-  // 7. Cadeia ICP-Brasil (ou do store dado) e validade em opts.at.
-  verificarCadeia(verificado.cert, store, opts.at);
+  // 7–8. Cadeia, validade e titular do certificado que verificou a assinatura.
+  verificarCertificadoSignatario(verificado.cert, store, opts);
+}
 
+/**
+ * Uso interno (exportado para testes): passos 7 e 8 de `verifySignature` sobre um certificado já usado para
+ * verificar a assinatura — cadeia até uma raiz do `store` com validade de todo o caminho em `opts.at`
+ * (CADEIA/VALIDADE) e CNPJ do titular na política (SIGNATARIO). Não substitui `verifySignature`.
+ */
+export function verificarCertificadoSignatario(
+  cert: X509Certificate,
+  store: TrustStore,
+  opts: { at: Date; signer: SignerPolicy },
+): void {
+  // 7. Cadeia ICP-Brasil (ou do store dado) e validade em opts.at.
+  verificarCadeia(cert, store, opts.at);
   // 8. Titular do certificado: CNPJ (SAN otherName 2.16.76.1.3.3) tem que estar na política.
-  verificarSignatario(verificado.cert, opts.signer);
+  verificarSignatario(cert, opts.signer);
 }
 
 function verificarSignatario(cert: X509Certificate, politica: SignerPolicy): void {
