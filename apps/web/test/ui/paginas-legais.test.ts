@@ -50,6 +50,14 @@ describe("páginas legais", () => {
     }
   });
 
+  it("padrões especiais de substituição ($&, $', $`) no contato ficam literais", async () => {
+    const contato = "a$&b$'c$`d@exemplo.com";
+    const { blocos } = await carregarLegal("privacidade", "pt", { retencaoDias: 90, contato });
+    const texto = JSON.stringify(blocos);
+    expect(texto).toContain(JSON.stringify(contato).slice(1, -1));
+    expect(texto).not.toContain("{{");
+  });
+
   it("privacidade.pt afirma 'processamos e descartamos'", async () => {
     const { blocos } = await carregarLegal("privacidade", "pt", { retencaoDias: 90, contato: CONTATO_PADRAO });
     expect(JSON.stringify(blocos).toLowerCase()).toContain("processamos e descartamos");

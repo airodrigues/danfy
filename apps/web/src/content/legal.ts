@@ -13,6 +13,6 @@ export async function carregarLegal(
   const arquivo = path.join(process.cwd(), "content", `${doc}.${locale}.md`);
   const fonte = (await readFile(arquivo, "utf8"))
     .replaceAll("{{DIAS}}", String(retencaoDias))
-    .replaceAll("{{CONTATO}}", contato);
+    .replaceAll("{{CONTATO}}", () => contato);
   return analisarMarkdown(fonte);
 }

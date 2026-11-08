@@ -112,7 +112,7 @@ describe("settings", () => {
       });
     });
 
-    it.each(["sem-arroba", "a@b", "a b@exemplo.com", "@exemplo.com", "a@@exemplo.com", "a@exemplo..com", `${"x".repeat(250)}@e.com`])(
+    it.each(["sem-arroba", "a@b", "a b@exemplo.com", "@exemplo.com", "a@@exemplo.com", "a@exemplo..com", `${"x".repeat(250)}@e.com`, "x$'@exemplo.com", "a!b@exemplo.com", "a`b@exemplo.com"])(
       "e-mail inválido %s é VALIDACAO sem gravar nada",
       async (v) => {
         const antes = (await t.db.select().from(s.settingsAudit)).length;
