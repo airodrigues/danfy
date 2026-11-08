@@ -36,6 +36,10 @@ export async function drawDanfse(layout: PlacedPage, model: DanfseModel, situaca
 
   const { blocks } = layout;
 
+  // 0. marca d'água ANTES do conteúdo (atrás de textos e linhas, para os dados continuarem legíveis);
+  //    os fundos cinza desenhados depois podem cobri-la parcialmente (aceito pelo controlador)
+  if (situacao !== "normal") drawWatermark(ctx, MARCA_DAGUA[situacao]);
+
   // 1. fundos (cabeçalho, títulos de bloco, campos sombreados)
   for (const b of blocks) if (b.id !== "cabecalho") drawBlockShading(ctx, b, TITULOS.get(b.id) ?? null);
 
@@ -67,9 +71,6 @@ export async function drawDanfse(layout: PlacedPage, model: DanfseModel, situaca
     const qrTexto = b.fields.find((f) => f.id === "qrTexto");
     if (qrTexto) drawQrTexto(ctx, qrTexto, b.y + b.h);
   }
-
-  // 5. marca d'água por último
-  if (situacao !== "normal") drawWatermark(ctx, MARCA_DAGUA[situacao]);
 
   return doc.save();
 }

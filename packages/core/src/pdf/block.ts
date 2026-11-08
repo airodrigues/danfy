@@ -64,9 +64,9 @@ function drawSuppressed(ctx: DrawCtx, block: PlacedBlock): void {
 
 /**
  * Rótulo no topo da caixa e valor logo abaixo. `reserveBottom` (cm) é deixado livre na base da caixa
- * (linha de Totais Aproximados no infoCompl).
+ * (linha de Totais Aproximados no infoCompl). Devolve o y (cm) logo abaixo da última linha desenhada.
  */
-function drawField(ctx: DrawCtx, f: PlacedField, reserveBottom = 0): void {
+function drawField(ctx: DrawCtx, f: PlacedField, reserveBottom = 0, text = f.text): number {
   const x = f.x + PAD;
   const w = f.w - 2 * PAD;
   let top = f.y + PAD;
@@ -75,21 +75,26 @@ function drawField(ctx: DrawCtx, f: PlacedField, reserveBottom = 0): void {
     drawFitted(ctx, f.label, { x, top, w, h: lineCm(pt) }, ctx.bold, pt);
     top += lineCm(pt);
   }
-  if (!f.text) return;
+  if (!text) return top;
   const h = f.y + f.h - reserveBottom - top;
   const font = f.emphasis ? ctx.bold : ctx.regular;
-  drawFitted(ctx, f.text, { x, top, w, h }, font, VALOR_PT, {
+  const n = drawFitted(ctx, text, { x, top, w, h }, font, VALOR_PT, {
     wrap: f.wrap === true,
     ...(f.maxChars !== undefined ? { maxChars: f.maxChars } : {}),
   });
+  return top + n * lineCm(VALOR_PT);
 }
 
-/** Linha fixa de Totais Aproximados (Nota 10) na base da caixa do infoCompl. */
+/**
+ * infoCompl com a linha de Totais Aproximados (Nota 10) logo abaixo da última linha do texto. Uma linha é
+ * reservada na base ao ajustar o infoCompl, para os totais nunca saírem da caixa; infoCompl vazio ("-") →
+ * os totais são a primeira linha.
+ */
 function drawInfoCompl(ctx: DrawCtx, f: PlacedField, totais: string): void {
   const lh = lineCm(VALOR_PT);
-  drawField(ctx, f, lh + PAD);
-  const box = { x: f.x + PAD, top: f.y + f.h - PAD - lh, w: f.w - 2 * PAD, h: lh };
-  drawFitted(ctx, totais, box, ctx.regular, VALOR_PT);
+  const texto = f.text === "-" ? "" : f.text;
+  const top = drawField(ctx, f, lh, texto);
+  drawFitted(ctx, totais, { x: f.x + PAD, top, w: f.w - 2 * PAD, h: lh }, ctx.regular, VALOR_PT);
 }
 
 export function drawBlockText(ctx: DrawCtx, block: PlacedBlock, title: string | null, model: DanfseModel): void {

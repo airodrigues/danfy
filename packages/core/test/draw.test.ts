@@ -151,6 +151,51 @@ describe("drawDanfse", () => {
     expect(s.text).not.toContain("CANCELADA");
   });
 
+  it("marca d'água desenhada antes do conteúdo (primeiro texto do fluxo), 60pt cinza K35", async () => {
+    const { items } = await extractPdfText(await render(base(), "cancelada"));
+    const vis = visible(items);
+    expect(vis[0]!.str).toBe("CANCELADA");
+    expect(vis[0]!.size).toBeCloseTo(60, 3);
+    for (const c of vis[0]!.color!) expect(c).toBeCloseTo(0.65, 2);
+  });
+
+  it("linha de Totais Aproximados logo abaixo da última linha do infoCompl", async () => {
+    const LH = 7 * 1.15; // entrelinha do conteúdo (pt)
+    const totaisDe = (items: PdfTextItem[], m: DanfseModel) =>
+      items.find((i) => i.str.startsWith(m.totaisAproximados.slice(0, 20)))!;
+
+    // 1 linha de infoCompl → totais 1 entrelinha abaixo
+    const m1 = base();
+    m1.infoCompl = "Observação curta";
+    const i1 = (await extractPdfText(await render(m1))).items;
+    const info = i1.find((i) => i.str === "Observação curta")!;
+    expect(info.y - totaisDe(i1, m1).y).toBeCloseTo(LH, 2);
+
+    // várias linhas → totais logo abaixo da última
+    const m2 = base();
+    m2.infoCompl = "palavra ".repeat(120).trim();
+    const i2 = (await extractPdfText(await render(m2))).items;
+    const linhas = i2.filter((i) => i.str.startsWith("palavra"));
+    expect(linhas.length).toBeGreaterThan(1);
+    const ultima = Math.min(...linhas.map((i) => i.y));
+    expect(ultima - totaisDe(i2, m2).y).toBeCloseTo(LH, 2);
+
+    // infoCompl vazio ("-") → totais na primeira linha da caixa, sem "-" desenhado
+    const m3 = base();
+    m3.infoCompl = "-";
+    const infoTop = computeLayout(m3, { canhoto: false })
+      .blocks.find((b) => b.id === "infoCompl")!
+      .fields.find((f) => f.id === "infoCompl")!.y;
+    const pdf3 = await render(m3);
+    const i3 = (await extractPdfText(pdf3)).items;
+    const t3 = totaisDe(i3, m3);
+    const topoCm = (PAGE_H_PT - t3.y) / PT_PER_CM - infoTop;
+    expect(topoCm).toBeGreaterThan(0);
+    expect(topoCm).toBeLessThan(0.05 + (7 * 1.15) / PT_PER_CM);
+    const blocoInfo = i3.filter((i) => (PAGE_H_PT - i.y) / PT_PER_CM > infoTop && i.str.trim() === "-");
+    expect(blocoInfo.filter((i) => (PAGE_H_PT - i.y) / PT_PER_CM < (PAGE_H_PT - t3.y) / PT_PER_CM + 0.3)).toEqual([]);
+  });
+
   it("blocos suprimidos exibem o texto da Nota 2/3/4 em 7pt", async () => {
     const m = base();
     m.tomador = null;
