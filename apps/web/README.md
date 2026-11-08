@@ -1,19 +1,50 @@
 # @danfy/web
 
-App web do Danfy (Next.js, App Router, next-intl pt/en). O motor de geração é o `@danfy/core`, consumido como código-fonte (`transpilePackages`).
+App web do Danfy: gera o DANFSe (PDF) a partir do XML da NFS-e Nacional, pela interface web (anônimo, com cota diária) e pela API `/api/v1/danfse` (chave de API). É um app Next.js 16 (App Router, `next-intl` pt/en, componentes UI5) que consome o motor `@danfy/core` como código-fonte (`transpilePackages`). Autenticação, banco (Postgres com RLS) e storage privado dos PDFs ficam no Supabase; as cotas e os limites vivem no banco e são aplicados em `src/server`, que é o único lugar com acesso à service role e a `process.env` (`src/server/deps.ts`, montado de forma preguiçosa). O XML nunca é persistido nem logado. Deploy na Vercel (funções Node, região `gru1`); a imagem Docker é opcional.
 
-## Comandos
+## Rodar localmente
 
-Use Node 22 ou superior.
+Use Node 22 ou superior (`.nvmrc`) e pnpm (versão fixada em `packageManager` na raiz).
 
 ```
-pnpm --filter @danfy/web dev        # servidor local; "/" redireciona para "/pt"
-pnpm --filter @danfy/web build      # usa --webpack, ver "Geração e corte de tempo"
-pnpm --filter @danfy/web test       # vitest
+pnpm install
+cp apps/web/.env.example apps/web/.env.local   # preencha; guia em docs/setup/contas.md
+pnpm --filter @danfy/web db:migrate            # aplica as migrações no banco de DATABASE_URL
+pnpm --filter @danfy/web dev                   # "/" redireciona para "/pt"
+```
+
+Variáveis de ambiente: `.env.example` lista todas (só nomes). Nunca versione valores nem os cole em chats.
+
+## Scripts
+
+```
+pnpm --filter @danfy/web dev                      # next dev --webpack
+pnpm --filter @danfy/web build                    # next build --webpack (saída standalone)
+pnpm --filter @danfy/web test                     # vitest (projetos "server" e "ui")
 pnpm --filter @danfy/web typecheck
+pnpm --filter @danfy/web test:e2e                 # Playwright (Tarefa 23), contra E2E_BASE_URL
+pnpm --filter @danfy/web db:generate              # nova migração a partir do schema.ts
+pnpm --filter @danfy/web db:migrate               # aplica as pendentes
+pnpm --filter @danfy/web db:migrate:prod          # idem, em produção (guarda abaixo)
+pnpm --filter @danfy/web admin:promover <email>   # torna a conta administradora da plataforma (aceita --prod)
 ```
 
-Variáveis de ambiente: copie `.env.example` para `.env.local`. O passo a passo das contas está em `docs/setup/contas.md`. Nunca versione valores nem os cole em chats.
+Não há script `chave:dev`: chaves de API são criadas pela própria interface (`/pt/app/chaves`). `admin:promover` exige que a conta já exista; no primeiro acesso a pessoa é levada a configurar o MFA. Os mesmos guardas de produção de `db:migrate` valem para ele.
+
+Na raiz: `pnpm lint`, `pnpm typecheck` e `pnpm test` (Turborepo). Os testes de geração usam só `packages/core/test/fixtures/anon/`; `fixtures-private/` nunca é usado em testes do app nem no CI.
+
+## Deploy
+
+- **Vercel (oficial).** Projeto com Root Directory `apps/web`. Variáveis cadastradas no painel (Preview com o `danfy-dev`, Production com o `danfy-prod`), conforme `docs/setup/contas.md`. `vercel.json` fixa a região (`regions: ["gru1"]`, em vez de `preferredRegion` nas rotas, depreciado no Next 16) e agenda o cron de retenção (`0 6 * * *`, protegido por `CRON_SECRET`). Fora da Vercel (por exemplo, Docker) a região é a do host.
+- **Docker (opcional).** `apps/web/Dockerfile` (multi-stage, `node:22-slim`, saída `standalone`, usuário não-root, porta 3000). Contexto de build é a raiz do repositório:
+
+```
+docker build -f apps/web/Dockerfile -t danfy-web .
+docker run -p 3000:3000 --env-file apps/web/.env.local danfy-web
+```
+
+  As variáveis `NEXT_PUBLIC_*` são embutidas no build (use `--build-arg`/ajuste o Dockerfile para valores reais). O cron não existe fora da Vercel: agende uma chamada diária a `/api/cron/retencao` com `Authorization: Bearer $CRON_SECRET`.
+- **CI.** `.github/workflows/ci.yml` (lint, typecheck, testes em série, build com valores falsos, build opcional da imagem) e `e2e.yml` (manual, contra uma URL de preview).
 
 ## Versões fixadas (Tarefa 2, 2026-11-08)
 

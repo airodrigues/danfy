@@ -1,0 +1,14 @@
+.git
+.github
+.superpowers
+.turbo
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/*.tsbuildinfo
+**/.env*
+!**/.env.example
+fixtures-private
+apps/web/test-results
+apps/web/playwright-report

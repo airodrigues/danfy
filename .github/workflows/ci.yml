@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      # A versão do pnpm vem do campo "packageManager" do package.json da raiz.
+      - uses: pnpm/action-setup@v4.1.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # concurrency=1: os testes do core e do web são pesados (PDF, WASM, PGlite); em paralelo, runners
+      # pequenos estouram o tempo de alguns testes do core. Em série ficam estáveis.
+      - run: pnpm test --concurrency=1
+      # O build não precisa de segredos: deps.ts monta as dependências só no primeiro uso (preguiçoso).
+      # Valores obviamente falsos; nenhum segredo real entra no CI.
+      - name: Build do app web
+        run: pnpm --filter @danfy/web build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://ci.invalid
+          NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-falso
+          SUPABASE_SERVICE_ROLE_KEY: ci-falso
+          DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ci-falso
+          TURNSTILE_SECRET_KEY: ci-falso
+          IP_HMAC_SECRET: ci-falso
+          RESEND_API_KEY: ci-falso
+          EMAIL_FROM: ci@ci.invalid
+          ADMIN_NOTIFY_EMAIL: ci@ci.invalid
+          CRON_SECRET: ci-falso
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  # Opcional: confirma que a imagem do app (apps/web/Dockerfile) continua construindo. Não publica nada.
+  imagem-docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verificar
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - run: docker build -f apps/web/Dockerfile -t danfy-web:ci .
