@@ -17,5 +17,28 @@
     "PEDIDO_JA_ABERTO": "Já existe um pedido em aberto para esta organização.",
     "CONFIRMACAO_INVALIDA": "A confirmação não confere.",
     "PROIBIDO": "Você não tem permissão para esta ação."
+  },
+  "Locale": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "Shell": {
+    "navegacao": "Navegação principal",
+    "abrirMenu": "Abrir menu",
+    "fecharMenu": "Fechar menu",
+    "comoFunciona": "Como funciona",
+    "privacidade": "Privacidade",
+    "api": "API",
+    "faq": "Perguntas frequentes",
+    "entrar": "Entrar",
+    "criarConta": "Criar conta grátis"
+  },
+  "Dropzone": {
+    "erroTipo": "Envie um arquivo XML (.xml).",
+    "erroTamanho": "O arquivo passa do limite de {max}."
+  },
+  "Preview": {
+    "carregando": "Carregando o DANFSe...",
+    "erro": "Não foi possível exibir o PDF."
   }
 }

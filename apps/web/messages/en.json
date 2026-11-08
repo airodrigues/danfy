@@ -17,5 +17,28 @@
     "PEDIDO_JA_ABERTO": "There is already an open request for this organization.",
     "CONFIRMACAO_INVALIDA": "The confirmation does not match.",
     "PROIBIDO": "You are not allowed to perform this action."
+  },
+  "Locale": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "Shell": {
+    "navegacao": "Main navigation",
+    "abrirMenu": "Open menu",
+    "fecharMenu": "Close menu",
+    "comoFunciona": "How it works",
+    "privacidade": "Privacy",
+    "api": "API",
+    "faq": "FAQ",
+    "entrar": "Sign in",
+    "criarConta": "Create free account"
+  },
+  "Dropzone": {
+    "erroTipo": "Upload an XML file (.xml).",
+    "erroTamanho": "The file exceeds the {max} limit."
+  },
+  "Preview": {
+    "carregando": "Loading the DANFSe...",
+    "erro": "The PDF could not be displayed."
   }
 }

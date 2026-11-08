@@ -13,6 +13,7 @@ export default defineConfig({
           name: "ui",
           environment: "jsdom",
           include: ["test/ui/**/*.test.{ts,tsx}"],
+          server: { deps: { inline: ["next-intl"] } },
         },
       },
       {

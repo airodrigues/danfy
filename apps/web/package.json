@@ -21,8 +21,10 @@
     "@danfy/core": "workspace:*",
     "@supabase/supabase-js": "2.119.0",
     "drizzle-orm": "0.45.4",
+    "lucide-react": "1.70.0",
     "next": "16.4.5",
     "next-intl": "4.14.9",
+    "pdfjs-dist": "4.10.38",
     "postgres": "4.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -31,6 +33,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.15",
+    "@napi-rs/canvas": "0.1.100",
     "@readme/openapi-parser": "10.0.0",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
