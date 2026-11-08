@@ -21,7 +21,7 @@ export function verificarAlvo(env: Env, databaseUrl: string, argv: string[]): vo
   const prod = ehProducao(env, databaseUrl);
   const flag = argv.includes("--prod");
   if (prod && !flag) {
-    throw new Error("O alvo é produção: repita com --prod (pnpm db:migrate:prod) se for intencional.");
+    throw new Error("O alvo é produção: repita o comando com --prod se for intencional.");
   }
   if (flag && !prod) {
     throw new Error("--prod exige DANFY_ENV=prod (ou DANFY_PROD_DB_REF casando com o host do DATABASE_URL).");

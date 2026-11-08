@@ -58,25 +58,49 @@ export async function lerSettings(db: Db, agora: number = Date.now()): Promise<S
   return valor;
 }
 
+function validarSetting(chave: string, valor: unknown): asserts valor is number {
+  // hasOwn: chaves herdadas (constructor, toString, __proto__) não são settings.
+  const faixa = Object.hasOwn(FAIXAS, chave) ? FAIXAS[chave as keyof Settings] : undefined;
+  if (!faixa || typeof valor !== "number" || !Number.isInteger(valor) || valor < faixa[0] || valor > faixa[1]) {
+    throw new ErroApp("VALIDACAO", chave);
+  }
+}
+
+/** Corpo de `alterarSetting`, para rodar dentro de uma transação já aberta pelo chamador. */
+async function aplicarSetting(
+  tx: Pick<Db, "insert" | "select" | "update">,
+  p: { chave: keyof Settings; valor: number; por: string },
+): Promise<void> {
+  const [atual] = await tx.select().from(settings).where(eq(settings.chave, p.chave));
+  const de = atual?.valor ?? PADROES[p.chave];
+  await tx
+    .insert(settings)
+    .values({ chave: p.chave, valor: p.valor, atualizadoPor: p.por })
+    .onConflictDoUpdate({
+      target: settings.chave,
+      set: { valor: p.valor, atualizadoPor: p.por, atualizadoEm: new Date() },
+    });
+  await registrarAuditoria(tx, { alvo: "global", chave: p.chave, de, para: p.valor, por: p.por });
+}
+
 export async function alterarSetting(
   db: Db,
   p: { chave: keyof Settings; valor: number; por: string },
 ): Promise<void> {
-  const faixa = FAIXAS[p.chave];
-  if (!faixa || !Number.isInteger(p.valor) || p.valor < faixa[0] || p.valor > faixa[1]) {
-    throw new ErroApp("VALIDACAO", String(p.chave));
+  validarSetting(p.chave, p.valor);
+  await db.transaction((tx) => aplicarSetting(tx, p));
+  limparCacheSettings();
+}
+
+/** Várias chaves de uma vez, tudo ou nada: valida todas e grava numa única transação. */
+export async function alterarSettings(db: Db, valores: unknown, por: string): Promise<void> {
+  if (typeof valores !== "object" || valores === null || Array.isArray(valores)) {
+    throw new ErroApp("VALIDACAO", "valores");
   }
+  const pares = Object.entries(valores);
+  for (const [chave, valor] of pares) validarSetting(chave, valor);
   await db.transaction(async (tx) => {
-    const [atual] = await tx.select().from(settings).where(eq(settings.chave, p.chave));
-    const de = atual?.valor ?? PADROES[p.chave];
-    await tx
-      .insert(settings)
-      .values({ chave: p.chave, valor: p.valor, atualizadoPor: p.por })
-      .onConflictDoUpdate({
-        target: settings.chave,
-        set: { valor: p.valor, atualizadoPor: p.por, atualizadoEm: new Date() },
-      });
-    await registrarAuditoria(tx, { alvo: "global", chave: p.chave, de, para: p.valor, por: p.por });
+    for (const [chave, valor] of pares) await aplicarSetting(tx, { chave: chave as keyof Settings, valor: valor as number, por });
   });
   limparCacheSettings();
 }

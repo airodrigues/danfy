@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "../../src/server/db/schema";
 import { ErroApp } from "../../src/server/erros-app";
-import { alterarSetting, definirLimiteOrg, lerSettings, limparCacheSettings } from "../../src/server/settings";
+import { alterarSetting, alterarSettings, definirLimiteOrg, lerSettings, limparCacheSettings } from "../../src/server/settings";
 import { criarBancoDeTeste, type BancoDeTeste } from "../db/pglite";
 
 let t: BancoDeTeste;
@@ -86,5 +86,56 @@ describe("settings", () => {
     await expect(
       definirLimiteOrg(svc, { orgId: "99999999-9999-4999-8999-999999999999", limite: 5, por: U }),
     ).rejects.toMatchObject({ codigo: "VALIDACAO" });
+  });
+
+  describe("alterarSettings (lote)", () => {
+    const contar = async () => (await t.db.select().from(s.settingsAudit)).length;
+
+    it.each(["constructor", "toString", "__proto__", "hasOwnProperty", "inexistente"])(
+      "chave herdada ou desconhecida %s é VALIDACAO e nada é gravado",
+      async (chave) => {
+        const antes = await contar();
+        await expect(alterarSettings(t.comoServico(), { [chave]: 1 }, U)).rejects.toMatchObject({
+          codigo: "VALIDACAO",
+        });
+        await expect(
+          alterarSetting(t.comoServico(), { chave: chave as never, valor: 1, por: U }),
+        ).rejects.toMatchObject({ codigo: "VALIDACAO" });
+        expect(await contar()).toBe(antes);
+      },
+    );
+
+    it.each([null, [], [1], "x", 5, undefined])("valores que não é objeto simples (%j) é VALIDACAO", async (v) => {
+      await expect(alterarSettings(t.comoServico(), v as never, U)).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    });
+
+    it("tudo ou nada: falha na segunda chave não aplica a primeira", async () => {
+      limparCacheSettings();
+      const antes = await contar();
+      await expect(
+        alterarSettings(t.comoServico(), { retencao_dias: 45, xml_tamanho_max: 1 }, U),
+      ).rejects.toMatchObject({ codigo: "VALIDACAO", campo: "xml_tamanho_max" });
+      expect(await contar()).toBe(antes);
+      expect((await lerSettings(t.comoServico())).retencao_dias).toBe(90);
+    });
+
+    it("falha de banco na segunda chave desfaz a primeira (transação única)", async () => {
+      limparCacheSettings();
+      const antes = await contar();
+      // `por` não é UUID: a auditoria da primeira chave falha dentro da transação e tudo é desfeito.
+      await expect(
+        alterarSettings(t.comoServico(), { retencao_dias: 45, anon_limite_diario: 5 }, "não-é-uuid"),
+      ).rejects.toThrow();
+      expect(await contar()).toBe(antes);
+      expect((await lerSettings(t.comoServico())).retencao_dias).toBe(90);
+    });
+
+    it("aplica várias chaves numa transação com uma auditoria por chave", async () => {
+      limparCacheSettings();
+      const antes = await contar();
+      await alterarSettings(t.comoServico(), { retencao_dias: 45, anon_limite_diario: 5 }, U);
+      expect(await contar()).toBe(antes + 2);
+      expect(await lerSettings(t.comoServico())).toMatchObject({ retencao_dias: 45, anon_limite_diario: 5 });
+    });
   });
 });

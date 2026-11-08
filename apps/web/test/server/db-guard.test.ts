@@ -21,6 +21,7 @@ describe("ehProducao", () => {
 describe("verificarAlvo", () => {
   it("recusa produção sem --prod", () => {
     expect(() => verificarAlvo({ DANFY_ENV: "prod" }, URL_DEV, [])).toThrow(/--prod/);
+    expect(() => verificarAlvo({ DANFY_ENV: "prod" }, URL_DEV, [])).not.toThrow(/db:migrate/);
   });
   it("aceita produção com --prod e desenvolvimento sem flag", () => {
     expect(() => verificarAlvo({ DANFY_ENV: "prod" }, URL_DEV, ["--prod"])).not.toThrow();
