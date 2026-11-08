@@ -9,7 +9,7 @@ vi.mock("xmllint-wasm", async (importOriginal) => {
     ...real,
     validateXML: (args: Parameters<typeof real.validateXML>[0]) => {
       if (modo.xsdLanca) {
-        const xml = args.xml as { contents: string }[];
+        const xml = args.xml as unknown as readonly { contents: string }[];
         return Promise.reject(Object.assign(new Error(`libxml2: ${xml[0]!.contents}`), { xml: xml[0]!.contents }));
       }
       return real.validateXML(args);
