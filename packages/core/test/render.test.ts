@@ -192,7 +192,7 @@ describe("API pública", () => {
     expectTypeOf<publico.SignerPolicy>().toHaveProperty("cnpjs");
     expectTypeOf<publico.TrustStore>().not.toBeAny();
     expectTypeOf<publico.ErrorCode>().toEqualTypeOf<"ERRO_INTERNO" | Exclude<publico.ErrorCode, "ERRO_INTERNO">>();
-    expectTypeOf<publico.Locale>().toEqualTypeOf<"pt-BR" | "en">();
+    expectTypeOf<publico.Locale>().toEqualTypeOf<"pt" | "en">();
   });
   it("index.ts não exporta renderSemAssinatura", () => {
     expect("renderSemAssinatura" in publico).toBe(false);

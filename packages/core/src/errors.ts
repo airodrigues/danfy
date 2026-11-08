@@ -10,7 +10,7 @@ export type ErrorCode =
   | "ERRO_RENDERIZACAO"
   | "ERRO_INTERNO";
 
-export type Locale = "pt-BR" | "en";
+export type Locale = "pt" | "en";
 
 const HTTP_STATUS: Record<ErrorCode, number> = {
   NAO_AUTENTICADO: 401,
@@ -27,43 +27,43 @@ const HTTP_STATUS: Record<ErrorCode, number> = {
 
 const MENSAGENS: Record<ErrorCode, Record<Locale, string>> = {
   NAO_AUTENTICADO: {
-    "pt-BR": "Credenciais ausentes ou inválidas; a requisição não foi autenticada.",
+    "pt": "Credenciais ausentes ou inválidas; a requisição não foi autenticada.",
     en: "Missing or invalid credentials; the request was not authenticated.",
   },
   ARQUIVO_GRANDE: {
-    "pt-BR": "O arquivo XML excede o tamanho máximo permitido.",
+    "pt": "O arquivo XML excede o tamanho máximo permitido.",
     en: "The XML file exceeds the maximum allowed size.",
   },
   XML_MALFORMADO: {
-    "pt-BR": "O XML está malformado ou usa construções não permitidas (DTD, codificação diferente de UTF-8).",
+    "pt": "O XML está malformado ou usa construções não permitidas (DTD, codificação diferente de UTF-8).",
     en: "The XML is malformed or uses disallowed constructs (DTD, encoding other than UTF-8).",
   },
   TIPO_NAO_SUPORTADO: {
-    "pt-BR": "O arquivo não é uma NFS-e de Padrão Nacional.",
+    "pt": "O arquivo não é uma NFS-e de Padrão Nacional.",
     en: "The file is not a national standard (Padrão Nacional) NFS-e.",
   },
   XSD_INVALIDO: {
-    "pt-BR": "O XML não é válido segundo o esquema (XSD) da NFS-e.",
+    "pt": "O XML não é válido segundo o esquema (XSD) da NFS-e.",
     en: "The XML is not valid against the NFS-e schema (XSD).",
   },
   ASSINATURA_INVALIDA: {
-    "pt-BR": "A assinatura digital do XML é inválida; a geração do DANFSe foi recusada.",
+    "pt": "A assinatura digital do XML é inválida; a geração do DANFSe foi recusada.",
     en: "The XML digital signature is invalid; DANFSe generation was refused.",
   },
   EVENTO_INVALIDO: {
-    "pt-BR": "O evento da NFS-e é inválido ou não é aplicável ao documento informado.",
+    "pt": "O evento da NFS-e é inválido ou não é aplicável ao documento informado.",
     en: "The NFS-e event is invalid or not applicable to the given document.",
   },
   LIMITE_EXCEDIDO: {
-    "pt-BR": "Limite de requisições excedido; tente novamente mais tarde.",
+    "pt": "Limite de requisições excedido; tente novamente mais tarde.",
     en: "Rate limit exceeded; try again later.",
   },
   ERRO_RENDERIZACAO: {
-    "pt-BR": "Falha ao renderizar o PDF do DANFSe.",
+    "pt": "Falha ao renderizar o PDF do DANFSe.",
     en: "Failed to render the DANFSe PDF.",
   },
   ERRO_INTERNO: {
-    "pt-BR": "Erro interno inesperado.",
+    "pt": "Erro interno inesperado.",
     en: "Unexpected internal error.",
   },
 };
@@ -71,11 +71,11 @@ const MENSAGENS: Record<ErrorCode, Record<Locale, string>> = {
 /** Mensagens específicas de TIPO_NAO_SUPORTADO por `detalhes.motivo` (ver `detectDocument`). */
 const TIPO_POR_MOTIVO: Record<string, Record<Locale, string>> = {
   DPS: {
-    "pt-BR": "Este arquivo é uma DPS; envie o XML da NFS-e autorizada.",
+    "pt": "Este arquivo é uma DPS; envie o XML da NFS-e autorizada.",
     en: "This file is a DPS; please send the authorized NFS-e XML.",
   },
   NFE55: {
-    "pt-BR": "Este arquivo é uma NF-e modelo 55 (DANFE), que ainda não é suportada; envie o XML de uma NFS-e.",
+    "pt": "Este arquivo é uma NF-e modelo 55 (DANFE), que ainda não é suportada; envie o XML de uma NFS-e.",
     en: "This file is an NF-e model 55 (DANFE), which is not supported yet; please send an NFS-e XML.",
   },
 };
@@ -130,7 +130,7 @@ export class DanfyError extends Error {
 
   constructor(codigo: ErrorCode, detalhes: Record<string, unknown> = {}, options?: { cause?: unknown }) {
     const cause = causaSegura(options?.cause);
-    super(mensagem(codigo, "pt-BR", detalhes), cause === undefined ? undefined : { cause });
+    super(mensagem(codigo, "pt", detalhes), cause === undefined ? undefined : { cause });
     this.name = "DanfyError";
     this.codigo = codigo;
     this.detalhes = detalhes;
