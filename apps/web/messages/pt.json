@@ -3,9 +3,6 @@
     "title": "Danfy — DANFSe a partir do XML da NFS-e Nacional",
     "description": "Gere o DANFSe a partir do XML da NFS-e Nacional, com assinatura validada."
   },
-  "Home": {
-    "title": "Gere o DANFSe a partir do XML da NFS-e Nacional"
-  },
   "Theme": {
     "label": "Tema",
     "light": "Claro",
@@ -40,5 +37,136 @@
   "Preview": {
     "carregando": "Carregando o DANFSe...",
     "erro": "Não foi possível exibir o PDF."
+  },
+  "Footer": {
+    "privacidade": "Privacidade",
+    "termos": "Termos de uso",
+    "api": "Documentação da API",
+    "nota": "Danfy não é um serviço oficial da Receita Federal nem do Sistema Nacional da NFS-e."
+  },
+  "Hero": {
+    "selo": "Processamos e descartamos — seu XML nunca é armazenado",
+    "titulo": "Gere o DANFSe a partir do XML da NFS-e Nacional",
+    "subtitulo": "Conforme a NT-008 v1.02, com assinatura digital validada. Grátis, sem cadastro.",
+    "tagAssinatura": "Assinatura ICP-Brasil",
+    "tagEsquema": "Esquema oficial",
+    "tagBrasil": "Servidores no Brasil",
+    "conviteTitulo": "Gostou?",
+    "conviteTexto": "Crie uma conta grátis para guardar seus PDFs por 90 dias e usar a API.",
+    "conviteAcao": "Criar conta grátis"
+  },
+  "Conversor": {
+    "titulo": "Conversor de NFS-e",
+    "dropRotulo": "Arraste o XML da NFS-e aqui",
+    "dropDica": "ou clique para escolher · até {max}",
+    "eventoRotulo": "+ XML do evento (opcional)",
+    "eventoDica": "cancelamento ou substituição",
+    "arquivoNota": "Nota",
+    "arquivoEvento": "Evento",
+    "remover": "Remover",
+    "situacao": "Situação",
+    "situacaoNormal": "Normal",
+    "situacaoCancelada": "Cancelada",
+    "situacaoSubstituida": "Substituída",
+    "canhoto": "Canhoto",
+    "contador": "{usadas} de {limite} gerações hoje",
+    "gerar": "Gerar DANFSe",
+    "gerando": "Gerando...",
+    "erroTitulo": "Não foi possível gerar o DANFSe",
+    "conviteLimite": "Precisa de mais gerações? Crie uma conta grátis.",
+    "conviteAcao": "Criar conta grátis"
+  },
+  "Resultado": {
+    "assinatura": "Assinatura válida",
+    "homologacao": "Homologação",
+    "cancelada": "Cancelada",
+    "substituida": "Substituída",
+    "numero": "NFS-e nº {numero}",
+    "baixar": "Baixar PDF",
+    "outro": "Gerar outro",
+    "previa": "DANFSe nº {numero}"
+  },
+  "erros": {
+    "NAO_AUTENTICADO": { "dica": "Não conseguimos autenticar o envio. Recarregue a página e tente de novo." },
+    "NAO_AUTENTICADO_TURNSTILE": {
+      "dica": "A verificação anti-robô falhou. Recarregue a página, aguarde um instante e tente de novo."
+    },
+    "ARQUIVO_GRANDE": { "dica": "Envie apenas o XML da nota, sem anexos nem compactação." },
+    "XML_MALFORMADO": {
+      "dica": "Confira se o arquivo é o XML original, em UTF-8 e sem alterações, e não outro formato."
+    },
+    "TIPO_NAO_SUPORTADO": { "dica": "Envie o XML de uma NFS-e do Padrão Nacional já autorizada." },
+    "TIPO_NAO_SUPORTADO_DPS": {
+      "dica": "Este arquivo é uma DPS, o documento enviado antes da autorização. Envie a NFS-e autorizada, baixada do Portal Nacional."
+    },
+    "XSD_INVALIDO": { "dica": "O XML foi alterado ou não segue o leiaute oficial. Baixe-o de novo no emissor." },
+    "ASSINATURA_INVALIDA": {
+      "dica": "A assinatura não confere com o conteúdo. Use o XML original, sem edições, como baixado do Portal Nacional."
+    },
+    "EVENTO_INVALIDO": { "dica": "Confira se o evento pertence a esta mesma nota." },
+    "LIMITE_EXCEDIDO": {
+      "dica": "Você atingiu o limite de gerações sem cadastro. Tente amanhã ou crie uma conta grátis."
+    },
+    "ERRO_RENDERIZACAO": { "dica": "Tente novamente em instantes." },
+    "ERRO_INTERNO": { "dica": "Tente novamente em instantes. Se persistir, fale conosco." },
+    "REDE": { "dica": "Não foi possível falar com o servidor. Verifique sua conexão e tente de novo." }
+  },
+  "Secoes": {
+    "porqueTitulo": "Por que o Danfy",
+    "porque1Titulo": "Seu XML não fica aqui",
+    "porque1Texto": "Processado em memória e descartado. Só guardamos o PDF de quem tem conta, por 90 dias.",
+    "porque2Titulo": "Validação de verdade",
+    "porque2Texto": "Esquema oficial e assinatura digital conferidos antes de gerar o documento.",
+    "porque3Titulo": "Fiel à NT-008",
+    "porque3Texto": "Layout, regras de supressão e marca d'água de nota cancelada ou substituída.",
+    "comoTitulo": "Como funciona",
+    "como1Titulo": "Envie o XML",
+    "como1Texto": "Arraste o XML da NFS-e Nacional (e, se quiser, o do evento).",
+    "como2Titulo": "Validamos",
+    "como2Texto": "Conferimos o esquema e a assinatura digital do documento.",
+    "como3Titulo": "Baixe o PDF",
+    "como3Texto": "Confira a prévia e baixe o DANFSe pronto para usar.",
+    "devTitulo": "Para desenvolvedores",
+    "devTexto": "Uma chamada: o XML entra, o PDF sai. Mesma validação do site, documentação interativa e coleção do Postman.",
+    "devAcao": "Ver a documentação da API",
+    "planosTitulo": "Grátis × com conta",
+    "colRecurso": "Recurso",
+    "colAnonimo": "Sem cadastro",
+    "colConta": "Conta grátis",
+    "linhaGeracoes": "Gerações",
+    "anonGeracoes": "{n} por dia",
+    "contaGeracoes": "{n} por mês · precisa de mais? fale conosco",
+    "linhaHistorico": "Histórico e PDFs guardados",
+    "contaHistorico": "{dias} dias",
+    "linhaApi": "API REST",
+    "faqTitulo": "Perguntas frequentes",
+    "faixaTitulo": "Histórico, PDFs guardados e API — grátis",
+    "faixaAcao": "Criar conta grátis"
+  },
+  "SoftwareApp": {
+    "nome": "Danfy",
+    "descricao": "Gera o DANFSe em PDF a partir do XML da NFS-e Nacional, com validação de esquema e assinatura digital."
+  },
+  "faq": {
+    "q1": {
+      "pergunta": "A API oficial do DANFSe foi suspensa. E agora?",
+      "resposta": "O Danfy gera o DANFSe localmente a partir do XML da NFS-e, conforme a NT-008 v1.02, sem depender da API oficial de geração."
+    },
+    "q2": {
+      "pergunta": "O Danfy guarda meu XML ou meu certificado?",
+      "resposta": "Não. O XML é processado em memória e descartado, e nunca pedimos certificado digital. Só guardamos o PDF de quem tem conta, por 90 dias."
+    },
+    "q3": {
+      "pergunta": "Funciona com notas de homologação e canceladas?",
+      "resposta": "Sim. Notas de homologação são identificadas, e você pode enviar o XML do evento para gerar o DANFSe de notas canceladas ou substituídas."
+    },
+    "q4": {
+      "pergunta": "Por que recebi o erro de assinatura inválida?",
+      "resposta": "O XML provavelmente foi editado depois de assinado. Use o arquivo original, como baixado do Portal Nacional da NFS-e."
+    },
+    "q5": {
+      "pergunta": "Posso gerar DANFSe pela API?",
+      "resposta": "Pode. Crie uma conta grátis, gere uma chave de API e envie o XML. A documentação interativa e a coleção do Postman estão em Para desenvolvedores."
+    }
   }
 }

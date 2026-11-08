@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { Link } from "../../i18n/navigation";
 import s from "./styles.module.css";
 
@@ -35,5 +35,18 @@ export function ButtonLink({
     <Link href={href} className={`${s.btn} ${CLASSE[variante]}`}>
       {children}
     </Link>
+  );
+}
+
+/** Âncora comum (download, link externo) com aparência de botão. */
+export function ButtonAnchor({
+  variante = "primario",
+  children,
+  ...resto
+}: { variante?: Variante; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return (
+    <a {...resto} className={`${s.btn} ${CLASSE[variante]}`}>
+      {children}
+    </a>
   );
 }

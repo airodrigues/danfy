@@ -44,6 +44,11 @@ export function obterSiteUrl(): string {
   return (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "") || "https://danfy.com.br";
 }
 
+/** Chave pública do Turnstile; vazia em desenvolvimento sem contas (o widget então não é renderizado). */
+export function obterTurnstileSiteKey(): string {
+  return (process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"] ?? "").trim();
+}
+
 /**
  * Placeholder: a sessão real (cookies do Supabase + organização do usuário) é implementada na Tarefa 14.
  * Até lá ninguém está logado e as rotas do site tratam todos como anônimos.

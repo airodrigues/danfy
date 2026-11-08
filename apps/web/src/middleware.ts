@@ -6,5 +6,5 @@ export default createMiddleware(routing);
 
 export const config = {
   // Tudo, exceto API, auth, internos do Next e arquivos estáticos.
-  matcher: ["/((?!api|auth|_next|_vercel|.*\\..*).*)"],
+  matcher: ["/((?!api|auth|_next|_vercel|opengraph-image|.*\\..*).*)"],
 };

@@ -22,6 +22,7 @@ Variáveis de ambiente: copie `.env.example` para `.env.local`. O passo a passo 
 | next | 16.4.5 |
 | react / react-dom | 19.3.1 |
 | next-intl | 4.14.9 |
+| @vercel/analytics (Tarefa 12) | 2.0.1 |
 | vitest | 5.1.0 |
 | @vitejs/plugin-react | 6.2.1 |
 | jsdom | 31.0.0 |

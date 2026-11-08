@@ -21,12 +21,14 @@ export function Dropzone({
   desabilitado = false,
   rotulo,
   dica,
+  compacta = false,
 }: {
   onArquivo: (f: File) => void;
   maxBytes: number;
   desabilitado?: boolean;
   rotulo: string;
   dica: string;
+  compacta?: boolean;
 }) {
   const t = useTranslations("Dropzone");
   const input = useRef<HTMLInputElement>(null);
@@ -68,7 +70,7 @@ export function Dropzone({
         tabIndex={desabilitado ? -1 : 0}
         aria-disabled={desabilitado}
         aria-describedby={erro ? `${descId} ${erroId}` : descId}
-        className={s.drop}
+        className={compacta ? `${s.drop} ${s.dropCompacta}` : s.drop}
         data-ativo={sobre}
         onClick={abrir}
         onKeyDown={aoTeclar}

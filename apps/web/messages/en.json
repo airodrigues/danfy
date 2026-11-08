@@ -3,9 +3,6 @@
     "title": "Danfy — DANFSe from the National NFS-e XML",
     "description": "Generate the DANFSe from the National NFS-e XML, with validated signature."
   },
-  "Home": {
-    "title": "Generate the DANFSe from the National NFS-e XML"
-  },
   "Theme": {
     "label": "Theme",
     "light": "Light",
@@ -40,5 +37,138 @@
   "Preview": {
     "carregando": "Loading the DANFSe...",
     "erro": "The PDF could not be displayed."
+  },
+  "Footer": {
+    "privacidade": "Privacy",
+    "termos": "Terms of use",
+    "api": "API documentation",
+    "nota": "Danfy is not an official service of the Brazilian Federal Revenue or of the National NFS-e System."
+  },
+  "Hero": {
+    "selo": "We process and discard — your XML is never stored",
+    "titulo": "Generate the DANFSe from the National NFS-e XML",
+    "subtitulo": "Following NT-008 v1.02, with validated digital signature. Free, no sign-up.",
+    "tagAssinatura": "ICP-Brasil signature",
+    "tagEsquema": "Official schema",
+    "tagBrasil": "Servers in Brazil",
+    "conviteTitulo": "Liked it?",
+    "conviteTexto": "Create a free account to keep your PDFs for 90 days and use the API.",
+    "conviteAcao": "Create free account"
+  },
+  "Conversor": {
+    "titulo": "NFS-e converter",
+    "dropRotulo": "Drop the NFS-e XML here",
+    "dropDica": "or click to choose · up to {max}",
+    "eventoRotulo": "+ Event XML (optional)",
+    "eventoDica": "cancellation or substitution",
+    "arquivoNota": "Invoice",
+    "arquivoEvento": "Event",
+    "remover": "Remove",
+    "situacao": "Status",
+    "situacaoNormal": "Normal",
+    "situacaoCancelada": "Cancelled",
+    "situacaoSubstituida": "Replaced",
+    "canhoto": "Receipt stub",
+    "contador": "{usadas} of {limite} generations today",
+    "gerar": "Generate DANFSe",
+    "gerando": "Generating...",
+    "erroTitulo": "The DANFSe could not be generated",
+    "conviteLimite": "Need more generations? Create a free account.",
+    "conviteAcao": "Create free account"
+  },
+  "Resultado": {
+    "assinatura": "Valid signature",
+    "homologacao": "Test environment",
+    "cancelada": "Cancelled",
+    "substituida": "Replaced",
+    "numero": "NFS-e no. {numero}",
+    "baixar": "Download PDF",
+    "outro": "Generate another",
+    "previa": "DANFSe no. {numero}"
+  },
+  "erros": {
+    "NAO_AUTENTICADO": { "dica": "We could not authenticate the upload. Reload the page and try again." },
+    "NAO_AUTENTICADO_TURNSTILE": {
+      "dica": "The anti-bot check failed. Reload the page, wait a moment and try again."
+    },
+    "ARQUIVO_GRANDE": { "dica": "Upload only the invoice XML, with no attachments or compression." },
+    "XML_MALFORMADO": {
+      "dica": "Check that the file is the original XML, in UTF-8 and unmodified, not another format."
+    },
+    "TIPO_NAO_SUPORTADO": { "dica": "Upload an authorized National Standard NFS-e XML." },
+    "TIPO_NAO_SUPORTADO_DPS": {
+      "dica": "This file is a DPS, the document sent before authorization. Upload the authorized NFS-e, downloaded from the National Portal."
+    },
+    "XSD_INVALIDO": {
+      "dica": "The XML was changed or does not follow the official layout. Download it again from the issuer."
+    },
+    "ASSINATURA_INVALIDA": {
+      "dica": "The signature does not match the content. Use the original XML, unedited, as downloaded from the National Portal."
+    },
+    "EVENTO_INVALIDO": { "dica": "Check that the event belongs to this same invoice." },
+    "LIMITE_EXCEDIDO": {
+      "dica": "You reached the limit for generations without an account. Try tomorrow or create a free account."
+    },
+    "ERRO_RENDERIZACAO": { "dica": "Try again in a moment." },
+    "ERRO_INTERNO": { "dica": "Try again in a moment. If it persists, contact us." },
+    "REDE": { "dica": "Could not reach the server. Check your connection and try again." }
+  },
+  "Secoes": {
+    "porqueTitulo": "Why Danfy",
+    "porque1Titulo": "Your XML does not stay here",
+    "porque1Texto": "Processed in memory and discarded. We only keep the PDF for account holders, for 90 days.",
+    "porque2Titulo": "Real validation",
+    "porque2Texto": "Official schema and digital signature checked before the document is generated.",
+    "porque3Titulo": "Faithful to NT-008",
+    "porque3Texto": "Layout, suppression rules and the watermark for cancelled or replaced invoices.",
+    "comoTitulo": "How it works",
+    "como1Titulo": "Upload the XML",
+    "como1Texto": "Drop the National NFS-e XML (and, if you want, the event XML).",
+    "como2Titulo": "We validate",
+    "como2Texto": "We check the schema and the digital signature of the document.",
+    "como3Titulo": "Download the PDF",
+    "como3Texto": "Review the preview and download the ready-to-use DANFSe.",
+    "devTitulo": "For developers",
+    "devTexto": "One call: XML in, PDF out. Same validation as the website, interactive documentation and a Postman collection.",
+    "devAcao": "See the API documentation",
+    "planosTitulo": "Free × with an account",
+    "colRecurso": "Feature",
+    "colAnonimo": "No sign-up",
+    "colConta": "Free account",
+    "linhaGeracoes": "Generations",
+    "anonGeracoes": "{n} per day",
+    "contaGeracoes": "{n} per month · need more? contact us",
+    "linhaHistorico": "History and stored PDFs",
+    "contaHistorico": "{dias} days",
+    "linhaApi": "REST API",
+    "faqTitulo": "Frequently asked questions",
+    "faixaTitulo": "History, stored PDFs and API — free",
+    "faixaAcao": "Create free account"
+  },
+  "SoftwareApp": {
+    "nome": "Danfy",
+    "descricao": "Generates the DANFSe PDF from the National NFS-e XML, with schema and digital signature validation."
+  },
+  "faq": {
+    "q1": {
+      "pergunta": "The official DANFSe API was suspended. Now what?",
+      "resposta": "Danfy generates the DANFSe locally from the NFS-e XML, following NT-008 v1.02, without relying on the official generation API."
+    },
+    "q2": {
+      "pergunta": "Does Danfy keep my XML or my certificate?",
+      "resposta": "No. The XML is processed in memory and discarded, and we never ask for a digital certificate. We only keep the PDF for account holders, for 90 days."
+    },
+    "q3": {
+      "pergunta": "Does it work with test-environment and cancelled invoices?",
+      "resposta": "Yes. Test-environment invoices are flagged, and you can upload the event XML to generate the DANFSe of cancelled or replaced invoices."
+    },
+    "q4": {
+      "pergunta": "Why did I get an invalid signature error?",
+      "resposta": "The XML was probably edited after being signed. Use the original file, as downloaded from the National NFS-e Portal."
+    },
+    "q5": {
+      "pergunta": "Can I generate the DANFSe through the API?",
+      "resposta": "Yes. Create a free account, generate an API key and send the XML. The interactive documentation and the Postman collection are under For developers."
+    }
   }
 }

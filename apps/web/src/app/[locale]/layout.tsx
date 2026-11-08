@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "../../i18n/routing";
+import { obterSiteUrl } from "../../server/deps";
 import { parseTheme, THEME_COOKIE } from "../../ui/tokens";
 
 // Resolve "system" antes da pintura para evitar piscada.
@@ -23,7 +24,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Meta" });
-  return { title: t("title"), description: t("description") };
+  return { metadataBase: new URL(obterSiteUrl()), title: t("title"), description: t("description") };
 }
 
 export default async function LocaleLayout({

@@ -117,6 +117,8 @@
 }
 .drop[data-ativo="true"] { background: var(--dfy-surface); border-style: solid; }
 .drop[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.dropCompacta { flex-direction: row; justify-content: center; padding: var(--dfy-space-2) var(--dfy-space-3); border-width: 1px; font-size: 0.9rem; }
+.dropCompacta .dropIcon { width: 1rem; height: 1rem; }
 .dropIcon { color: var(--dfy-primary); }
 .dropDica { color: var(--dfy-muted); font-size: 0.85rem; }
 .dropErro { color: var(--dfy-error); font-size: 0.9rem; margin: var(--dfy-space-2) 0 0; }
