@@ -1,11 +1,29 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+// Dois projetos: a UI roda em jsdom; servidor, banco e API rodam em node
+// (PGlite, crypto e Request/Response nativos não devem passar pelo jsdom).
 export default defineConfig({
-  plugins: [react()],
   test: {
-    environment: "jsdom",
-    include: ["test/**/*.test.{ts,tsx}"],
     globals: false,
+    projects: [
+      {
+        plugins: [react()],
+        test: {
+          name: "ui",
+          environment: "jsdom",
+          include: ["test/ui/**/*.test.{ts,tsx}"],
+        },
+      },
+      {
+        test: {
+          name: "server",
+          environment: "node",
+          include: ["test/server/**/*.test.ts", "test/api/**/*.test.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
+        },
+      },
+    ],
   },
 });
