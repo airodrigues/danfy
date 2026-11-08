@@ -164,18 +164,18 @@ Relatório visual (inspeção humana, não é teste): `pnpm visual-report` (na r
 e grava lado a lado, com o diff e o percentual de pixels diferentes, em `.superpowers/visual-report/index.html`
 (fora do git: contém dados reais).
 
-## Testes com dados reais e certificado público
+## Testes com dados reais e cadeia do SERPRO
 
 - `fixtures-private/` (fora do git) tem NFS-e reais; os testes que dependem dela usam `describe.skipIf`. Numa máquina
   que deve tê-las (ex.: a do mantenedor antes de uma release), rode com `REQUIRE_PRIVATE_FIXTURES=1 pnpm test`: a
   ausência da pasta passa a ser falha em vez de pular. Títulos e saídas de teste identificam as notas só por índice
   (`nota #1`), nunca pelo nome do arquivo (que contém CNPJ/chave).
-- `test/fixtures/public/serpro-sistema-nacional.pem` é o certificado final **público** do Sistema Nacional NFS-e
-  (SERPRO, `CN=APP10853.PRODUCAO.NFSE.GOV.BR`, válido de 2026-09-25 a 2027-09-25), copiado do `KeyInfo` da assinatura
-  externa de uma NFS-e de produção — vai em toda NFS-e emitida e não contém dados de contribuintes.
-  `test/serpro-chain.test.ts` roda sempre (também em CI) e prova que ele encadeia até a raiz ICP-Brasil embutida e
-  satisfaz `SIGNATARIO_SISTEMA_NACIONAL_NFSE` numa data fixa da validade. Quando o SERPRO trocar o certificado,
-  substitua o PEM e a data.
+- Nenhum certificado final (leaf) é versionado: o do Sistema Nacional NFS-e traz dados pessoais de quem o solicitou.
+  `test/serpro-chain.test.ts` roda sempre (também em CI) e prova, só com certificados de AC (públicos) do trust store
+  embutido, que a cadeia emissora do Sistema Nacional está presente: `AC SERPRO Final SSL` → `AC SERPRO v4` →
+  `Raiz Brasileira v5` (`checkIssued` + `verify` numa data fixa da validade). A prova com o certificado final real
+  (cadeia + `SIGNATARIO_SISTEMA_NACIONAL_NFSE`) roda só com `fixtures-private/`: o certificado é extraído em memória do
+  `KeyInfo` da assinatura externa e nunca gravado em disco.
 
 ## Margens (spec §8.3)
 
