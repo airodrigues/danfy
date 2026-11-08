@@ -6,6 +6,8 @@ import s from "./admin.module.css";
 
 const ITENS = [
   { chave: "visao", href: "/admin" },
+  { chave: "organizacoes", href: "/admin/organizacoes" },
+  { chave: "pedidos", href: "/admin/pedidos" },
   { chave: "limites", href: "/admin/limites" },
   { chave: "auditoria", href: "/admin/auditoria" },
 ] as const;

@@ -34,3 +34,6 @@ alter default privileges in schema public grant all on sequences to anon, authen
 create role supabase_auth_admin nologin;
 grant usage on schema auth to supabase_auth_admin;
 grant insert on auth.users to supabase_auth_admin;
+
+-- No Supabase real a service_role lê auth.users (usada pelo admin para e-mails).
+grant select on auth.users to service_role;

@@ -26,6 +26,8 @@ export const routing = defineRouting({
     "/admin": "/admin",
     "/admin/mfa": "/admin/mfa",
     "/admin/limites": "/admin/limites",
+    "/admin/organizacoes": "/admin/organizacoes",
+    "/admin/pedidos": "/admin/pedidos",
     "/admin/auditoria": "/admin/auditoria",
   },
 });

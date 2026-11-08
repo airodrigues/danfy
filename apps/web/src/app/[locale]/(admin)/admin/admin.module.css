@@ -134,3 +134,14 @@
   display: flex;
   justify-content: flex-end;
 }
+.busca {
+  flex: 1;
+  min-width: 12rem;
+  max-width: 26rem;
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  background: transparent;
+  color: var(--dfy-text);
+  font: inherit;
+}

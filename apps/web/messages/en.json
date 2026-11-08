@@ -323,7 +323,13 @@
   "Admin": {
     "titulo": "Administration",
     "navegacao": "Administration sections",
-    "nav": { "visao": "Overview", "limites": "Limits", "auditoria": "Audit" },
+    "nav": {
+      "visao": "Overview",
+      "limites": "Limits",
+      "auditoria": "Audit",
+      "organizacoes": "Organizations",
+      "pedidos": "Requests"
+    },
     "visao": {
       "titulo": "Overview",
       "pedidosAbertos": "Open requests for more quota",
@@ -388,6 +394,68 @@
       "verificar": "Verify",
       "erroCodigo": "Wrong or expired code.",
       "falha": "Could not complete. Please try again."
+    },
+    "organizacoes": {
+      "titulo": "Organizations",
+      "intro": "Search by name, slug or owner email. Shows up to 50 results.",
+      "buscar": "Search organizations",
+      "buscarBotao": "Search",
+      "vazio": "No organizations found.",
+      "org": "Organization",
+      "dono": "Owner",
+      "usado": "Usage this month",
+      "limite": "Limit",
+      "acoes": "Actions",
+      "especial": "special",
+      "limiteEspecial": "Special limit",
+      "removerLimite": "Remove special limit",
+      "tituloDefinir": "Special limit for {org}",
+      "tituloRemover": "Remove special limit for {org}",
+      "novoLimite": "Generations per month",
+      "textoRemover": "The organization goes back to the global limit.",
+      "confirmar": "Confirm",
+      "cancelar": "Cancel",
+      "erroFaixa": "Enter an integer from 0 to 1,000,000.",
+      "falha": "Could not save. Try again.",
+      "proibido": "You do not have permission for this action.",
+      "limiteDefinido": "Special limit set.",
+      "limiteRemovido": "Special limit removed."
+    },
+    "pedidos": {
+      "titulo": "Limit requests",
+      "filtro": "Filter by status",
+      "vazio": "No requests with this status.",
+      "status": {
+        "aberto": "Open",
+        "atendido": "Granted",
+        "recusado": "Refused",
+        "todos": "All"
+      },
+      "org": "Organization",
+      "volume": "Estimated volume",
+      "uso": "Use",
+      "usoMes": "Usage this month / limit",
+      "contato": "Contact",
+      "data": "Date",
+      "situacao": "Status",
+      "usos": {
+        "web": "Web",
+        "api": "API",
+        "ambos": "Web and API"
+      },
+      "atender": "Grant",
+      "recusar": "Refuse",
+      "tituloAtender": "Grant request from {org}",
+      "tituloRecusar": "Refuse request from {org}",
+      "novoLimite": "New monthly limit (estimated volume: {volume})",
+      "motivo": "Reason (optional)",
+      "confirmar": "Confirm",
+      "cancelar": "Cancel",
+      "erroFaixa": "Enter an integer from 0 to 1,000,000.",
+      "falha": "Could not complete. The request may already be resolved.",
+      "proibido": "You do not have permission for this action.",
+      "atendidoOk": "Request granted and limit applied.",
+      "recusadoOk": "Request refused."
     }
   },
   "Historico": {

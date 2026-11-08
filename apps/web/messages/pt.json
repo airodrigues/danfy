@@ -323,7 +323,13 @@
   "Admin": {
     "titulo": "Administração",
     "navegacao": "Seções da administração",
-    "nav": { "visao": "Visão geral", "limites": "Limites", "auditoria": "Auditoria" },
+    "nav": {
+      "visao": "Visão geral",
+      "limites": "Limites",
+      "auditoria": "Auditoria",
+      "organizacoes": "Organizações",
+      "pedidos": "Pedidos"
+    },
     "visao": {
       "titulo": "Visão geral",
       "pedidosAbertos": "Pedidos de mais cota em aberto",
@@ -388,6 +394,68 @@
       "verificar": "Verificar",
       "erroCodigo": "Código incorreto ou expirado.",
       "falha": "Não foi possível concluir. Tente novamente."
+    },
+    "organizacoes": {
+      "titulo": "Organizações",
+      "intro": "Busque por nome, identificador ou e-mail do dono. Mostra até 50 resultados.",
+      "buscar": "Buscar organização",
+      "buscarBotao": "Buscar",
+      "vazio": "Nenhuma organização encontrada.",
+      "org": "Organização",
+      "dono": "Dono",
+      "usado": "Uso no mês",
+      "limite": "Limite",
+      "acoes": "Ações",
+      "especial": "especial",
+      "limiteEspecial": "Limite especial",
+      "removerLimite": "Remover limite especial",
+      "tituloDefinir": "Limite especial de {org}",
+      "tituloRemover": "Remover limite especial de {org}",
+      "novoLimite": "Gerações por mês",
+      "textoRemover": "A organização volta a usar o limite global.",
+      "confirmar": "Confirmar",
+      "cancelar": "Cancelar",
+      "erroFaixa": "Informe um inteiro de 0 a 1.000.000.",
+      "falha": "Não foi possível salvar. Tente novamente.",
+      "proibido": "Você não tem permissão para esta ação.",
+      "limiteDefinido": "Limite especial definido.",
+      "limiteRemovido": "Limite especial removido."
+    },
+    "pedidos": {
+      "titulo": "Pedidos de limite",
+      "filtro": "Filtrar por situação",
+      "vazio": "Nenhum pedido nesta situação.",
+      "status": {
+        "aberto": "Em aberto",
+        "atendido": "Atendidos",
+        "recusado": "Recusados",
+        "todos": "Todos"
+      },
+      "org": "Organização",
+      "volume": "Volume estimado",
+      "uso": "Uso",
+      "usoMes": "Uso no mês / limite",
+      "contato": "Contato",
+      "data": "Data",
+      "situacao": "Situação",
+      "usos": {
+        "web": "Web",
+        "api": "API",
+        "ambos": "Web e API"
+      },
+      "atender": "Atender",
+      "recusar": "Recusar",
+      "tituloAtender": "Atender pedido de {org}",
+      "tituloRecusar": "Recusar pedido de {org}",
+      "novoLimite": "Novo limite mensal (volume estimado: {volume})",
+      "motivo": "Motivo (opcional)",
+      "confirmar": "Confirmar",
+      "cancelar": "Cancelar",
+      "erroFaixa": "Informe um inteiro de 0 a 1.000.000.",
+      "falha": "Não foi possível concluir. O pedido pode já ter sido resolvido.",
+      "proibido": "Você não tem permissão para esta ação.",
+      "atendidoOk": "Pedido atendido e limite aplicado.",
+      "recusadoOk": "Pedido recusado."
     }
   },
   "Historico": {
