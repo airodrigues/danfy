@@ -37,9 +37,9 @@ export interface ResultadoGeracao {
 const DIA_MS = 86_400_000;
 
 function alvoDaCota(i: Identidade): AlvoCota {
-  if ("tipo" in i && i.tipo === "anon") return { tipo: "anon", ipHash: i.ipHash };
-  if (i.canal === "api") return { tipo: "org", orgId: i.orgId, apiKeyId: i.apiKeyId };
-  return { tipo: "org", orgId: (i as { orgId: string }).orgId };
+  if ("ipHash" in i) return { tipo: "anon", ipHash: i.ipHash };
+  if ("apiKeyId" in i) return { tipo: "org", orgId: i.orgId, apiKeyId: i.apiKeyId };
+  return { tipo: "org", orgId: i.orgId };
 }
 
 function paraDanfyError(e: unknown): DanfyError {
@@ -56,8 +56,24 @@ export async function gerarDanfse(deps: GerarDeps, pedido: PedidoGeracao): Promi
   const xmlSha256 = createHash("sha256").update(pedido.xml).digest("hex");
   const campos = { requestId: pedido.requestId, canal, xmlSha256, ...(orgId ? { orgId } : {}) };
 
-  const cfg = await lerSettings(db);
-  const reserva: Reserva = await reservarCota(db, alvoDaCota(identidade), inicio);
+  const devolver = async (r: Reserva): Promise<void> => {
+    try {
+      await r.devolver();
+    } catch {
+      log.erro("geracao", { ...campos, motivo: "DEVOLVER" });
+    }
+  };
+
+  let cfg: Awaited<ReturnType<typeof lerSettings>>;
+  let reserva: Reserva;
+  try {
+    cfg = await lerSettings(db);
+    reserva = await reservarCota(db, alvoDaCota(identidade), inicio);
+  } catch (e) {
+    const erro = paraDanfyError(e);
+    log.info("geracao", { ...campos, codigo: erro.codigo, duracaoMs: deps.agora().getTime() - inicio.getTime() });
+    throw erro;
+  }
 
   let resultado: RenderResult;
   try {
@@ -83,7 +99,7 @@ export async function gerarDanfse(deps: GerarDeps, pedido: PedidoGeracao): Promi
       },
     });
   } catch (e) {
-    await reserva.devolver();
+    await devolver(reserva);
     const erro = paraDanfyError(e);
     if (orgId) {
       try {
@@ -146,8 +162,10 @@ export async function gerarDanfse(deps: GerarDeps, pedido: PedidoGeracao): Promi
         expiraEm: new Date(inicio.getTime() + cfg.retencao_dias * DIA_MS),
       });
     } catch {
-      await reserva.devolver();
-      if (gravouPdf) await storage.remover([caminho]).catch(() => undefined);
+      await devolver(reserva);
+      if (gravouPdf) {
+        await storage.remover([caminho]).catch(() => log.erro("geracao", { ...campos, motivo: "PDF_ORFAO" }));
+      }
       log.erro("geracao", { ...campos, codigo: "ERRO_INTERNO", motivo: "PERSISTENCIA" });
       throw new DanfyError("ERRO_INTERNO", { motivo: "PERSISTENCIA" });
     }

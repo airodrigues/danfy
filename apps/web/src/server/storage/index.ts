@@ -31,27 +31,31 @@ export interface ClienteStorage {
       remove(paths: string[]): Promise<{ error: { message: string } | null }>;
       list(
         prefixo: string,
-        opts?: { limit?: number },
+        opts?: { limit?: number; offset?: number },
       ): Promise<{ data: { name: string; id?: string | null }[] | null; error: { message: string } | null }>;
     };
   };
 }
 
-export function criarStorageSupabase(client: ClienteStorage): PdfStorage {
+export function criarStorageSupabase(client: ClienteStorage, tamanhoPagina = 1000): PdfStorage {
   const bucket = () => client.storage.from(BUCKET);
   // Mensagens do provedor não são repassadas (podem conter caminhos).
   const falha = (op: string) => new Error(`storage:${op}`);
 
+  /** A listagem é por pasta: pagina cada uma até uma página curta e desce nas subpastas (sem `id`). */
   async function listarRecursivo(prefixo: string): Promise<string[]> {
-    const { data, error } = await bucket().list(prefixo, { limit: 1000 });
-    if (error) throw falha("list");
     const saida: string[] = [];
-    for (const item of data ?? []) {
-      const caminho = `${prefixo}/${item.name}`;
-      if (item.id) saida.push(caminho);
-      else saida.push(...(await listarRecursivo(caminho)));
+    for (let offset = 0; ; offset += tamanhoPagina) {
+      const { data, error } = await bucket().list(prefixo, { limit: tamanhoPagina, offset });
+      if (error) throw falha("list");
+      const itens = data ?? [];
+      for (const item of itens) {
+        const caminho = `${prefixo}/${item.name}`;
+        if (item.id) saida.push(caminho);
+        else saida.push(...(await listarRecursivo(caminho)));
+      }
+      if (itens.length < tamanhoPagina) return saida;
     }
-    return saida;
   }
 
   return {

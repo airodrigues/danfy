@@ -115,3 +115,52 @@ describe("gerarDanfse", () => {
     expect(espiao.mock.calls[1]![0].options?.canhoto).toBe(false);
   });
 });
+
+describe("gerarDanfse: falhas de infraestrutura", () => {
+  const comDb = (sobrescritas: Record<string, unknown>): GerarDeps => ({
+    ...d,
+    db: new Proxy(d.db, { get: (alvo, p) => (p in sobrescritas ? sobrescritas[p as string] : Reflect.get(alvo, p)) }),
+  });
+
+  it("insert de sucesso falha após o upload: remove o PDF, uso 0, ERRO_INTERNO", async () => {
+    const deps = comDb({ insert: () => { throw new Error("boom"); } });
+    const e = await erroDe(gerarDanfse(deps, pedidoOrg(lerFixture("anon-prod-1.xml"))));
+    expect(e.codigo).toBe("ERRO_INTERNO");
+    expect(d.storage.objetos.size).toBe(0);
+    expect(await usoOrg()).toBe(0);
+  });
+
+  it("render lança erro que não é DanfyError: ERRO_INTERNO, cota devolvida, linha de erro", async () => {
+    const e = await erroDe(gerarDanfse({ ...d, render: () => Promise.reject(new TypeError("x")) }, pedidoOrg(enc("<a/>"))));
+    expect(e.codigo).toBe("ERRO_INTERNO");
+    expect(e.message).not.toContain("x");
+    expect(await usoOrg()).toBe(0);
+    const rows = await d.banco.db.select().from(s.renders);
+    expect(rows.map((r) => r.codigoErro)).toEqual(["ERRO_INTERNO"]);
+  });
+
+  it("devolver() falha: o erro original sai e a linha de erro é gravada", async () => {
+    const execOriginal = d.db.execute.bind(d.db);
+    const deps = comDb({
+      execute: (q: { queryChunks?: unknown[] }) =>
+        JSON.stringify(q.queryChunks ?? []).includes("devolver_cota_org")
+          ? Promise.reject(new Error("falha ao devolver"))
+          : (execOriginal as (x: unknown) => unknown)(q),
+    });
+    const e = await erroDe(gerarDanfse(deps, pedidoOrg(enc("<a>"))));
+    expect(e.codigo).toBe("XML_MALFORMADO");
+    const rows = await d.banco.db.select().from(s.renders);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.codigoErro).toBe("XML_MALFORMADO");
+    expect(await usoOrg()).toBe(1); // a devolução falhou de fato
+  });
+
+  it("limite excedido é lançado e logado como geracao", async () => {
+    await d.banco.db.insert(s.usageMonthly).values({ orgId, periodo: "2026-11", quantidade: 100 });
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const e = await erroDe(gerarDanfse(d, pedidoOrg(lerFixture("anon-prod-1.xml"))));
+    expect(e.codigo).toBe("LIMITE_EXCEDIDO");
+    expect(log.mock.calls.some((c) => String(c[0]).includes('"evento":"geracao"') && String(c[0]).includes("LIMITE_EXCEDIDO"))).toBe(true);
+    log.mockRestore();
+  });
+});
