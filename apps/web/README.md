@@ -8,7 +8,7 @@ Use Node 22 ou superior.
 
 ```
 pnpm --filter @danfy/web dev        # servidor local; "/" redireciona para "/pt"
-pnpm --filter @danfy/web build
+pnpm --filter @danfy/web build      # usa --webpack, ver "Geração e corte de tempo"
 pnpm --filter @danfy/web test       # vitest
 pnpm --filter @danfy/web typecheck
 ```
@@ -57,3 +57,18 @@ pnpm --filter @danfy/web db:migrate:prod   # idem, com a confirmação --prod
 
 - Next 16 marca a convenção `middleware.ts` como obsoleta em favor de `proxy.ts`. O arquivo continua funcionando e emite um aviso no build.
 - O script inline do tema (`layout.tsx`) está sem nonce até a CSP chegar (Tarefa 21).
+
+## Geração e corte de tempo
+
+`src/server/render/pool.ts` expõe `createRenderPool({ timeoutMs = 10_000, workerUrl? })` com `executar(input)` e `encerrar()`. Há dois caminhos com a mesma interface:
+
+- **Worker (`workerUrl` informado):** um `worker_threads` reaproveitado, gerações em fila, `terminate()` no estouro e worker novo na chamada seguinte. Coberto por `test/server/render-pool.test.ts` (workers `.ts` carregados com `--import tsx`). Só `DanfyError` (`codigo`/`detalhes`) atravessa a fronteira; qualquer outro erro vira `ERRO_INTERNO` sem mensagem.
+- **Mesmo thread (padrão, adotado em produção):** `render` roda no thread principal e perde a corrida (`Promise.race`) contra `timeoutMs`, rejeitando com `ERRO_INTERNO`/`TEMPO_ESGOTADO`.
+
+**Por que o fallback.** Verificação de viabilidade (spec §12.2, `next build --webpack && next start` com rota temporária): o Next não empacota `new Worker(new URL("./worker.ts", import.meta.url))` no servidor; o arquivo `.ts` é só copiado para `.next/standalone`, o Node não consegue executá-lo e o pool devolve `ERRO_INTERNO`/`WORKER`. Tornar o worker viável exigiria um passo de build próprio (bundle do worker com esbuild, recursos embutidos e rastreamento do arquivo na Vercel), fora do escopo desta tarefa. **Risco aceito:** no estouro o trabalho continua rodando até terminar (não é interrompido) e ocupa a CPU da instância; a resposta ao cliente sai no prazo. Mitigações: `xml_tamanho_max` (1 MiB), `maxDuration = 30` e a cota.
+
+**Ajustes necessários para o motor funcionar dentro do bundle do Next** (descobertos na verificação):
+
+- O build e o `dev` usam `--webpack`: o Turbopack não resolve os imports `./x.js` -> `x.ts` do código-fonte do `@danfy/core`. No webpack isso é resolvido por `resolve.extensionAlias` em `next.config.ts`.
+- `parser.url = false` para `core/src/reference/assets.ts`: sem isso o webpack troca `new URL("./fonts/x.ttf", import.meta.url)` por um objeto que o `readFileSync` rejeita. Com a regra, o caminho do arquivo-fonte é usado em tempo de execução (funciona em `next start`; na Vercel os recursos precisam ser rastreados, a confirmar no primeiro deploy, ou embutidos como módulos gerados, como já é feito com XSD e ICP-Brasil).
+- `xmllint-wasm` (5.3.0, mesma versão do core) é dependência direta do app: só assim `serverExternalPackages` o mantém fora do bundle (ele cria um worker a partir do próprio `__dirname`).
