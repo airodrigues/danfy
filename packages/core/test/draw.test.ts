@@ -1,0 +1,217 @@
+import { PDFDocument } from "pdf-lib";
+import { describe, expect, it } from "vitest";
+import { mapDanfse } from "../src/documents/danfse/map.js";
+import type { DanfseModel, DanfsePessoa } from "../src/documents/danfse/model.js";
+import { DANFSE_NT008_V102 } from "../src/layout/danfse-nt008-v1.02.js";
+import { computeLayout } from "../src/layout/flow.js";
+import { drawDanfse, QR_TEXTO } from "../src/pdf/draw.js";
+import { detectDocument } from "../src/detect.js";
+import { loadXml } from "../src/xml/load.js";
+import { hasPrivateFixtures, listPrivateNfse } from "./helpers/fixtures.js";
+import { buildInfNFSe } from "./helpers/nfse-builder.js";
+import { extractPdfText, renderPdfToPng, type PdfTextItem } from "./helpers/pdf-text.js";
+
+const PT_PER_CM = 72 / 2.54;
+const PAGE_H_PT = 841.89;
+
+async function render(
+  m: DanfseModel,
+  situacao: "normal" | "cancelada" | "substituida" = "normal",
+  canhoto = false,
+): Promise<Uint8Array> {
+  return drawDanfse(computeLayout(m, { canhoto }), m, situacao);
+}
+
+const base = (o: Parameters<typeof buildInfNFSe>[0] = {}): DanfseModel => mapDanfse(buildInfNFSe(o));
+const visible = (items: PdfTextItem[]) => items.filter((i) => i.str.trim() !== "");
+/** BaseFont do pdf-lib: "Arimo-Bold-1234" (sufixo aleatório) ou com tag de subconjunto "ABCDEF+". */
+const arimo = (fontName: string): string | null =>
+  /^(?:[A-Z]{6}\+)?Arimo-(Regular|Bold)(?:-\d+)?$/.exec(fontName)?.[1] ?? null;
+const load = (pdf: Uint8Array) => PDFDocument.load(pdf, { updateMetadata: false });
+
+/** Textos legítimos em 6pt: rótulos 'campo', o texto do QR e as linhas de ambiente do cabeçalho. */
+const SMALL_ALLOWED: string[] = [
+  ...DANFSE_NT008_V102.blocks.flatMap((b) =>
+    b.fields.filter((f) => f.labelStyle === "campo" && f.label !== null).map((f) => f.label!),
+  ),
+  QR_TEXTO,
+];
+const isAllowedSmall = (s: string): boolean => {
+  const core = s.trim().replace(/\.\.\.$/, "");
+  return (
+    /^(Ambiente Gerador|Tipo de Ambiente): /.test(core) || SMALL_ALLOWED.some((a) => a.includes(core))
+  );
+};
+
+/** Todo item de texto dentro da área útil (x 0,30–20,70 cm; linha de base y 0,30–29,40 cm) e ≥ 6pt. */
+function expectInsideArea(items: PdfTextItem[], msg: (it: PdfTextItem, i: number) => string): void {
+  items.forEach((it, i) => {
+    const xCm = it.x / PT_PER_CM;
+    const xEndCm = (it.x + (it.width ?? 0)) / PT_PER_CM;
+    const yCm = (PAGE_H_PT - it.y) / PT_PER_CM;
+    expect(xCm, msg(it, i)).toBeGreaterThanOrEqual(0.3);
+    expect(xEndCm, msg(it, i)).toBeLessThanOrEqual(20.7);
+    expect(yCm, msg(it, i)).toBeGreaterThanOrEqual(0.3);
+    expect(yCm, msg(it, i)).toBeLessThanOrEqual(29.4);
+    expect(it.size, msg(it, i)).toBeGreaterThanOrEqual(6 - 1e-6);
+  });
+}
+
+/** Modelo de pior caso: todos os campos no maxChars, descrição e informações complementares no limite. */
+function worstCase(): DanfseModel {
+  const m = base();
+  const pessoa = (): DanfsePessoa => ({ ...m.prestador });
+  m.tomador = pessoa();
+  m.destinatario = pessoa();
+  m.destinatarioModo = "informado";
+  m.intermediario = pessoa();
+  m.issqnNaoSujeito = false;
+  m.exibirPisCofins = true;
+  const fill = (n: number) => "WMQ@ 0123456789 Ãéí".repeat(Math.ceil(n / 20)).slice(0, n);
+  const rec = m as unknown as Record<string, unknown>;
+  for (const b of DANFSE_NT008_V102.blocks) {
+    for (const f of b.fields) {
+      const n = f.maxChars ?? 30;
+      const [owner, key] = f.id.split(".");
+      if (key !== undefined) {
+        const p = rec[owner!] as Record<string, string> | null;
+        if (p) p[key] = fill(n);
+      } else if (typeof rec[f.id] === "string" && f.id !== "chaveAcesso") {
+        rec[f.id] = fill(n);
+      }
+    }
+  }
+  const url = `https://www.exemplo.gov.br/${"caminho-muito-longo/".repeat(15)}?q=${"x".repeat(80)}`;
+  m.xDescServ = `${url} ${"Descrição do serviço prestado ".repeat(60)}`.slice(0, 1300);
+  m.infoCompl = "Informação complementar extensa | ".repeat(70).slice(0, 2000);
+  return m;
+}
+
+describe("drawDanfse", () => {
+  it("1 página A4 com fontes Arimo, tamanhos mínimos e textos fixos", async () => {
+    const m = base();
+    const pdf = await render(m);
+    const doc = await load(pdf);
+    expect(doc.getPageCount()).toBe(1);
+    const { width, height } = doc.getPage(0).getSize();
+    expect(width).toBeCloseTo(595.28, 2);
+    expect(height).toBeCloseTo(841.89, 2);
+    expect(doc.getTitle()).toBe(`DANFSe ${m.chaveAcesso}`);
+    expect(doc.getProducer()).toBe("Danfy");
+    expect(doc.getCreator()).toBe("Danfy");
+
+    const { text, items } = await extractPdfText(pdf);
+    const vis = visible(items);
+    expect(vis.length).toBeGreaterThan(50);
+    for (const it of vis) expect(arimo(it.fontName)).not.toBeNull();
+    for (const it of vis) expect(it.size).toBeGreaterThanOrEqual(6 - 1e-6);
+    const small = vis.filter((it) => it.size < 7 - 1e-6);
+    expect(small.length).toBeGreaterThan(0);
+    for (const it of small) expect(isAllowedSmall(it.str), `6pt indevido: ${it.str}`).toBe(true);
+
+    expect(text).toContain("DANFSe v2.0");
+    expect(text).toContain("Documento Auxiliar da NFS-e");
+    expect(text).toContain("CHAVE DE ACESSO DA NFS-E");
+    expect(text).toContain(m.chaveAcesso);
+    expect(text).toContain(m.totaisAproximados.slice(0, 30));
+    expect(text).not.toContain("NFS-e SEM VALIDADE JURÍDICA");
+    expect(text).not.toContain("CANCELADA");
+    expect(text).not.toContain("SUBSTITUÍDA");
+  });
+
+  it("texto do QR em 3 linhas de 6pt, sem truncamento", async () => {
+    const { items } = await extractPdfText(await render(base()));
+    const qr = items.filter((i) => QR_TEXTO.includes(i.str.trim()) && i.str.trim().length > 10);
+    expect(qr).toHaveLength(3);
+    expect(qr.map((i) => i.str.trim()).join(" ")).toBe(QR_TEXTO);
+    for (const i of qr) expect(i.size).toBeCloseTo(6, 3);
+  });
+
+  it("homologação (tpAmb = 2): aviso em vermelho, Bold 9pt", async () => {
+    const m = base({ tpAmb: "2" });
+    expect(m.homologacao).toBe(true);
+    const { items } = await extractPdfText(await render(m));
+    const aviso = items.find((i) => i.str === "NFS-e SEM VALIDADE JURÍDICA");
+    expect(aviso).toBeDefined();
+    expect(aviso!.color).toEqual([1, 0, 0]);
+    expect(arimo(aviso!.fontName)).toBe("Bold");
+    expect(aviso!.size).toBeCloseTo(9, 3);
+    const titulo = items.find((i) => i.str === "DANFSe v2.0");
+    expect(titulo!.color).toEqual([0, 0, 0]);
+  });
+
+  it("cancelada → marca d'água CANCELADA ≥ 50pt; substituída → SUBSTITUÍDA", async () => {
+    const c = await extractPdfText(await render(base(), "cancelada"));
+    const wm = c.items.find((i) => i.str === "CANCELADA");
+    expect(wm).toBeDefined();
+    expect(wm!.size).toBeGreaterThanOrEqual(50);
+    expect(c.text).not.toContain("SUBSTITUÍDA");
+    const s = await extractPdfText(await render(base(), "substituida"));
+    expect(s.items.find((i) => i.str === "SUBSTITUÍDA")?.size).toBeGreaterThanOrEqual(50);
+    expect(s.text).not.toContain("CANCELADA");
+  });
+
+  it("blocos suprimidos exibem o texto da Nota 2/3/4 em 7pt", async () => {
+    const m = base();
+    m.tomador = null;
+    m.intermediario = null;
+    m.destinatario = null;
+    m.destinatarioModo = "nao_identificado";
+    m.issqnNaoSujeito = true;
+    const { items } = await extractPdfText(await render(m));
+    for (const t of [
+      "TOMADOR/ADQUIRENTE DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e",
+      "DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e",
+      "INTERMEDIÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e",
+      "TRIBUTAÇÃO MUNICIPAL (ISSQN) - OPERAÇÃO NÃO SUJEITA AO ISSQN",
+    ]) {
+      const it = items.find((i) => i.str === t);
+      expect(it, t).toBeDefined();
+      expect(it!.size).toBeCloseTo(7, 3);
+      expect(arimo(it!.fontName)).toBe("Regular");
+    }
+  });
+
+  it("pior caso: 1 página e nenhum texto fora da área útil", async () => {
+    const m = worstCase();
+    const pdf = await render(m, "normal", true);
+    const doc = await load(pdf);
+    expect(doc.getPageCount()).toBe(1);
+    const { items } = await extractPdfText(pdf);
+    const vis = visible(items);
+    expect(vis.length).toBeGreaterThan(100);
+    expectInsideArea(vis, (it) => it.str);
+    // sem supressões e com canhoto não há altura liberada: a descrição longa cabe numa linha truncada com "...";
+    // a linha de Totais Aproximados continua presente
+    const desc = vis.filter((i) => i.str.startsWith("https://www.exemplo.gov.br/"));
+    expect(desc).toHaveLength(1);
+    expect(desc[0]!.str.endsWith("...")).toBe(true);
+    expect(vis.some((i) => i.str.startsWith(m.totaisAproximados.slice(0, 20)))).toBe(true);
+  });
+});
+
+// Fixtures reais: as mensagens de falha citam só o índice do item, nunca o conteúdo.
+describe.skipIf(!hasPrivateFixtures)("drawDanfse (fixtures privadas)", () => {
+  it("cada NFS-e real gera 1 página com todo o texto dentro da área útil", async () => {
+    const notas = listPrivateNfse();
+    expect(notas.length).toBeGreaterThan(0);
+    for (const [n, nota] of notas.entries()) {
+      const m = mapDanfse(detectDocument(loadXml(nota.xml, { maxBytes: 1_048_576 })).infNFSe);
+      for (const canhoto of [false, true]) {
+        const pdf = await render(m, "normal", canhoto);
+        expect((await load(pdf)).getPageCount()).toBe(1);
+        const vis = visible((await extractPdfText(pdf)).items);
+        for (const it of vis) expect(arimo(it.fontName), `nota ${n}`).not.toBeNull();
+        expectInsideArea(vis, (_it, i) => `nota ${n}, item ${i}`);
+      }
+    }
+  });
+});
+
+describe("renderPdfToPng", () => {
+  it("devolve um PNG", async () => {
+    const png = await renderPdfToPng(await render(base()), 72);
+    expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(png.length).toBeGreaterThan(1000);
+  });
+});
