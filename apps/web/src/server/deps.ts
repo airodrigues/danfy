@@ -1,8 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { createDb, type Db } from "./db/client";
 import type { GerarDeps } from "./generation";
+import type { ResolverSessao } from "./identity/session";
+import { verificarTurnstile } from "./identity/turnstile";
 import { createRenderPool, type RenderPool } from "./render/pool";
 import { criarStorageSupabase, type PdfStorage } from "./storage";
+import type { WebDanfseDeps } from "./web/danfse";
 
 // Único módulo que lê process.env. Tudo é construído sob demanda: o `next build` não tem ambiente
 // e nada aqui pode lançar na importação.
@@ -39,4 +42,22 @@ export function obterDeps(): GerarDeps {
 
 export function obterSiteUrl(): string {
   return (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "") || "https://danfy.com.br";
+}
+
+/**
+ * Placeholder: a sessão real (cookies do Supabase + organização do usuário) é implementada na Tarefa 14.
+ * Até lá ninguém está logado e as rotas do site tratam todos como anônimos.
+ */
+export function obterResolverSessao(): ResolverSessao {
+  return async () => null;
+}
+
+export function obterDepsWeb(): WebDanfseDeps {
+  const secret = exigir("TURNSTILE_SECRET_KEY");
+  return {
+    ...obterDeps(),
+    resolverSessao: obterResolverSessao(),
+    turnstile: (token, ip) => verificarTurnstile(token, ip, { secret, fetch }),
+    ipSecret: exigir("IP_HMAC_SECRET"),
+  };
 }

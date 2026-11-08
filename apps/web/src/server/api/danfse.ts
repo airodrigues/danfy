@@ -1,4 +1,4 @@
-import { DanfyError, type Locale } from "@danfy/core";
+import type { Locale } from "@danfy/core";
 import { eq } from "drizzle-orm";
 import { organizations } from "../db/schema";
 import { gerarDanfse, type GerarDeps } from "../generation";
@@ -7,23 +7,11 @@ import { respostaErro } from "../http/errors";
 import { lerEntrada } from "../http/input";
 import { negociarLocale } from "../http/locale";
 import { novoRequestId } from "../http/request-id";
+import { cabecalhosDeCota, contentDispositionPdf, cotaDoErro } from "../http/resposta";
 import { autenticarChave } from "../identity/api-keys";
 import { lerSettings } from "../settings";
 
 const VALIDADE_LINK_SEGUNDOS = 300;
-
-function cabecalhosDeCota(limite: number, restante: number): Record<string, string> {
-  return { "X-Danfy-Quota-Limit": String(limite), "X-Danfy-Quota-Remaining": String(restante) };
-}
-
-/** Cabeçalhos de cota de um erro apenas quando já são conhecidos (429 traz o limite em `detalhes`). */
-function cotaDoErro(e: unknown): Record<string, string> | undefined {
-  if (e instanceof DanfyError && e.codigo === "LIMITE_EXCEDIDO") {
-    const limite = e.detalhes?.["limite"];
-    if (typeof limite === "number") return cabecalhosDeCota(limite, 0);
-  }
-  return undefined;
-}
 
 /** JSON só se pedido com q > 0 e q >= o de application/pdf e de qualquer tipo curinga; padrão PDF. */
 export function prefereJson(accept: string | null): boolean {
@@ -90,7 +78,7 @@ export async function handleApiDanfse(req: Request, deps: GerarDeps): Promise<Re
       headers: {
         ...base,
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${/^\d{50}$/.test(metadados.chave) ? `DANFSe-${metadados.chave}` : "DANFSe"}.pdf"`,
+        "Content-Disposition": contentDispositionPdf(metadados.chave),
       },
     });
   } catch (e) {
