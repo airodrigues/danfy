@@ -87,15 +87,21 @@
     "previa": "DANFSe no. {numero}"
   },
   "erros": {
-    "NAO_AUTENTICADO": { "dica": "We could not authenticate the upload. Reload the page and try again." },
+    "NAO_AUTENTICADO": {
+      "dica": "We could not authenticate the upload. Reload the page and try again."
+    },
     "NAO_AUTENTICADO_TURNSTILE": {
       "dica": "The anti-bot check failed. Reload the page, wait a moment and try again."
     },
-    "ARQUIVO_GRANDE": { "dica": "Upload only the invoice XML, with no attachments or compression." },
+    "ARQUIVO_GRANDE": {
+      "dica": "Upload only the invoice XML, with no attachments or compression."
+    },
     "XML_MALFORMADO": {
       "dica": "Check that the file is the original XML, in UTF-8 and unmodified, not another format."
     },
-    "TIPO_NAO_SUPORTADO": { "dica": "Upload an authorized National Standard NFS-e XML." },
+    "TIPO_NAO_SUPORTADO": {
+      "dica": "Upload an authorized National Standard NFS-e XML."
+    },
     "TIPO_NAO_SUPORTADO_DPS": {
       "dica": "This file is a DPS, the document sent before authorization. Upload the authorized NFS-e, downloaded from the National Portal."
     },
@@ -105,13 +111,21 @@
     "ASSINATURA_INVALIDA": {
       "dica": "The signature does not match the content. Use the original XML, unedited, as downloaded from the National Portal."
     },
-    "EVENTO_INVALIDO": { "dica": "Check that the event belongs to this same invoice." },
+    "EVENTO_INVALIDO": {
+      "dica": "Check that the event belongs to this same invoice."
+    },
     "LIMITE_EXCEDIDO": {
       "dica": "You reached the limit for generations without an account. Try tomorrow or create a free account."
     },
-    "ERRO_RENDERIZACAO": { "dica": "Try again in a moment." },
-    "ERRO_INTERNO": { "dica": "Try again in a moment. If it persists, contact us." },
-    "REDE": { "dica": "Could not reach the server. Check your connection and try again." }
+    "ERRO_RENDERIZACAO": {
+      "dica": "Try again in a moment."
+    },
+    "ERRO_INTERNO": {
+      "dica": "Try again in a moment. If it persists, contact us."
+    },
+    "REDE": {
+      "dica": "Could not reach the server. Check your connection and try again."
+    }
   },
   "Secoes": {
     "porqueTitulo": "Why Danfy",
@@ -183,7 +197,12 @@
     "cotasTexto": "Only successful generations count toward the account's monthly quota. Every response carries X-Danfy-Quota-Limit and X-Danfy-Quota-Remaining. When the limit is exceeded, the response is 429 LIMITE_EXCEDIDO with the Retry-After header, in seconds. There is also a per-minute burst limit per key. Every response carries X-Request-Id; quote it when contacting support.",
     "errosTitulo": "Errors",
     "errosTexto": "Errors come as JSON in the format { codigo, mensagem, detalhes }. The message language follows the Accept-Language header.",
-    "colunas": { "codigo": "Code", "http": "HTTP", "quando": "When it happens", "fazer": "What to do" },
+    "colunas": {
+      "codigo": "Code",
+      "http": "HTTP",
+      "quando": "When it happens",
+      "fazer": "What to do"
+    },
     "erroQuando": {
       "NAO_AUTENTICADO": "API key missing, invalid or revoked.",
       "ARQUIVO_GRANDE": "The XML exceeds the maximum allowed size (default 1 MiB).",
@@ -405,6 +424,82 @@
     },
     "detalhe": {
       "voltar": "Back to history"
+    }
+  },
+  "Chaves": {
+    "titulo": "API keys",
+    "intro": "Use keys to generate the DANFSe through the API. Each key applies to the whole organization.",
+    "nome": "Key name",
+    "nomeDica": "E.g.: Production",
+    "criar": "Create key",
+    "erroNome": "Enter a name of 1 to 60 characters.",
+    "falha": "Could not complete. Please try again.",
+    "dialogo": {
+      "titulo": "Your new key",
+      "aviso": "Copy and store it now: for security, this key will not be shown again.",
+      "copiar": "Copy key",
+      "copiada": "Key copied.",
+      "fechar": "Close"
+    },
+    "lista": {
+      "titulo": "Organization keys",
+      "vazio": "No keys created yet.",
+      "nome": "Name",
+      "prefixo": "Key",
+      "criada": "Created",
+      "ultimoUso": "Last used",
+      "estado": "Status",
+      "nunca": "Never used",
+      "ativa": "Active",
+      "revogada": "Revoked",
+      "revogar": "Revoke"
+    },
+    "revogar": {
+      "titulo": "Revoke key?",
+      "texto": "The key {nome} will stop working immediately. This cannot be undone.",
+      "confirmar": "Revoke",
+      "cancelar": "Cancel"
+    }
+  },
+  "Configuracoes": {
+    "titulo": "Organization settings",
+    "nome": "Organization name",
+    "canhoto": "Include the stub by default",
+    "idioma": "Default language",
+    "idiomaPt": "Português",
+    "idiomaEn": "English",
+    "salvar": "Save",
+    "salvo": "Settings saved.",
+    "erroNome": "Enter a name of 1 to 80 characters.",
+    "falha": "Could not save. Please try again."
+  },
+  "Perfil": {
+    "titulo": "Profile",
+    "nome": "Name",
+    "idioma": "Language",
+    "tema": "Theme",
+    "salvar": "Save",
+    "salvo": "Profile saved.",
+    "erroNome": "The name can have up to 80 characters.",
+    "falha": "Could not save. Please try again.",
+    "senha": {
+      "titulo": "Change password",
+      "nova": "New password",
+      "alterar": "Change password",
+      "ok": "Password changed.",
+      "curta": "The password must have at least 10 characters.",
+      "fraca": "Choose a stronger password.",
+      "falha": "Could not change the password. Sign in again and retry."
+    },
+    "perigo": {
+      "titulo": "Danger zone",
+      "texto": "Deleting your account permanently erases your organization, history, PDFs and API keys. This cannot be undone.",
+      "excluir": "Delete account",
+      "dialogoTitulo": "Delete account?",
+      "dialogoTexto": "To confirm, type your email: {email}",
+      "campo": "Confirmation email",
+      "confirmar": "Delete permanently",
+      "cancelar": "Cancel"
     }
   }
 }

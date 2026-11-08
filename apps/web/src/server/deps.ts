@@ -1,5 +1,6 @@
 import type { TipoOtp } from "./auth/callback";
 import type { AuthFluxoDeps } from "./auth/fluxos";
+import type { AuthAdmin } from "./account";
 import { createDb, type Db } from "./db/client";
 import { criarEnviadorResend, criarEnviadorSemEnvio, type EnviadorEmail } from "./email";
 import type { GerarDeps } from "./generation";
@@ -34,6 +35,17 @@ export function obterStorage(): PdfStorage {
   return (storage ??= criarStorageSupabase(
     criarSupabaseAdmin(exigir("NEXT_PUBLIC_SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY")),
   ));
+}
+
+/** Auth Admin (service role): só para excluir o usuário na exclusão de conta. Usuário já ausente conta como feito. */
+export function obterAuthAdmin(): AuthAdmin {
+  const admin = criarSupabaseAdmin(exigir("NEXT_PUBLIC_SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY"));
+  return {
+    async deleteUser(id) {
+      const { error } = await admin.auth.admin.deleteUser(id);
+      if (error && (error as { code?: string }).code !== "user_not_found") throw new Error("auth:deleteUser");
+    },
+  };
 }
 
 export function obterPool(): RenderPool {
@@ -109,6 +121,19 @@ export async function encerrarSessao(): Promise<void> {
   if (!config) return;
   const supabase = await criarSupabaseDoRequest(config);
   await supabase.auth.signOut();
+}
+
+/** A pessoa entra com e-mail e senha? Só então faz sentido oferecer "alterar senha". */
+export async function temIdentidadeDeEmail(): Promise<boolean> {
+  const config = obterSupabasePublico();
+  if (!config) return false;
+  const supabase = await criarSupabaseDoRequest(config);
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  if (!user) return false;
+  if (user.identities?.some((i) => i.provider === "email")) return true;
+  const providers = (user.app_metadata as { providers?: unknown } | undefined)?.providers;
+  return Array.isArray(providers) && providers.includes("email");
 }
 
 /** Troca do código OAuth por sessão (rota /auth/callback). */
