@@ -28,7 +28,7 @@ jobs:
       - run: pnpm typecheck
       # concurrency=1: os testes do core e do web são pesados (PDF, WASM, PGlite); em paralelo, runners
       # pequenos estouram o tempo de alguns testes do core. Em série ficam estáveis.
-      - run: pnpm test --concurrency=1
+      - run: pnpm test
       # O build não precisa de segredos: deps.ts monta as dependências só no primeiro uso (preguiçoso).
       # Valores obviamente falsos; nenhum segredo real entra no CI.
       - name: Build do app web
