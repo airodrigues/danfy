@@ -36,6 +36,7 @@ const pedido: PedidoLinha = {
   mensagem: null,
   status: "aberto",
   limiteAplicado: null,
+  motivoRecusa: null,
   criadoEm: "2026-11-08T15:00:00.000Z",
 };
 
@@ -64,6 +65,19 @@ describe("Pedidos", () => {
     fireEvent.click(screen.getByText(pt.Admin.pedidos.confirmar));
     await waitFor(() => expect(atender).toHaveBeenCalledWith("p1", 500));
     expect(await screen.findByText(pt.Admin.pedidos.atendidoOk)).toBeInTheDocument();
+  });
+
+  it("pedido recusado mostra o motivo", () => {
+    com(
+      <Pedidos
+        locale="pt"
+        status="recusado"
+        pedidos={[{ ...pedido, status: "recusado", motivoRecusa: "fora do escopo" }]}
+        atender={vi.fn()}
+        recusar={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Motivo: fora do escopo")).toBeInTheDocument();
   });
 
   it("Recusar aceita motivo vazio", async () => {

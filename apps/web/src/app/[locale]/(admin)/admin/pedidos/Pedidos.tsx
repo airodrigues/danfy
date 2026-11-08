@@ -142,6 +142,7 @@ export function Pedidos({ locale, status, pedidos, atender, recusar }: PedidosPr
                         <>
                           {t(`status.${p.status}`)}
                           {p.limiteAplicado !== null ? ` (${p.limiteAplicado})` : ""}
+                          {p.motivoRecusa ? <div className={s.mudo}>{t("motivoRecusa", { motivo: p.motivoRecusa })}</div> : null}
                         </>
                       )}
                     </td>
@@ -181,7 +182,7 @@ export function Pedidos({ locale, status, pedidos, atender, recusar }: PedidosPr
         ) : (
           <label className={s.campo}>
             <span>{t("motivo")}</span>
-            <TextArea accessibleName={t("motivo")} rows={3} maxlength={1000} value={motivo} onInput={(e) => setMotivo(valorDe(e))} />
+            <TextArea accessibleName={t("motivo")} rows={3} maxlength={500} value={motivo} onInput={(e) => setMotivo(valorDe(e))} />
           </label>
         )}
         {erro === "faixa" ? (

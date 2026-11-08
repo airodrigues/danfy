@@ -178,6 +178,7 @@ export const quotaRequests = pgTable(
     uso: usoEnum("uso").notNull(),
     telefone: text("telefone"),
     mensagem: text("mensagem"),
+    motivoRecusa: text("motivo_recusa"),
     status: statusPedidoEnum("status").notNull().default("aberto"),
     limiteAplicado: integer("limite_aplicado"),
     resolvidoPor: uuid("resolvido_por"),

@@ -455,7 +455,8 @@
       "falha": "Could not complete. The request may already be resolved.",
       "proibido": "You do not have permission for this action.",
       "atendidoOk": "Request granted and limit applied.",
-      "recusadoOk": "Request refused."
+      "recusadoOk": "Request refused.",
+      "motivoRecusa": "Reason: {motivo}"
     }
   },
   "Historico": {

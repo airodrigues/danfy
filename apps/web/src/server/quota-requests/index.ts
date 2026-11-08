@@ -119,10 +119,11 @@ export async function atenderPedido(db: Db, p: { id: string; limite: number; por
 }
 
 export async function recusarPedido(db: Db, p: { id: string; motivo?: string; por: string }): Promise<void> {
-  // O motivo não tem coluna no esquema; só a recusa e quem a fez são registrados.
+  const motivo = p.motivo?.trim() || null;
+  if (motivo !== null && motivo.length > 500) throw new ErroApp("VALIDACAO", "motivo");
   const r = await db
     .update(quotaRequests)
-    .set({ status: "recusado", resolvidoPor: p.por, resolvidoEm: new Date() })
+    .set({ status: "recusado", motivoRecusa: motivo, resolvidoPor: p.por, resolvidoEm: new Date() })
     .where(and(eq(quotaRequests.id, p.id), eq(quotaRequests.status, "aberto")))
     .returning({ id: quotaRequests.id });
   if (r.length === 0) throw new ErroApp("VALIDACAO", "pedido");

@@ -1,0 +1,1 @@
+ALTER TABLE "quota_requests" ADD COLUMN "motivo_recusa" text;

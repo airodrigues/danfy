@@ -31,6 +31,7 @@ export interface PedidoAdmin {
   mensagem: string | null;
   status: "aberto" | "atendido" | "recusado";
   limiteAplicado: number | null;
+  motivoRecusa: string | null;
   criadoEm: Date;
 }
 
@@ -44,6 +45,17 @@ function linhasDe<T>(r: unknown): T[] {
 /** Escapa os curingas do LIKE para a busca ser sempre literal. */
 export function escaparLike(q: string): string {
   return q.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function validarUuid(v: unknown, campo: string): asserts v is string {
+  if (typeof v !== "string" || !UUID.test(v)) throw new ErroApp("VALIDACAO", campo);
+}
+
+function validarLimite(v: unknown, anulavel: boolean): void {
+  if (v === null && anulavel) return;
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 1_000_000) throw new ErroApp("VALIDACAO", "limite");
 }
 
 /** Só admin com segundo fator; defesa em profundidade além da guarda das páginas e ações. */
@@ -98,7 +110,7 @@ export async function listarPedidos(db: Db, status: StatusPedidoFiltro, agora: D
   const filtro = status === "todos" ? sql`` : sql`where qr.status = ${status}`;
   const r = await db.execute(sql`
     select qr.id, qr.org_id, o.nome as org_nome, qr.volume_mensal_estimado as volume, qr.uso::text as uso,
-           qr.telefone, qr.mensagem, qr.status::text as status, qr.limite_aplicado, qr.criado_em,
+           qr.telefone, qr.mensagem, qr.status::text as status, qr.limite_aplicado, qr.motivo_recusa, qr.criado_em,
            u.email, o.limite_mensal_override as override, coalesce(um.quantidade, 0)::int as usado
     from quota_requests qr
     join organizations o on o.id = qr.org_id
@@ -120,6 +132,7 @@ export async function listarPedidos(db: Db, status: StatusPedidoFiltro, agora: D
     mensagem: (l["mensagem"] as string | null) ?? null,
     status: l["status"] as PedidoAdmin["status"],
     limiteAplicado: l["limite_aplicado"] === null ? null : Number(l["limite_aplicado"]),
+    motivoRecusa: (l["motivo_recusa"] as string | null) ?? null,
     criadoEm: new Date(l["criado_em"] as string | Date),
   }));
 }
@@ -131,6 +144,8 @@ export async function aplicarLimiteEspecial(
   p: { orgId: string; limite: number | null },
 ): Promise<void> {
   exigirSessaoAdmin(sessao);
+  validarUuid(p.orgId, "orgId");
+  validarLimite(p.limite, true);
   await definirLimiteOrg(db, { orgId: p.orgId, limite: p.limite, por: sessao.userId });
 }
 
@@ -140,6 +155,8 @@ export async function atenderPedidoAdmin(
   p: { id: string; limite: number },
 ): Promise<void> {
   exigirSessaoAdmin(sessao);
+  validarUuid(p.id, "pedido");
+  validarLimite(p.limite, false);
   await atenderPedido(db, { id: p.id, limite: p.limite, por: sessao.userId });
 }
 
@@ -149,5 +166,6 @@ export async function recusarPedidoAdmin(
   p: { id: string; motivo?: string },
 ): Promise<void> {
   exigirSessaoAdmin(sessao);
+  validarUuid(p.id, "pedido");
   await recusarPedido(db, { id: p.id, ...(p.motivo ? { motivo: p.motivo } : {}), por: sessao.userId });
 }

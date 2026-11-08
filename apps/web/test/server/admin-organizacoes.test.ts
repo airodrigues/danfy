@@ -137,5 +137,57 @@ describe("ações de admin", () => {
     expect(await listarPedidos(t.comoServico(), "todos", agora)).toHaveLength(2);
     expect((await buscarOrganizacoes(t.comoServico(), "alfa", agora))[0]!.override).toBe(300);
     await expect(recusarPedidoAdmin(t.db, admin, { id: p1!.id })).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    // motivo gravado (aparado) ou nulo
+    const recusados = await listarPedidos(t.comoServico(), "recusado", agora);
+    expect(recusados.find((p) => p.id === p2!.id)!.motivoRecusa).toBe("sem justificativa");
+  });
+
+  it("recusar sem motivo (ou só espaços) grava null; motivo acima de 500 é rejeitado", async () => {
+    await t.db.delete(s.quotaRequests);
+    const novo = async (org: string, u: string) =>
+      (
+        await t.db
+          .insert(s.quotaRequests)
+          .values({ orgId: org, userId: u, volumeMensalEstimado: 5, uso: "web" })
+          .returning({ id: s.quotaRequests.id })
+      )[0]!.id;
+    const a = await novo(orgA, UA);
+    await expect(recusarPedidoAdmin(t.db, admin, { id: a, motivo: "x".repeat(501) })).rejects.toMatchObject({
+      codigo: "VALIDACAO",
+    });
+    expect(await listarPedidos(t.comoServico(), "aberto", agora)).toHaveLength(1);
+    await recusarPedidoAdmin(t.db, admin, { id: a, motivo: "   " });
+    expect((await listarPedidos(t.comoServico(), "recusado", agora))[0]!.motivoRecusa).toBeNull();
+    const b = await novo(orgA, UA);
+    await recusarPedidoAdmin(t.db, admin, { id: b, motivo: "  fora do escopo  " });
+    expect((await listarPedidos(t.comoServico(), "recusado", agora)).find((p) => p.id === b)!.motivoRecusa).toBe(
+      "fora do escopo",
+    );
+  });
+
+  it("id malformado e limite inválido: VALIDACAO sem vazar erro do Postgres e sem efeito", async () => {
+    const antes = await t.db.select().from(s.settingsAudit);
+    const [oAntes] = await t.db.select().from(s.organizations).where(sql`id = ${orgA}`);
+    for (const id of ["nao-e-uuid", "", "1; drop table x"]) {
+      await expect(aplicarLimiteEspecial(t.db, admin, { orgId: id, limite: 5 })).rejects.toMatchObject({
+        codigo: "VALIDACAO",
+        campo: "orgId",
+      });
+      await expect(atenderPedidoAdmin(t.db, admin, { id, limite: 5 })).rejects.toMatchObject({ codigo: "VALIDACAO" });
+      await expect(recusarPedidoAdmin(t.db, admin, { id })).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    }
+    for (const limite of [1.5, -1, 1_000_001, Number.NaN, "9" as unknown as number]) {
+      await expect(aplicarLimiteEspecial(t.db, admin, { orgId: orgA, limite })).rejects.toMatchObject({
+        codigo: "VALIDACAO",
+        campo: "limite",
+      });
+      await expect(atenderPedidoAdmin(t.db, admin, { id: orgA, limite })).rejects.toMatchObject({
+        codigo: "VALIDACAO",
+        campo: "limite",
+      });
+    }
+    const [o] = await t.db.select().from(s.organizations).where(sql`id = ${orgA}`);
+    expect(o!.limiteMensalOverride).toBe(oAntes!.limiteMensalOverride);
+    expect(await t.db.select().from(s.settingsAudit)).toHaveLength(antes.length);
   });
 });

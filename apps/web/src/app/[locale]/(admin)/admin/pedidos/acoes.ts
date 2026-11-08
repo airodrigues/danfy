@@ -22,13 +22,13 @@ export async function atenderPedidoAcao(locale: string, id: string, limite: numb
   }
 }
 
-/** O motivo é aceito mas não persistido: o esquema não tem coluna para ele. */
+/** O motivo (opcional, até 500 caracteres) é gravado em `motivo_recusa`. */
 export async function recusarPedidoAcao(locale: string, id: string, motivo?: string): Promise<ResultadoAdmin> {
   const loc = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
   const sessao = await exigirAdminApp(loc);
   try {
     if (typeof id !== "string") throw new ErroApp("VALIDACAO", "pedido");
-    const m = typeof motivo === "string" ? motivo.trim().slice(0, 1000) : "";
+    const m = typeof motivo === "string" ? motivo.trim() : "";
     await recusarPedidoAdmin(obterDb(), sessao, { id, ...(m ? { motivo: m } : {}) });
     revalidatePath(`/${loc}/admin/pedidos`);
     return { ok: true };

@@ -455,7 +455,8 @@
       "falha": "Não foi possível concluir. O pedido pode já ter sido resolvido.",
       "proibido": "Você não tem permissão para esta ação.",
       "atendidoOk": "Pedido atendido e limite aplicado.",
-      "recusadoOk": "Pedido recusado."
+      "recusadoOk": "Pedido recusado.",
+      "motivoRecusa": "Motivo: {motivo}"
     }
   },
   "Historico": {
