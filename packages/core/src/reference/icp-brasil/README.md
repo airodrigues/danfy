@@ -49,6 +49,11 @@ da Receita Federal do Brasil v5) só encadeiam até a v12.
   revogado, mas dentro da validade, é aceito.
 - A validade (`notBefore`/`notAfter`) de cada certificado do caminho é conferida na data
   `opts.at` (para a NFS-e, o `dhProc`), não na data atual.
+- **Risco residual (revogação ausente + validade no `dhProc`):** se a chave privada do
+  certificado do Sistema Nacional (SERPRO) vazar, notas falsas assinadas com ela e com `dhProc`
+  retroativo (dentro da validade do certificado) são aceitas, mesmo depois da revogação. Aceito
+  na v1; a mitigação é a consulta ao portal nacional (QR Code) quando a autenticidade importar.
+  Ver "Assinatura: risco residual" no README do pacote.
 
 ## Atualização
 

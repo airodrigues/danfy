@@ -61,6 +61,11 @@ fiscal) e `e305101` (cancelamento por ofício) → `cancelada`; `e105102` (cance
 `substituida`. Os demais (ex.: `e101103` solicitação de análise fiscal, `e105105` cancelamento indeferido) →
 `EVENTO_INVALIDO` com `motivo: "TIPO"`.
 
+`options.situacao` fora de `"normal" | "cancelada" | "substituida"` é erro de programação do chamador: `render`
+rejeita com `TypeError("situacao inválida")` antes de qualquer processamento (não é `DanfyError`). `options.locale`
+está reservado para mensagens e hoje não tem efeito em `render` (o PDF é sempre pt-BR); para texto ao usuário use
+`mensagem(e.codigo, locale, e.detalhes)`.
+
 A ordem das etapas é carga → tipo → XSD → assinatura → evento → mapeamento → layout → desenho. Com `eventoXml`, a
 situação vem do evento (e a `situacao` manual divergente é ignorada com o aviso `SITUACAO_MANUAL_IGNORADA`).
 
@@ -68,6 +73,24 @@ situação vem do evento (e a `situacao` manual divergente é ignorada com o avi
 
 `renderSemAssinatura(input, deps?)` é igual a `render`, mas **não** verifica a assinatura da NFS-e (a do evento
 continua verificada). Existe só para as fixtures anonimizadas, cuja assinatura deixou de valer; nunca use em produção.
+O módulo lança **ao ser importado** se não estiver num ambiente de teste (`NODE_ENV=test` ou `VITEST` definido; o
+vitest define os dois): um import acidental em código de produção falha na carga, em vez de desligar a assinatura.
+
+## Assinatura: risco residual
+
+A NFS-e (e o evento) só é aceita com assinatura XMLDSig válida do Sistema Nacional NFS-e (CNPJ do SERPRO no SAN do
+certificado), com cadeia até uma raiz ICP-Brasil embutida. Duas escolhas deixam um risco residual, aceito na v1:
+
+- **Sem verificação de revogação** (sem LCR/OCSP: o motor não acessa a rede). Um certificado revogado, mas dentro da
+  validade, é aceito.
+- **Validade conferida no `dhProc`** (data de processamento declarada no próprio XML assinado), não na data atual —
+  necessário para que notas antigas continuem renderizáveis depois que o certificado expira.
+
+Juntas, elas significam que, **se a chave privada do certificado do SERPRO vazar**, o atacante pode assinar notas
+falsas com `dhProc` retroativo (dentro da validade do certificado vazado) e o motor as aceitará, mesmo depois de o
+certificado ser revogado. Mitigação fora do motor: consultar a NFS-e no portal nacional (o QR Code aponta para ele)
+quando a autenticidade importar, e atualizar o trust store/política se o Sistema Nacional trocar de certificado após
+um incidente. Ver também `src/reference/icp-brasil/README.md`.
 
 ## Recursos embutidos e bundlers
 

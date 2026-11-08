@@ -15,13 +15,23 @@ import { text } from "./xml/query.js";
 
 const MAX_BYTES_PADRAO = 1_048_576;
 
+const SITUACOES: readonly Situacao[] = ["normal", "cancelada", "substituida"];
+
 export interface RenderOptions {
+  /**
+   * Situação manual (padrão "normal"); com `eventoXml`, a do evento prevalece. Valor fora de
+   * "normal" | "cancelada" | "substituida" é erro de programação do chamador: `TypeError("situacao inválida")`,
+   * lançado antes de qualquer processamento (não é DanfyError).
+   */
   situacao?: Situacao;
   /** Padrão `false`. */
   canhoto?: boolean;
   /** Padrão 1_048_576 bytes (vale para o XML da nota e para o do evento). */
   maxBytes?: number;
-  /** Aceito por simetria da API; `render` não localiza nada (os erros carregam códigos; use `mensagem`). */
+  /**
+   * Reservado para mensagens: hoje sem efeito em `render` (o PDF é sempre pt-BR e os erros carregam códigos).
+   * Para texto ao usuário, use `mensagem(erro.codigo, locale, erro.detalhes)`.
+   */
   locale?: Locale;
 }
 
@@ -32,9 +42,8 @@ export interface RenderInput {
 }
 
 export interface RenderDeps {
+  /** Padrão: ICP-Brasil embutido. A data de verificação da assinatura é o `dhProc` da própria nota/evento. */
   trustStore?: TrustStore;
-  /** Reservado e sem efeito: a data de verificação da assinatura vem do `dhProc` da própria nota. */
-  now?: () => Date;
   /** Política de signatário (padrão: Sistema Nacional NFS-e); usada na NFS-e e no evento. */
   signer?: SignerPolicy;
 }
@@ -72,6 +81,7 @@ export async function renderInterno(
 ): Promise<RenderResult> {
   const inicio = performance.now();
   const opts = input.options ?? {};
+  if (opts.situacao !== undefined && !SITUACOES.includes(opts.situacao)) throw new TypeError("situacao inválida");
   const maxBytes = opts.maxBytes ?? MAX_BYTES_PADRAO;
   const signer = deps.signer ?? SIGNATARIO_SISTEMA_NACIONAL_NFSE;
   const avisos: string[] = [];

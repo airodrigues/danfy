@@ -85,11 +85,11 @@ describe.skipIf(!hasPrivateFixtures)("verifySignature com NFS-e reais", () => {
     const lista = listPrivateNfse();
     expect(lista.length).toBeGreaterThanOrEqual(2);
     const store = loadIcpBrasilTrustStore();
-    for (const n of lista) {
+    lista.forEach((n, i) => {
       const doc = loadXml(n.xml, { maxBytes: MAX });
       const { infNFSe } = detectDocument(doc);
-      expect(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe), signer: NACIONAL }), n.name).not.toThrow();
-    }
+      expect(() => verifySignature(doc, infNFSe, store, { at: dhProc(doc, infNFSe), signer: NACIONAL }), `nota #${i + 1}`).not.toThrow();
+    });
   });
 
   it("vLiq alterado → DIGEST", () => {

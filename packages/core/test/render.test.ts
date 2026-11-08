@@ -138,6 +138,25 @@ describe("adulteração e eventos", () => {
   });
 });
 
+describe("validação de options.situacao", () => {
+  it("valor desconhecido -> TypeError antes de qualquer processamento (nem o XML é lido)", async () => {
+    for (const situacao of ["talvez", "", "CANCELADA", null, 1]) {
+      const options = { situacao } as unknown as publico.RenderOptions;
+      const p = render({ xml: "isto não é XML", options });
+      await expect(p).rejects.toThrow(TypeError);
+      await expect(p).rejects.toThrow("situacao inválida");
+      await expect(p).rejects.not.toBeInstanceOf(DanfyError);
+    }
+  });
+  it("valores válidos e ausência continuam aceitos", async () => {
+    const xml = nfseAssinada();
+    for (const situacao of ["normal", "cancelada", "substituida", undefined] as const) {
+      const r = await render({ xml, options: { situacao } }, deps);
+      expect(r.situacao).toBe(situacao ?? "normal");
+    }
+  });
+});
+
 describe("renderSemAssinatura", () => {
   it("renderiza fixture sem assinatura válida", async () => {
     const r = await renderSemAssinatura({ xml: buildNfseXml() });
@@ -153,8 +172,9 @@ describe("API pública", () => {
   it("tipos exportados", () => {
     expectTypeOf<publico.RenderOptions>().toEqualTypeOf<NonNullable<publico.RenderInput["options"]>>();
     expectTypeOf<publico.RenderOptions>().toHaveProperty("canhoto");
-    expectTypeOf<publico.RenderDeps>().toHaveProperty("trustStore");
-    expectTypeOf<publico.RenderDeps>().toHaveProperty("signer");
+    expectTypeOf<publico.RenderOptions>().toHaveProperty("locale");
+    expectTypeOf<keyof publico.RenderOptions>().toEqualTypeOf<"situacao" | "canhoto" | "maxBytes" | "locale">();
+    expectTypeOf<keyof publico.RenderDeps>().toEqualTypeOf<"trustStore" | "signer">();
     expectTypeOf<publico.RenderResult>().toHaveProperty("avisos");
     expectTypeOf<publico.DocumentoMetadados>().toHaveProperty("chave");
     expectTypeOf<publico.SignerPolicy>().toHaveProperty("cnpjs");
@@ -179,10 +199,11 @@ describe.skipIf(!hasPrivateFixtures)("render (fixtures reais)", () => {
   const notas = hasPrivateFixtures ? listPrivateNfse() : [];
   const store = hasPrivateFixtures ? loadIcpBrasilTrustStore() : undefined;
 
-  it.each(notas.map((n) => [n.name, n] as const))("%s -> PDF de 1 página", async (_nome, n) => {
+  // Títulos e saída só com índice: o nome do arquivo contém CNPJ/chave.
+  it.each(notas.map((n, i) => [i + 1, n] as const))("nota #%d -> PDF de 1 página", async (i, n) => {
     const inicio = performance.now();
     const r = await render({ xml: n.xml, ...(n.evento ? { eventoXml: n.evento } : {}) }, { trustStore: store! });
-    console.info(`render ${n.name}: ${Math.round(performance.now() - inicio)} ms`);
+    console.info(`render nota #${i}: ${Math.round(performance.now() - inicio)} ms`);
     expect(r.metadados.chave).toBe(n.chave);
     expect(r.xmlSha256).toBe(createHash("sha256").update(n.xml, "utf8").digest("hex"));
     expect((await PDFDocument.load(r.pdf)).getPageCount()).toBe(1);

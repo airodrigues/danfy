@@ -96,8 +96,9 @@ describe.skipIf(!hasPrivateFixtures)("mapDanfse × PDF oficial (fixtures privada
   it("há NFS-e reais com PDF oficial", () => {
     expect(notas.length).toBeGreaterThanOrEqual(4);
   });
-  for (const nota of notas) {
-    it(`campos do modelo aparecem no PDF oficial: ${nota.name}`, async () => {
+  // Títulos e saída só com índice: o nome do arquivo contém CNPJ/chave.
+  for (const [i, nota] of notas.entries()) {
+    it(`campos do modelo aparecem no PDF oficial: nota #${i + 1}`, async () => {
       const m = mapDanfse(detectDocument(loadXml(nota.xml, { maxBytes: 1_048_576 })).infNFSe);
       const { text, items } = await extractPdfText(nota.officialPdf!);
       const alvo = norm(text);
@@ -127,7 +128,7 @@ describe.skipIf(!hasPrivateFixtures)("mapDanfse × PDF oficial (fixtures privada
       }
 
       // Só contagens e nomes de campo, nunca valores.
-      console.log(`${nota.name}: exatos=${exatos} fallback=${fallback} divergentes=${divergentes.length}`);
+      console.log(`nota #${i + 1}: exatos=${exatos} fallback=${fallback} divergentes=${divergentes.length}`);
       expect(divergentes, `campos divergentes: ${divergentes.join(", ")}`).toEqual([]);
       expect(exatos, "menos da metade dos campos casou de forma exata").toBeGreaterThanOrEqual(fallback);
     });
