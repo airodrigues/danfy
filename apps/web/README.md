@@ -108,6 +108,8 @@ Sem nenhuma variável, rodam as páginas públicas, idioma/tema, redirecionament
 | `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_ADMIN_TOTP_SECRET` | Administrador com MFA (segredo base32 do TOTP). Habilita `admin` e as capturas/axe do admin. |
 | `E2E_XML_VALIDO_PATH` | Caminho local de um XML real com assinatura válida (os anonimizados não têm). Só o caminho é lido; o arquivo nunca é copiado. Nunca usar `fixtures-private/` no CI. |
 
+**Segurança dos testes.** Traces ficam desligados (gravariam senhas, TOTP, XML e telas logadas); só `E2E_TRACE=1` os liga, e nunca no CI. Os artefatos de falha do CI duram 3 dias. A service role dos testes é recusada (antes de qualquer requisição) se `E2E_SUPABASE_URL` contiver o valor de `DANFY_PROD_DB_REF`, ou se o host de `E2E_BASE_URL` estiver em `E2E_PROD_HOST` (hosts de produção, separados por vírgula). Defina as duas em quem roda os testes. Use sempre o projeto de dev.
+
 **Goldens.** Ficam em `e2e/__screenshots__/<plataforma>/visual.spec.ts/` (`snapshotPathTemplate` inclui a plataforma: fontes e renderização diferem entre Windows e Linux). Os de `win32` foram gerados localmente; os de `linux` (CI) ainda não existem: rode o workflow manual "E2E (manual)" com `atualizar_goldens` marcado, baixe o artefato `goldens-linux` e commite-o em `e2e/__screenshots__/linux/`. Para atualizar localmente: `pnpm --filter @danfy/web test:e2e --update-snapshots`. Capturas de telas logadas mascaram dados variáveis.
 
 ## Notas

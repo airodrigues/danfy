@@ -31,8 +31,8 @@ test.describe("acessibilidade: páginas públicas", () => {
   for (const tema of TEMAS) {
     for (const p of PAGINAS_PUBLICAS) {
       test(`${p.nome} ${tema}`, async ({ page }) => {
-        await fixarTema(page, tema);
         test.skip(p.temaAplicado === false && tema === "dark", "página fora do layout com tema");
+        await fixarTema(page, tema);
         await page.goto(p.caminho);
         if (p.temaAplicado !== false) await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
         await page.evaluate(() => document.fonts.ready);

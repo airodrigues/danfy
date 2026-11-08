@@ -1,6 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import type { Page } from "@playwright/test";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { garantirAmbienteNaoProducao } from "./guard";
 
 // Todas as variáveis de ambiente dos testes ponta a ponta são lidas aqui. Valores nunca são impressos.
 
@@ -42,6 +43,15 @@ export interface UsuarioTeste {
   descartavel: boolean;
 }
 
+function guardaProducao(): void {
+  garantirAmbienteNaoProducao({
+    supabaseUrl: E2E.supabaseUrl,
+    baseUrl: env("E2E_BASE_URL"),
+    prodDbRef: env("DANFY_PROD_DB_REF"),
+    prodHost: env("E2E_PROD_HOST"),
+  });
+}
+
 function cabecalhosAdmin(): Record<string, string> {
   return {
     apikey: E2E.supabaseServiceRole,
@@ -53,6 +63,7 @@ function cabecalhosAdmin(): Record<string, string> {
 /** Cria um usuário já confirmado pela Admin API (o gatilho do banco cria a organização). */
 export async function criarUsuarioDescartavel(prefixo = "e2e"): Promise<UsuarioTeste> {
   if (!temAdminApi) throw new Error("Admin API do Supabase não configurada para os testes.");
+  guardaProducao();
   const email = `${prefixo}-${Date.now()}-${randomBytes(4).toString("hex")}@example.com`;
   const senha = `Tt-${randomBytes(12).toString("base64url")}`;
   const r = await fetch(`${E2E.supabaseUrl}/auth/v1/admin/users`, {
@@ -69,6 +80,7 @@ export async function criarUsuarioDescartavel(prefixo = "e2e"): Promise<UsuarioT
 /** Apaga o usuário descartável; tolera "já não existe" (por exemplo, após o teste de exclusão de conta). */
 export async function apagarUsuario(u: UsuarioTeste | undefined): Promise<void> {
   if (!u?.descartavel || !u.id || !temAdminApi) return;
+  guardaProducao();
   const r = await fetch(`${E2E.supabaseUrl}/auth/v1/admin/users/${u.id}`, {
     method: "DELETE",
     headers: cabecalhosAdmin(),
@@ -163,3 +175,19 @@ export const LARGURAS = [
 
 /** Alertas da página, sem o anunciador de rotas do Next (que também tem role="alert", vazio). */
 export const alertas = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)');
+
+/** Abre contexto e página, roda o teste e fecha o contexto mesmo em falha. */
+export async function comPagina(
+  browser: Browser,
+  opcoes: Parameters<Browser["newContext"]>[0],
+  fn: (page: Page, ctx: BrowserContext) => Promise<void>,
+): Promise<void> {
+  // browser.newContext não herda o `use` da configuração: repete baseURL, idioma e fuso.
+  const baseURL = (process.env["E2E_BASE_URL"] ?? `http://localhost:${process.env["E2E_PORT"] ?? 3100}`).replace(/\/+$/, "");
+  const ctx = await browser.newContext({ baseURL, locale: "pt-BR", timezoneId: "America/Sao_Paulo", ...opcoes });
+  try {
+    await fn(await ctx.newPage(), ctx);
+  } finally {
+    await ctx.close();
+  }
+}

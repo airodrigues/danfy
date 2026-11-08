@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { garantirAmbienteNaoProducao } from "../../e2e/guard";
+
+describe("guarda de produção dos testes E2E", () => {
+  it("aceita dev", () => {
+    expect(() =>
+      garantirAmbienteNaoProducao({
+        supabaseUrl: "https://devref.supabase.co",
+        baseUrl: "https://danfy-dev.vercel.app",
+        prodDbRef: "prodref",
+        prodHost: "danfy.com.br",
+      }),
+    ).not.toThrow();
+  });
+  it("recusa Supabase com a referência de produção", () => {
+    expect(() =>
+      garantirAmbienteNaoProducao({ supabaseUrl: "https://ProdRef.supabase.co", prodDbRef: "prodref" }),
+    ).toThrow(/produção/);
+  });
+  it("recusa host de produção, inclusive em lista e com esquema", () => {
+    expect(() =>
+      garantirAmbienteNaoProducao({
+        supabaseUrl: "https://devref.supabase.co",
+        baseUrl: "https://www.danfy.com.br/pt",
+        prodHost: "danfy.com.br, www.danfy.com.br",
+      }),
+    ).toThrow(/produção/);
+    expect(() =>
+      garantirAmbienteNaoProducao({ supabaseUrl: "x", baseUrl: "https://danfy.com.br", prodHost: "https://danfy.com.br" }),
+    ).toThrow(/produção/);
+  });
+  it("sem variáveis de produção definidas, não bloqueia", () => {
+    expect(() => garantirAmbienteNaoProducao({ supabaseUrl: "https://a.supabase.co", baseUrl: "http://localhost:3100" })).not.toThrow();
+  });
+});

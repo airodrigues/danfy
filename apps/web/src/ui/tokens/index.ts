@@ -17,6 +17,7 @@ export const TOKENS = [
   "--dfy-bg",
   "--dfy-surface",
   "--dfy-primary",
+  "--dfy-on-primary",
   "--dfy-primary-soft",
   "--dfy-text",
   "--dfy-muted",

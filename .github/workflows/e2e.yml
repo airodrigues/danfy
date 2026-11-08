@@ -53,9 +53,11 @@ jobs:
             apps/web/playwright-report/
             apps/web/test-results/
           if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@v4.6.2
         if: ${{ inputs.atualizar_goldens }}
         with:
           name: goldens-linux
+          retention-days: 7
           path: apps/web/e2e/__screenshots__/linux/
           if-no-files-found: ignore

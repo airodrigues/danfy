@@ -26,7 +26,8 @@ export default defineConfig({
     baseURL,
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
-    trace: "retain-on-failure",
+    // Traces gravam senhas, TOTP, XML enviado e telas logadas: desligados, salvo E2E_TRACE=1 (só local).
+    trace: process.env["E2E_TRACE"] === "1" && !process.env["CI"] ? "retain-on-failure" : "off",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   ...(baseUrlExterna

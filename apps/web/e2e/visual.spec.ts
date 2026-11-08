@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   apagarUsuario,
+  comPagina,
   entrar,
   fixarTema,
   lerXmlValido,
@@ -62,34 +63,34 @@ test.describe("regressão visual: telas logadas (backend real)", () => {
     for (const tela of LARGURAS) {
       test(`home depois de gerar ${tema} ${tela.nome}`, async ({ browser }) => {
         test.skip(!temXmlValido, MOTIVO.xml);
-        const page = await (await browser.newContext({ viewport: tela })).newPage();
-        await fixarTema(page, tema);
-        await entrar(page, usuario!);
-        await page.goto("/pt/app");
-        await page.locator('input[type="file"]').first().setInputFiles({
-          name: "nota.xml",
-          mimeType: "text/xml",
-          buffer: await lerXmlValido(),
+        await comPagina(browser, { viewport: tela }, async (page) => {
+          await fixarTema(page, tema);
+          await entrar(page, usuario!);
+          await page.goto("/pt/app");
+          await page.locator('input[type="file"]').first().setInputFiles({
+            name: "nota.xml",
+            mimeType: "text/xml",
+            buffer: await lerXmlValido(),
+          });
+          await page.getByRole("button", { name: /^gerar danfse$/i }).click();
+          await expect(page.getByRole("complementary", { name: /detalhe da gera/i })).toBeVisible({ timeout: 45_000 });
+          await estabilizar(page);
+          await expect(page).toHaveScreenshot(`historico-painel-${tema}-${tela.nome}.png`, {
+            // Datas, números e identificadores variam a cada geração.
+            mask: [page.locator("table"), page.locator("ul[aria-label]"), page.getByRole("complementary")],
+          });
         });
-        await page.getByRole("button", { name: /^gerar danfse$/i }).click();
-        await expect(page.getByRole("complementary", { name: /detalhe da gera/i })).toBeVisible({ timeout: 45_000 });
-        await estabilizar(page);
-        await expect(page).toHaveScreenshot(`historico-painel-${tema}-${tela.nome}.png`, {
-          // Datas, números e identificadores variam a cada geração.
-          mask: [page.locator("table"), page.locator("ul[aria-label]"), page.getByRole("complementary")],
-        });
-        await page.context().close();
       });
 
       test(`chaves ${tema} ${tela.nome}`, async ({ browser }) => {
-        const page = await (await browser.newContext({ viewport: tela })).newPage();
-        await fixarTema(page, tema);
-        await entrar(page, usuario!);
-        await page.goto("/pt/app/chaves");
-        await expect(page.getByRole("heading", { name: /chaves de api/i }).first()).toBeVisible();
-        await estabilizar(page);
-        await expect(page).toHaveScreenshot(`chaves-${tema}-${tela.nome}.png`);
-        await page.context().close();
+        await comPagina(browser, { viewport: tela }, async (page) => {
+          await fixarTema(page, tema);
+          await entrar(page, usuario!);
+          await page.goto("/pt/app/chaves");
+          await expect(page.getByRole("heading", { name: /chaves de api/i }).first()).toBeVisible();
+          await estabilizar(page);
+          await expect(page).toHaveScreenshot(`chaves-${tema}-${tela.nome}.png`);
+        });
       });
     }
   }
@@ -101,15 +102,15 @@ test.describe("regressão visual: administração (backend real)", () => {
   for (const tema of TEMAS) {
     for (const tela of LARGURAS) {
       test(`admin ${tema} ${tela.nome}`, async ({ browser }) => {
-        const page = await (await browser.newContext({ viewport: tela })).newPage();
-        await fixarTema(page, tema);
-        await entrar(page, usuarioAdmin());
-        await resolverMfaAdmin(page);
-        await page.goto("/pt/admin");
-        await estabilizar(page);
-        // Números da plataforma mudam: só o layout é comparado.
-        await expect(page).toHaveScreenshot(`admin-${tema}-${tela.nome}.png`, { mask: [page.locator("main")] });
-        await page.context().close();
+        await comPagina(browser, { viewport: tela }, async (page) => {
+          await fixarTema(page, tema);
+          await entrar(page, usuarioAdmin());
+          await resolverMfaAdmin(page);
+          await page.goto("/pt/admin");
+          await estabilizar(page);
+          // Números da plataforma mudam: só o layout é comparado.
+          await expect(page).toHaveScreenshot(`admin-${tema}-${tela.nome}.png`, { mask: [page.locator("main")] });
+        });
       });
     }
   }
