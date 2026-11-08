@@ -27,7 +27,8 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_SUPABASE_URL=https://build.invalid \
     NEXT_PUBLIC_SUPABASE_ANON_KEY=build-falso \
     NEXT_PUBLIC_TURNSTILE_SITE_KEY=build-falso
-RUN pnpm --filter @danfy/web build
+# O build passa do heap padrão de ~2 GB do Node.
+RUN NODE_OPTIONS=--max-old-space-size=6144 pnpm --filter @danfy/web build
 
 FROM node:22-slim AS runner
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
