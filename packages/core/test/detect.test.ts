@@ -48,7 +48,7 @@ describe("detectDocument", () => {
 });
 
 describe.skipIf(!hasPrivateFixtures)("detectDocument (fixtures privadas)", () => {
-  const items = listPrivateNfse();
+  const items = hasPrivateFixtures ? listPrivateNfse() : [];
   it("todas as NFS-e são detectadas", () => {
     expect(items.length).toBeGreaterThan(0);
     for (const it of items) {
