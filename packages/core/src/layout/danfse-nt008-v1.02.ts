@@ -6,7 +6,8 @@ import type { BlockSpec, FieldSpec, LayoutSpec } from "./spec.js";
 //  - "Regime de Apuração Tributária pelo SN" fica em x 5,41 (largura 10,19), não em 10,51;
 //  - ISSQN, 1ª linha: título do bloco na coluna 1; "Tipo de Tributação do ISSQN" em 5,41 (w 5,09) e
 //    "Município / Sigla UF / País de Incidência do ISSQN" em 10,51 (w 10,19).
-// Rótulos dos três totais em destaque seguem a grafia do brief ("Valor Líquido da NFS-e + IBS/CBS").
+// Rótulos dos três totais em destaque (vServ, vLiq, vTotNF) em CAIXA ALTA como no Anexo I, com emphasis.
+// labelStyle "ident" vale apenas para o bloco identificacao; os demais usam "campo".
 // maxChars: LIMITES quando existe; senão a coluna "Tam." da transcrição.
 
 const C1 = 0.3;
@@ -18,7 +19,7 @@ const W2 = 10.19; // 2 colunas
 const WF = 20.4; // largura total
 const H = 0.63;
 
-type Extra = Partial<Pick<FieldSpec, "shaded" | "wrap" | "growable" | "labelStyle">>;
+type Extra = Partial<Pick<FieldSpec, "shaded" | "wrap" | "growable" | "labelStyle" | "emphasis">>;
 type Getter = (m: DanfseModel) => string;
 
 function f(
@@ -156,6 +157,7 @@ const intermediario = pessoaBlock("intermediario", "INTERMEDIÁRIO DA OPERAÇÃO
 const servico = build("servico", "SERVIÇO PRESTADO", 12.74, 1.69, [
   [
     field("codTrib", "Código de Tributação Nacional / Municipal", C2, 12.74, W, H, LIMITES.codTrib),
+    // cNBS formatado n.nnnn.nn.nn = 12 caracteres (LIMITES; a transcrição diz 9).
     field("cNBS", "Código da NBS", C3, 12.74, W, H, LIMITES.cNBS),
     field("localPrestacao", "Local da Prestação / Sigla UF / País", C4, 12.74, W, H, LIMITES.localPrestacao),
   ],
@@ -240,17 +242,19 @@ const ibscbs = build("ibscbs", "TRIBUTAÇÃO IBS / CBS", 18.32, 2.58, [
   ],
 ]);
 
+const emph: Extra = { emphasis: true };
+
 const totais = build("totais", "VALOR TOTAL DA NFS-E", 20.9, 1.37, [
   [
-    field("vServ", "Valor da Operação / Serviço", C2, 20.9, W, 0.67),
+    field("vServ", "VALOR DA OPERAÇÃO / SERVIÇO", C2, 20.9, W, 0.67, undefined, emph),
     field("vDescIncond", "Desconto Incondicionado", C3, 20.9, W, 0.67),
     field("vDescCond", "Desconto Condicionado", C4, 20.9, W, 0.67),
   ],
   [
     field("vTotalRet", "Total das Retenções (ISSQN / Federais)", C1, 21.59, W, 0.67),
-    field("vLiq", "Valor Líquido da NFS-e", C2, 21.59, W, 0.67),
+    field("vLiq", "VALOR LÍQUIDO DA NFS-e", C2, 21.59, W, 0.67, undefined, emph),
     field("totIbsCbs", "Total do IBS/CBS", C3, 21.59, W, 0.67),
-    field("vTotNF", "Valor Líquido da NFS-e + IBS/CBS", C4, 21.59, W, 0.67, undefined, { shaded: true }),
+    field("vTotNF", "VALOR LÍQUIDO DA NFS-e + IBS/CBS", C4, 21.59, W, 0.67, undefined, { shaded: true, emphasis: true }),
   ],
 ]);
 

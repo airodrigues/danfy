@@ -36,6 +36,8 @@ export interface FieldSpec {
   /** 'ident' = 7pt negrito CAIXA ALTA (bloco de identificação); 'campo' = demais. */
   labelStyle: "ident" | "campo";
   shaded?: boolean;
+  /** Rótulo desenhado como no Anexo I (CAIXA ALTA) e valor em negrito. */
+  emphasis?: boolean;
   wrap?: boolean;
   /** Cresce com o conteúdo (item 2.3): só xDescServ e infoCompl. */
   growable?: boolean;

@@ -40,7 +40,10 @@ describe("layout NT-008 v1.02", () => {
   it("rótulos do Anexo I", () => {
     expect(fld("prestador.IM").label).toBe("Indicador Municipal (Inscrição)");
     expect(fld("tomador.ibgeCep").label).toBe("Código IBGE / CEP");
-    expect(fld("vTotNF").label).toBe("Valor Líquido da NFS-e + IBS/CBS");
+    expect(fld("vTotNF").label).toBe("VALOR LÍQUIDO DA NFS-e + IBS/CBS");
+    expect(fld("vLiq").label).toBe("VALOR LÍQUIDO DA NFS-e");
+    expect(fld("vServ").label).toBe("VALOR DA OPERAÇÃO / SERVIÇO");
+    expect(allFields.filter((f) => f.emphasis).map((f) => f.id).sort()).toEqual(["vLiq", "vServ", "vTotNF"]);
     expect(fld("descCodTrib").label).toBeNull();
   });
 
@@ -95,6 +98,17 @@ describe("layout NT-008 v1.02", () => {
     expect(block("federal").rowSuppressible).toEqual({ 1: "nota6-row" });
     expect(block("tomador").rowSuppressible).toEqual({ 2: "nota1-row" });
     expect(block("prestador").suppressible).toBeUndefined();
+  });
+
+  it("infoCompl termina no canhoto", () => {
+    expect(geo(fld("infoCompl"))).toMatchObject({ y: 22.68, h: 5.42 });
+    expect(22.68 + 5.42).toBeCloseTo(28.1, 9);
+  });
+
+  it("Endereço/E-mail é nota1-row nos quatro blocos de pessoa", () => {
+    for (const id of ["prestador", "tomador", "destinatario", "intermediario"]) {
+      expect(block(id).rowSuppressible?.[2], id).toBe("nota1-row");
+    }
   });
 
   it("destinatário não tem Indicador Municipal", () => {
