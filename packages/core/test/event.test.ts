@@ -19,6 +19,16 @@ const E105102 = `<e105102><xDesc>Cancelamento de NFS-e por Substituição</xDesc
 const E101103 =
   "<e101103><xDesc>Solicitação de Análise Fiscal para Cancelamento de NFS-e</xDesc><cMotivo>1</cMotivo><xMotivo>Erro na emissao da nota fiscal</xMotivo></e101103>";
 
+const E105104 =
+  "<e105104><xDesc>Cancelamento de NFS-e Deferido por Análise Fiscal</xDesc><CPFAgTrib>12345678909</CPFAgTrib>" +
+  "<nProcAdm>2024001</nProcAdm><cMotivo>1</cMotivo><xMotivo>Cancelamento extemporaneo deferido</xMotivo></e105104>";
+const E105105 =
+  "<e105105><xDesc>Cancelamento de NFS-e Indeferido por Análise Fiscal</xDesc><CPFAgTrib>12345678909</CPFAgTrib>" +
+  "<nProcAdm>2024001</nProcAdm><cMotivo>1</cMotivo><xMotivo>Cancelamento extemporaneo indeferido</xMotivo></e105105>";
+const E305101 =
+  "<e305101><xDesc>Cancelamento de NFS-e por Ofício</xDesc><CPFAgTrib>12345678909</CPFAgTrib>" +
+  "<nProcAdm>2024002</nProcAdm><xProcAdm>Processo administrativo de cancelamento</xProcAdm></e305101>";
+
 function evento(corpo: string, chave = CHAVE): string {
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?><evento versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">` +
@@ -69,6 +79,33 @@ describe("parseEvento (sintético)", () => {
   });
   it("signatário fora da política (padrão é o Sistema Nacional) -> ASSINATURA", async () => {
     const e = await erro(parseEvento(evento(E101101), CHAVE, ca.store, { maxBytes: MAX }));
+    expect(e.detalhes.motivo).toBe("ASSINATURA");
+  });
+  it("cancelamento deferido por análise fiscal (e105104) -> cancelada", async () => {
+    await expect(parseEvento(evento(E105104), CHAVE, ca.store, opts)).resolves.toBe("cancelada");
+  });
+  it("cancelamento por ofício (e305101) -> cancelada", async () => {
+    await expect(parseEvento(evento(E305101), CHAVE, ca.store, opts)).resolves.toBe("cancelada");
+  });
+  it("cancelamento indeferido por análise fiscal (e105105) -> TIPO", async () => {
+    const e = await erro(parseEvento(evento(E105105), CHAVE, ca.store, opts));
+    expect(e.codigo).toBe("EVENTO_INVALIDO");
+    expect(e.detalhes.motivo).toBe("TIPO");
+  });
+  it("chNFSe trocada depois da assinatura -> ASSINATURA (antes da comparação de chave)", async () => {
+    const assinado = evento(E101101, OUTRA);
+    const trocado = assinado.replace(`<chNFSe>${OUTRA}</chNFSe>`, `<chNFSe>${CHAVE}</chNFSe>`);
+    expect(trocado).not.toBe(assinado);
+    const e = await erro(parseEvento(trocado, CHAVE, ca.store, opts));
+    expect(e.codigo).toBe("EVENTO_INVALIDO");
+    expect(e.detalhes.motivo).toBe("ASSINATURA");
+  });
+  it("elemento do evento trocado depois da assinatura (indeferido -> deferido) -> ASSINATURA", async () => {
+    const assinado = evento(E105105);
+    const trocado = assinado.replace(/<e105105>[\s\S]*<\/e105105>/, E105104);
+    expect(trocado).toContain("<e105104>");
+    const e = await erro(parseEvento(trocado, CHAVE, ca.store, opts));
+    expect(e.codigo).toBe("EVENTO_INVALIDO");
     expect(e.detalhes.motivo).toBe("ASSINATURA");
   });
   it("outro tipo de evento -> TIPO", async () => {

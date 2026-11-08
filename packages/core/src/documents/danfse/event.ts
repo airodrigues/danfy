@@ -9,9 +9,15 @@ export type SituacaoEvento = "cancelada" | "substituida";
 
 type Motivo = "MALFORMADO" | "XSD" | "ASSINATURA" | "CHAVE_DIVERGENTE" | "TIPO";
 
+/**
+ * Eventos que cancelam a nota (tiposEventos_v1.01.xsd, TSCodigoEventoNFSe; ver reference/xsd/README.md).
+ * e101103 (solicitação de análise fiscal) e e105105 (cancelamento indeferido) não cancelam → TIPO.
+ */
 const TIPOS: Record<string, SituacaoEvento> = {
-  e101101: "cancelada",
-  e105102: "substituida",
+  e101101: "cancelada", // Cancelamento de NFS-e
+  e105102: "substituida", // Cancelamento de NFS-e por Substituição
+  e105104: "cancelada", // Cancelamento de NFS-e Deferido por Análise Fiscal
+  e305101: "cancelada", // Cancelamento de NFS-e por Ofício
 };
 
 function invalido(motivo: Motivo, extra: Record<string, unknown> = {}, cause?: unknown): DanfyError {
@@ -19,7 +25,7 @@ function invalido(motivo: Motivo, extra: Record<string, unknown> = {}, cause?: u
 }
 
 /**
- * Lê e valida um evento de NFS-e (cancelamento ou cancelamento por substituição) e confirma que
+ * Lê e valida um evento de NFS-e (cancelamento, inclusive deferido/por ofício, ou por substituição) e confirma que
  * se refere à nota `chaveNota`. Valida a assinatura do Sistema Nacional sobre `infEvento`; a assinatura
  * do autor (em `infPedReg`) não é validada na v1.
  */

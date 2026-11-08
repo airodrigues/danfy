@@ -33,7 +33,7 @@ import { render, mensagem, DanfyError } from "@danfy/core";
 try {
   const r = await render({
     xml, // string ou Uint8Array (UTF-8) da NFS-e autorizada (com assinatura do Sistema Nacional)
-    eventoXml, // opcional: evento de cancelamento (e101101) ou cancelamento por substituição (e105102)
+    eventoXml, // opcional: evento de cancelamento (e101101, e105104, e305101) ou por substituição (e105102)
     options: { situacao: "normal", canhoto: false, maxBytes: 1_048_576 },
   });
   r.pdf; // Uint8Array com o DANFSe (1 página A4)
@@ -42,6 +42,11 @@ try {
   if (e instanceof DanfyError) console.error(`${e.codigo}: ${mensagem(e.codigo, "pt-BR")}`);
 }
 ```
+
+Eventos aceitos (`tiposEventos_v1.01.xsd`): `e101101` (cancelamento), `e105104` (cancelamento deferido por análise
+fiscal) e `e305101` (cancelamento por ofício) → `cancelada`; `e105102` (cancelamento por substituição) →
+`substituida`. Os demais (ex.: `e101103` solicitação de análise fiscal, `e105105` cancelamento indeferido) →
+`EVENTO_INVALIDO` com `motivo: "TIPO"`.
 
 A ordem das etapas é carga → tipo → XSD → assinatura → evento → mapeamento → layout → desenho. Com `eventoXml`, a
 situação vem do evento (e a `situacao` manual divergente é ignorada com o aviso `SITUACAO_MANUAL_IGNORADA`).

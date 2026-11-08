@@ -30,3 +30,7 @@ Codigos de evento (`TSCodigoEventoNFSe`, `tiposEventos`):
 - `e105104` Cancelamento de NFS-e Deferido por Analise Fiscal
 - `e105105` Cancelamento de NFS-e Indeferido por Analise Fiscal
 - `e305101` Cancelamento de NFS-e por Oficio
+
+Mapeamento em `src/documents/danfse/event.ts`: `e101101`, `e105104` e `e305101` cancelam a nota (`cancelada`);
+`e105102` e `substituida`; `e105105` (indeferido) e os demais codigos nao alteram a situacao e sao recusados
+(`EVENTO_INVALIDO`, motivo `TIPO`).
