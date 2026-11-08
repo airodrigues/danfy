@@ -2,12 +2,13 @@
 :root {
   --dfy-bg: #f5f6f7;
   --dfy-surface: #ffffff;
-  --dfy-primary: #0070f2;
+  --dfy-primary: #0064d9;
+  --dfy-on-primary: #ffffff;
   --dfy-primary-soft: #e8f2ff;
   --dfy-text: #1d2d3e;
   --dfy-muted: #556b82;
   --dfy-border: #d9dde2;
-  --dfy-success: #188918;
+  --dfy-success: #107e3e;
   --dfy-success-soft: #f1fdf6;
   --dfy-error: #d20a0a;
   --dfy-error-soft: #ffeaf4;
@@ -35,6 +36,7 @@
   --dfy-bg: #12171c;
   --dfy-surface: #1a2129;
   --dfy-primary: #4db1ff;
+  --dfy-on-primary: #12171c;
   --dfy-primary-soft: #12304a;
   --dfy-text: #eaeff4;
   --dfy-muted: #9fb0c1;

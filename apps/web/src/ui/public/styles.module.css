@@ -76,7 +76,7 @@
   cursor: pointer;
   text-decoration: none;
 }
-.btnPrimary { background: var(--dfy-primary); color: var(--dfy-bg); }
+.btnPrimary { background: var(--dfy-primary); color: var(--dfy-on-primary); }
 .btnSecondary { background: transparent; color: var(--dfy-primary); }
 .btnGhost { background: transparent; color: var(--dfy-text); border-color: var(--dfy-border); }
 .btn[aria-disabled="true"], .btn:disabled { opacity: 0.5; cursor: not-allowed; }

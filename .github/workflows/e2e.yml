@@ -8,6 +8,11 @@ on:
         description: "URL base do deploy a testar (ex.: https://danfy-git-minha-branch.vercel.app)"
         required: true
         type: string
+      atualizar_goldens:
+        description: "Regenerar as capturas de referência (goldens) de Linux e publicá-las como artefato"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -26,13 +31,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @danfy/web exec playwright install --with-deps chromium
       - name: Playwright
-        run: pnpm --filter @danfy/web test:e2e
+        run: pnpm --filter @danfy/web test:e2e ${{ inputs.atualizar_goldens && '--update-snapshots' || '' }}
         env:
           E2E_BASE_URL: ${{ inputs.url }}
           # Segredos de teste cadastrados no GitHub (Settings > Secrets). Nunca valores reais de produção.
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           E2E_TURNSTILE_BYPASS: ${{ secrets.E2E_TURNSTILE_BYPASS }}
+          # Admin API do Supabase do ambiente de teste (cria e apaga usuários descartáveis). Só o projeto de dev.
+          E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          E2E_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          E2E_ADMIN_TOTP_SECRET: ${{ secrets.E2E_ADMIN_TOTP_SECRET }}
+          # E2E_XML_VALIDO_PATH não é definida no CI: os specs que precisam de um XML real são pulados.
       - uses: actions/upload-artifact@v4.6.2
         if: failure()
         with:
@@ -40,4 +52,10 @@ jobs:
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4.6.2
+        if: ${{ inputs.atualizar_goldens }}
+        with:
+          name: goldens-linux
+          path: apps/web/e2e/__screenshots__/linux/
           if-no-files-found: ignore

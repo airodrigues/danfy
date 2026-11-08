@@ -22,7 +22,7 @@ export function LocaleSwitch() {
       hrefLang={outro}
       lang={outro}
       className={s.locale}
-      aria-label={t(outro)}
+      aria-label={`${outro.toUpperCase()} - ${t(outro)}`}
     >
       {outro.toUpperCase()}
     </Link>

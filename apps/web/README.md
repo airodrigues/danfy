@@ -85,6 +85,31 @@ pnpm --filter @danfy/web db:migrate:prod   # idem, com a confirmação --prod
 
 **Testes de banco.** Rodam em PGlite (Postgres em WASM, sem Docker) no projeto `server` do Vitest (ambiente node; a UI usa jsdom). `test/db/supabase-stub.sql` emula o que o Supabase já fornece (`auth.users`, `auth.uid()`, papéis); ele nunca entra em migração. `comoUsuario(id)` e `comoServico()` aplicam `set role` + claim JWT por consulta. Limite: o PGlite tem uma conexão só, então não há teste de concorrência real; a atomicidade das funções de cota é validada pela construção (upsert condicional numa instrução) e testada com chamadas sequenciais.
 
+## E2E (Playwright)
+
+Specs em `apps/web/e2e`: `anonimo`, `preferencias`, `conta`, `api`, `admin`, `visual` (capturas) e `a11y` (axe, sem violações `serious`/`critical`). Navegador: `pnpm --filter @danfy/web exec playwright install chromium` (no Linux, `--with-deps`).
+
+```
+pnpm --filter @danfy/web test:e2e                      # build de produção local (porta 3100) + testes
+E2E_SKIP_BUILD=1 pnpm --filter @danfy/web test:e2e     # reaproveita o .next já construído
+E2E_BASE_URL=https://... pnpm --filter @danfy/web test:e2e   # contra um deploy; nenhum servidor local é iniciado
+```
+
+Sem nenhuma variável, rodam as páginas públicas, idioma/tema, redirecionamento de `/app`, o cartão de erro do conversor, as capturas visuais e o axe das páginas públicas. Os specs que precisam de backend real são pulados com o motivo no relatório.
+
+| Variável | Para que serve |
+|---|---|
+| `E2E_BASE_URL` | Deploy alvo (sem ela, sobe o build local). |
+| `E2E_PORT` | Porta do servidor local (padrão 3100). |
+| `E2E_SKIP_BUILD` | `1` = só `start`, sem `build`. |
+| `E2E_TURNSTILE_BYPASS` | Qualquer valor: o alvo usa as chaves de teste do Turnstile (sempre aprovam). Habilita os envios anônimos (DPS, malformado, XML válido). |
+| `E2E_SUPABASE_URL`, `E2E_SUPABASE_SERVICE_ROLE_KEY` | Admin API do projeto de **dev**: cria usuários já confirmados e os apaga no fim. Habilita `conta`, `api`, exclusão de conta e telas logadas. |
+| `E2E_USER_EMAIL`, `E2E_USER_PASSWORD` | Alternativa: usuário fixo (não é apagado). |
+| `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_ADMIN_TOTP_SECRET` | Administrador com MFA (segredo base32 do TOTP). Habilita `admin` e as capturas/axe do admin. |
+| `E2E_XML_VALIDO_PATH` | Caminho local de um XML real com assinatura válida (os anonimizados não têm). Só o caminho é lido; o arquivo nunca é copiado. Nunca usar `fixtures-private/` no CI. |
+
+**Goldens.** Ficam em `e2e/__screenshots__/<plataforma>/visual.spec.ts/` (`snapshotPathTemplate` inclui a plataforma: fontes e renderização diferem entre Windows e Linux). Os de `win32` foram gerados localmente; os de `linux` (CI) ainda não existem: rode o workflow manual "E2E (manual)" com `atualizar_goldens` marcado, baixe o artefato `goldens-linux` e commite-o em `e2e/__screenshots__/linux/`. Para atualizar localmente: `pnpm --filter @danfy/web test:e2e --update-snapshots`. Capturas de telas logadas mascaram dados variáveis.
+
 ## Notas
 
 - Next 16 renomeou `middleware.ts` para `proxy.ts`. O `src/proxy.ts` encadeia o next-intl e a renovação da sessão do Supabase (`@supabase/ssr`); `/api` fica fora do matcher (só chaves de API).
