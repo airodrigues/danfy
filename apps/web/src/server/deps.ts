@@ -75,7 +75,12 @@ export function obterCronSecret(): string {
 }
 
 export function obterSiteUrl(): string {
-  return (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "") || "https://danfy.com.br";
+  const explicita = (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "");
+  if (explicita) return explicita;
+  const vercel = (process.env["VERCEL_URL"] ?? "").trim().replace(/\/+$/, "");
+  if (vercel) return `https://${vercel}`;
+  if (process.env["NODE_ENV"] !== "production") return "http://localhost:3000";
+  throw new Error("NEXT_PUBLIC_SITE_URL não configurada");
 }
 
 /** Chave pública do Turnstile; vazia em desenvolvimento sem contas (o widget então não é renderizado). */

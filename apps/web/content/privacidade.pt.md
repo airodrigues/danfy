@@ -28,7 +28,7 @@ O PDF de um DANFSe contém os dados que já constam na nota (como CNPJ/CPF, nome
 
 ## 4. Uso sem conta e o seu IP
 
-Para limitar abusos no uso sem cadastro, aplicamos um limite diário por visitante. O seu endereço IP **nunca é guardado em texto**: ele é transformado em um código irreversível (HMAC, com uma chave secreta nossa) e só esse código é usado para contar os envios do dia.
+Para limitar abusos no uso sem cadastro, aplicamos um limite diário por visitante. O seu endereço IP **nunca é guardado em texto**: ele é transformado em um código irreversível (HMAC, com uma chave secreta nossa) e só esse código é usado para contar os envios do dia. Para a proteção contra robôs, o endereço IP também é enviado ao Cloudflare Turnstile no envio sem conta e no cadastro.
 
 ## 5. Para que usamos os dados
 

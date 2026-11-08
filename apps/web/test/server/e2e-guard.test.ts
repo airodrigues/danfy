@@ -2,6 +2,23 @@ import { describe, expect, it } from "vitest";
 import { garantirAmbienteNaoProducao } from "../../e2e/guard";
 
 describe("guarda de produção dos testes E2E", () => {
+  it("no CI, recusa quando as variáveis de produção estão ausentes (fail closed)", () => {
+    expect(() => garantirAmbienteNaoProducao({ supabaseUrl: "https://devref.supabase.co", ci: true })).toThrow(
+      /DANFY_PROD_DB_REF/,
+    );
+    expect(() =>
+      garantirAmbienteNaoProducao({ supabaseUrl: "https://devref.supabase.co", ci: true, prodDbRef: "prodref" }),
+    ).toThrow(/E2E_PROD_HOST/);
+    expect(() =>
+      garantirAmbienteNaoProducao({
+        supabaseUrl: "https://devref.supabase.co",
+        baseUrl: "https://dev.vercel.app",
+        ci: true,
+        prodDbRef: "prodref",
+        prodHost: "danfy.com.br",
+      }),
+    ).not.toThrow();
+  });
   it("aceita dev", () => {
     expect(() =>
       garantirAmbienteNaoProducao({

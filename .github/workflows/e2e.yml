@@ -34,6 +34,10 @@ jobs:
         run: pnpm --filter @danfy/web test:e2e ${{ inputs.atualizar_goldens && '--update-snapshots' || '' }}
         env:
           E2E_BASE_URL: ${{ inputs.url }}
+          # Guarda contra produção (apps/web/e2e/guard.ts): variáveis do repositório (Settings > Variables).
+          # No CI, a ausência delas faz os testes recusarem a execução.
+          DANFY_PROD_DB_REF: ${{ vars.DANFY_PROD_DB_REF }}
+          E2E_PROD_HOST: ${{ vars.E2E_PROD_HOST }}
           # Segredos de teste cadastrados no GitHub (Settings > Secrets). Nunca valores reais de produção.
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}

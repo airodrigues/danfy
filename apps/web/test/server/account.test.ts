@@ -134,6 +134,14 @@ describe("excluirConta", () => {
     expect(await usuarioSemVinculo(t.db, F)).toBe(true);
 
     const ok = vi.fn(async () => {});
+    // E-mail vazio nunca confirma a exclusão (vazio === vazio).
+    await expect(
+      concluirExclusao(
+        { db: t.db, authAdmin: { deleteUser: ok }, esperar },
+        { userId: F, confirmacaoEmail: "", emailDoUsuario: "" },
+      ),
+    ).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    expect(ok).not.toHaveBeenCalled();
     await expect(
       concluirExclusao(
         { db: t.db, authAdmin: { deleteUser: ok }, esperar },

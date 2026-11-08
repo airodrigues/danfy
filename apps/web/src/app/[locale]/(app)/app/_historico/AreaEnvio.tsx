@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
+import { rastrear } from "../../../../../ui/analytics";
 import { Button } from "../../../../../ui/public/Button";
 import { Card } from "../../../../../ui/public/Card";
 import { Dropzone } from "../../../../../ui/public/Dropzone";
@@ -65,6 +66,7 @@ export function AreaEnvio({
     }
     setNota(null);
     setEvento(null);
+    rastrear("pdf_gerado", { canal: "web" });
     onGerado({ meta: r.meta, cota: r.cota });
   }
 

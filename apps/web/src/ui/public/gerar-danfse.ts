@@ -36,7 +36,15 @@ export interface PedidoGeracao {
 }
 
 export type RespostaGeracao =
-  | { ok: true; pdf: Uint8Array; meta: MetaGeracao; cota: Cota | null; requestId: string | undefined }
+  | {
+      ok: true;
+      pdf: Uint8Array;
+      meta: MetaGeracao;
+      cota: Cota | null;
+      requestId: string | undefined;
+      /** "web" quando havia sessão; "anonimo" caso contrário. */
+      canal: "web" | "anonimo";
+    }
   | { ok: false; erro: ErroGeracao; cota: Cota | null };
 
 export function lerCota(h: Headers): Cota | null {
@@ -97,9 +105,10 @@ export async function enviarParaGeracao(p: PedidoGeracao): Promise<RespostaGerac
       pdf,
       cota,
       requestId: res.headers.get("X-Request-Id") ?? undefined,
+      canal: res.headers.get("X-Danfy-Canal") === "web" ? "web" : "anonimo",
       meta: {
         renderId: res.headers.get("X-Danfy-Render-Id") ?? "",
-        numero: res.headers.get("X-Danfy-Numero") ?? "",
+        numero: decodificar(res.headers.get("X-Danfy-Numero")),
         prestador: decodificar(res.headers.get("X-Danfy-Prestador")),
         valorCentavos: centavos ? Number(centavos) : undefined,
         situacao: res.headers.get("X-Danfy-Situacao") ?? "normal",

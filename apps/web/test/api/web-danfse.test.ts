@@ -61,6 +61,7 @@ describe("POST /api/web/danfse", () => {
     expect(r.headers.get("content-type")).toBe("application/pdf");
     expect(r.headers.get("x-danfy-render-id")).toBe("");
     expect(r.headers.get("x-danfy-numero")).toBeTruthy();
+    expect(r.headers.get("x-danfy-canal")).toBe("anonimo");
     expect(r.headers.get("x-danfy-tp-amb")).toBeTruthy();
     expect(r.headers.get("x-danfy-situacao")).toBe("normal");
     expect(r.headers.get("x-danfy-quota-limit")).toBe("10");
@@ -81,7 +82,8 @@ describe("POST /api/web/danfse", () => {
     const linhas = await d.banco.db.select().from(s.renders);
     expect(linhas).toHaveLength(1);
     expect(r.headers.get("x-danfy-render-id")).toBe(linhas[0]!.id);
-    expect(r.headers.get("x-danfy-numero")).toBe(linhas[0]!.numero);
+    expect(r.headers.get("x-danfy-numero")).toBe(encodeURIComponent(linhas[0]!.numero ?? ""));
+    expect(r.headers.get("x-danfy-canal")).toBe("web");
     expect(r.headers.get("x-danfy-prestador")).toBe(encodeURIComponent(linhas[0]!.prestadorNome ?? ""));
     expect(r.headers.get("x-danfy-valor-centavos")).toBe(String(linhas[0]!.valorLiquido ?? ""));
     expect(r.headers.get("x-danfy-quota-limit")).toBe("100");

@@ -56,6 +56,7 @@ export async function excluirConta(
   deps: { db: Db; storage: PdfStorage; authAdmin: AuthAdmin; esperar?: (ms: number) => Promise<void> },
   p: { userId: string; orgId: string; confirmacaoEmail: string; emailDaSessao: string },
 ): Promise<void> {
+  if (!p.emailDaSessao.trim()) throw new ErroApp("VALIDACAO", "email");
   if (!mesmoEmail(p.confirmacaoEmail, p.emailDaSessao)) throw new ErroApp("CONFIRMACAO_INVALIDA");
   try {
     const prefixo = `${p.orgId}/`;
@@ -84,6 +85,7 @@ export async function concluirExclusao(
   deps: { db: Db; authAdmin: AuthAdmin; esperar?: (ms: number) => Promise<void> },
   p: { userId: string; confirmacaoEmail: string; emailDoUsuario: string },
 ): Promise<void> {
+  if (!p.emailDoUsuario.trim()) throw new ErroApp("VALIDACAO", "email");
   if (!mesmoEmail(p.confirmacaoEmail, p.emailDoUsuario)) throw new ErroApp("CONFIRMACAO_INVALIDA");
   if (!(await usuarioSemVinculo(deps.db, p.userId))) throw new ErroApp("PROIBIDO");
   try {

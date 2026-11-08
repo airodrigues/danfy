@@ -49,6 +49,7 @@ function guardaProducao(): void {
     baseUrl: env("E2E_BASE_URL"),
     prodDbRef: env("DANFY_PROD_DB_REF"),
     prodHost: env("E2E_PROD_HOST"),
+    ci: !!process.env["CI"],
   });
 }
 

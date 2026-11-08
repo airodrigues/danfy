@@ -7,6 +7,8 @@ export function cabecalhosDeCota(limite: number, restante: number): Record<strin
 /** Cabeçalhos de cota de um erro apenas quando já são conhecidos (429 traz o limite em `detalhes`). */
 export function cotaDoErro(e: unknown): Record<string, string> | undefined {
   if (e instanceof DanfyError && e.codigo === "LIMITE_EXCEDIDO") {
+    // Rajada (limite por minuto) não é a cota diária/mensal: não emite os cabeçalhos de cota.
+    if (e.detalhes?.["escopo"] === "rajada") return undefined;
     const limite = e.detalhes?.["limite"];
     if (typeof limite === "number") return cabecalhosDeCota(limite, 0);
   }

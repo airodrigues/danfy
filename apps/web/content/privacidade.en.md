@@ -28,7 +28,7 @@ A DANFSe PDF contains data that is already in the invoice (such as tax IDs, name
 
 ## 4. Use without an account and your IP
 
-To limit abuse of the anonymous service, we apply a daily limit per visitor. Your IP address is **never stored in clear text**: it is turned into an irreversible code (an HMAC, using a secret key of ours) and only that code is used to count the day's submissions.
+To limit abuse of the anonymous service, we apply a daily limit per visitor. Your IP address is **never stored in clear text**: it is turned into an irreversible code (an HMAC, using a secret key of ours) and only that code is used to count the day's submissions. For bot protection, your IP address is also sent to Cloudflare Turnstile on anonymous submissions and sign-up.
 
 ## 5. What we use the data for
 

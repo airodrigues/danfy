@@ -159,7 +159,10 @@ export function AuthForm({
       const { error } = await sb.auth.resend({
         type: "signup",
         email: email.trim(),
-        ...(tk ? { options: { captchaToken: tk } } : {}),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/${locale}/app`)}`,
+          ...(tk ? { captchaToken: tk } : {}),
+        },
       });
       if (error) return mostrarErro(error.code === "captcha_failed" ? "turnstile" : "generico");
       setErro(null);
@@ -176,7 +179,11 @@ export function AuthForm({
     const next = `/${locale}/app${modo === "cadastro" ? "?conta=nova" : ""}`;
     const { error } = await sb.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        // A Microsoft só devolve o e-mail se o escopo for pedido; o Danfy associa a conta ao e-mail.
+        ...(provider === "azure" ? { scopes: "email" } : {}),
+      },
     });
     if (error) mostrarErro("generico");
   }

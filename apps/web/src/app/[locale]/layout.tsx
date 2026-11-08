@@ -2,12 +2,12 @@ import "../../ui/tokens/tokens.css";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Analytics } from "@vercel/analytics/next";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "../../i18n/routing";
 import { obterSiteUrl } from "../../server/deps";
+import { AnalyticsSeguro } from "../../ui/AnalyticsSeguro";
 import { ContaCriada } from "../../ui/public/ContaCriada";
 import { parseTheme, THEME_COOKIE } from "../../ui/tokens";
 
@@ -58,7 +58,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           {children}
           <ContaCriada />
-          <Analytics />
+          <AnalyticsSeguro />
         </NextIntlClientProvider>
       </body>
     </html>

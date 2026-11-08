@@ -95,4 +95,19 @@ describe("filtrarEventoSentry", () => {
     expect(e.contexts).toEqual({ c: { ok: 1 } });
     expect(e.tags).toEqual({ u: "ok" });
   });
+
+  it("breadcrumbs: tira consulta e fragmento de data.url/from/to e de message-URL", () => {
+    const e = filtrarEventoSentry({
+      breadcrumbs: [
+        { category: "fetch", data: { url: "https://x.com/api?q=123#a", method: "GET" } },
+        { category: "navigation", data: { from: "/pt/app?q=1", to: "/pt/app?q=2#x" } },
+        { category: "console", message: "https://x.com/pt/app?q=12345678000190" },
+        { category: "console", message: "texto com ? interrogação" },
+      ],
+    });
+    expect(e.breadcrumbs![0]!.data).toEqual({ url: "https://x.com/api", method: "GET" });
+    expect(e.breadcrumbs![1]!.data).toEqual({ from: "/pt/app", to: "/pt/app" });
+    expect(e.breadcrumbs![2]!.message).toBe("https://x.com/pt/app");
+    expect(e.breadcrumbs![3]!.message).toBe("texto com ? interrogação");
+  });
 });

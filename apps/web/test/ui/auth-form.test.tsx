@@ -152,7 +152,10 @@ describe("AuthForm", () => {
       expect(cliente.auth.resend).toHaveBeenCalledWith({
         type: "signup",
         email: "a@exemplo.com",
-        options: { captchaToken: "tok-turnstile" },
+        options: {
+          captchaToken: "tok-turnstile",
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fpt%2Fapp`,
+        },
       }),
     );
   });
@@ -166,8 +169,13 @@ describe("AuthForm", () => {
       options: { redirectTo: `${window.location.origin}/auth/callback?next=%2Fpt%2Fapp` },
     });
     await u.click(screen.getByRole("button", { name: /Microsoft/ }));
-    const ultima = cliente.auth.signInWithOAuth.mock.lastCall![0] as { provider: string };
+    const ultima = cliente.auth.signInWithOAuth.mock.lastCall![0] as {
+      provider: string;
+      options: { scopes?: string; redirectTo: string };
+    };
     expect(ultima.provider).toBe("azure");
+    expect(ultima.options.scopes).toBe("email");
+    expect(ultima.options.redirectTo).toContain("/auth/callback?next=");
   });
 
   it("sem configuração do Supabase o formulário aparece e o envio falha com mensagem localizada", async () => {

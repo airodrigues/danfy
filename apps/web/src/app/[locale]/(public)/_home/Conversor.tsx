@@ -66,7 +66,7 @@ export function Conversor({
     setEvento(null);
     setEstado({ tipo: "resultado", pdf: r.pdf, meta: r.meta });
     onResultado?.(true);
-    rastrear("pdf_gerado", { canal: "anonimo" });
+    rastrear("pdf_gerado", { canal: r.canal });
   }
 
   function gerarOutro() {

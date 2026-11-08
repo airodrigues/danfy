@@ -4,6 +4,8 @@ const MARCADOR = /<\?xml|<([\w.-]+:)?(NFSe|infNFSe|evento)|:(NFSe|infNFSe|evento
 const REMOVIDO = "[removido]";
 const contemMarca = (s: string) => MARCADOR.test(s);
 const PROFUNDIDADE_MAX = 8;
+const URL_ABSOLUTA = /^(https?:\/\/|\/)\S*$/i;
+const semConsulta = (u: string) => u.split(/[?#]/)[0]!;
 
 // Só estes cabeçalhos saem. Todo o resto (cookies, x-forwarded-for, x-real-ip, geo da Vercel,
 // cf-connecting-ip, forwarded, set-cookie, x-middleware-request-cookie...) é descartado.
@@ -79,6 +81,13 @@ export function filtrarEventoSentry<T extends EventoSentryLike>(evento: T): T {
   if (e.breadcrumbs) {
     e.breadcrumbs = e.breadcrumbs.map((b) => {
       const l = (limpar(b) as NonNullable<EventoSentryLike["breadcrumbs"]>[number] | undefined) ?? {};
+      // URLs de navegação/requisição saem sem consulta e sem fragmento (a busca leva CNPJ em `q=`).
+      if (typeof l.message === "string" && URL_ABSOLUTA.test(l.message)) l.message = semConsulta(l.message);
+      if (l.data) {
+        const d = { ...l.data };
+        for (const k of ["url", "from", "to"]) if (typeof d[k] === "string") d[k] = semConsulta(d[k]);
+        l.data = d;
+      }
       return l.message === undefined && b.message !== undefined ? { ...l, message: REMOVIDO } : l;
     });
   }

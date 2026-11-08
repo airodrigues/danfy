@@ -67,7 +67,9 @@ export async function handleWebDanfse(req: Request, deps: WebDanfseDeps): Promis
         "Content-Type": "application/pdf",
         "Content-Disposition": contentDispositionPdf(metadados.chave),
         "X-Danfy-Render-Id": r.renderId ?? "",
-        "X-Danfy-Numero": metadados.numero,
+        // Só para o analytics do próprio site distinguir anônimo de logado (sem dado pessoal).
+        "X-Danfy-Canal": sessao ? "web" : "anonimo",
+        "X-Danfy-Numero": encodeURIComponent(metadados.numero),
         "X-Danfy-Prestador": encodeURIComponent(metadados.prestadorNome),
         "X-Danfy-Valor-Centavos":
           metadados.valorLiquidoCentavos === undefined ? "" : String(metadados.valorLiquidoCentavos),

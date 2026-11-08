@@ -56,21 +56,22 @@ Você vai criar **dois projetos**, um para desenvolvimento e outro para produç�
      - Chave **anon / publishable**, para `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
      - Chave **service_role / secret**, para `SUPABASE_SERVICE_ROLE_KEY`. Esta é muito poderosa: nunca vai para o navegador nem para o chat.
    - Botão **Connect** no topo, aba **ORM** ou **Connection string**, opção **Transaction pooler**. Copie a string e troque `[YOUR-PASSWORD]` pela senha do banco. Ela vai em `DATABASE_URL`.
-7. Em **Authentication**, depois **URL Configuration**:
+7. Aplique as migrações do banco **antes de qualquer cadastro**. Com a `DATABASE_URL` do `danfy-dev` no `.env.local`, rode `pnpm --filter @danfy/web db:migrate`. Para a produção, troque a `DATABASE_URL` pela do `danfy-prod` (ou use o ambiente da produção) e rode `pnpm --filter @danfy/web db:migrate:prod`; esse comando só aceita o alvo de produção. As migrações criam as tabelas e o gatilho que cria a organização de cada novo usuário. Contas criadas **antes da migração 0001** não têm organização e, ao entrar, caem na tela `concluir-exclusao`; se isso acontecer, conclua a exclusão por ela e cadastre-se de novo depois de migrar.
+8. Em **Authentication**, depois **URL Configuration**:
    - **Site URL:** `http://localhost:3000` (na produção, o endereço real do site).
    - **Redirect URLs:** o app volta do login (Google, Microsoft, confirmação de e-mail e recuperação de senha) sempre por `<site>/auth/callback`. Cadastre os três ambientes:
      - desenvolvimento: `http://localhost:3000/auth/callback`;
      - preview da Vercel: `https://*-SEU-TIME.vercel.app/auth/callback` (curinga, para os endereços de preview);
      - produção: `https://SEU-DOMINIO/auth/callback`.
    - A variável `NEXT_PUBLIC_SITE_URL` de cada ambiente precisa ser o endereço desse ambiente: é com ela que os links dos e-mails de confirmação e de recuperação são montados.
-8. Em **Authentication**, depois **Providers**, mantenha **Email** ativado com **Confirm email** ligado. Os provedores Google e Microsoft são ativados nas seções 6 e 7.
-9. Em **Authentication**, depois **Sign In / Providers** (ou **Attack Protection**), ligue **Enable CAPTCHA protection**, escolha **Cloudflare Turnstile** e cole a **Secret Key** do Turnstile (seção 4). Faça isso nos dois projetos. O app envia o token do Turnstile ao Supabase (`captchaToken`) em cadastro, recuperação de senha, entrar com senha e reenviar confirmação; quem valida é o Supabase, então o endpoint público do Auth não pode ser chamado direto sem passar pelo CAPTCHA. Login com Google/Microsoft não usa CAPTCHA.
-10. Em **Authentication**, **Sign In / Providers**, **Email** (ou **Password**), defina **Minimum password length = 10** nos dois projetos. O app também exige 10 caracteres no servidor, mas o Supabase precisa impor o mesmo mínimo no endpoint público. Na mesma tela, ligue **Secure password change** nos dois projetos: com ele, trocar a senha exige um login recente, o que protege a tela de Perfil caso alguém use uma sessão esquecida aberta.
-11. Em **Authentication**, **Emails**, **Templates**, edite os dois modelos para que o link funcione em outro aparelho (o link padrão usa PKCE e só funciona no navegador onde o cadastro foi feito). O app aceita `token_hash` e `type` em `/auth/callback`. O `{{ .RedirectTo }}` já traz `?next=...` com o idioma do usuário, por isso o parâmetro é acrescentado com `&`:
-    - **Confirm signup:** `<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup">Confirmar e-mail</a>`
-    - **Reset password:** `<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Criar nova senha</a>`
+9. Em **Authentication**, depois **Providers**, mantenha **Email** ativado com **Confirm email** ligado. Os provedores Google e Microsoft são ativados nas seções 6 e 7.
+10. Em **Authentication**, depois **Sign In / Providers** (ou **Attack Protection**), ligue **Enable CAPTCHA protection**, escolha **Cloudflare Turnstile** e cole a **Secret Key** do Turnstile (seção 4). Faça isso nos dois projetos. O app envia o token do Turnstile ao Supabase (`captchaToken`) em cadastro, recuperação de senha, entrar com senha e reenviar confirmação; quem valida é o Supabase, então o endpoint público do Auth não pode ser chamado direto sem passar pelo CAPTCHA. Login com Google/Microsoft não usa CAPTCHA.
+11. Em **Authentication**, **Sign In / Providers**, **Email** (ou **Password**), defina **Minimum password length = 10** nos dois projetos. O app também exige 10 caracteres no servidor, mas o Supabase precisa impor o mesmo mínimo no endpoint público. Na mesma tela, ligue **Secure password change** nos dois projetos: com ele, trocar a senha exige um login recente, o que protege a tela de Perfil caso alguém use uma sessão esquecida aberta.
+12. Em **Authentication**, **Emails**, **Templates**, edite os dois modelos para que o link funcione em outro aparelho (o link padrão usa PKCE e só funciona no navegador onde o cadastro foi feito). O app aceita `token_hash`, `type` e `next` em `/auth/callback`. Os modelos montam a URL inteira a partir de `{{ .SiteURL }}` (e não de `{{ .RedirectTo }}`), para nunca gerar um link inválido caso o Supabase use o Site URL no lugar do redirecionamento. O `next` é sempre revalidado pelo app (só caminhos do próprio site são aceitos); o idioma vem de `{{ .Data.idioma }}` e, se faltar, o padrão é português:
+    - **Confirm signup:** `<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/{{ if eq (printf "%v" .Data.idioma) "en" }}en{{ else }}pt{{ end }}/app">Confirmar e-mail</a>`
+    - **Reset password:** `<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next={{ if eq (printf "%v" .Data.idioma) "en" }}/en/reset-password/new{{ else }}/pt/recuperar-senha/nova{{ end }}">Criar nova senha</a>`
     - Escreva o texto dos e-mails em português e inglês (o idioma do usuário está em `{{ .Data.idioma }}`).
-    - Em **URL Configuration**, o `Site URL` e as Redirect URLs do passo 7 precisam estar corretos, porque `{{ .RedirectTo }}` só é aceito se estiver na lista.
+    - Em **URL Configuration**, o `Site URL` e as Redirect URLs do passo 8 precisam estar corretos, porque `{{ .SiteURL }}` é o endereço usado nos links dos e-mails.
 
 Ao preencher a Vercel (seção 3), os valores do `danfy-dev` vão em **Preview** e os do `danfy-prod` vão em **Production**.
 
@@ -98,7 +99,7 @@ Atenção: o plano Hobby **proíbe uso comercial** e não registra eventos perso
 4. **Widget Mode:** Managed. Clique em **Create**.
 5. Copie:
    - **Site Key**, para `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
-   - **Secret Key**, para `TURNSTILE_SECRET_KEY` (segredo: nunca no chat). A mesma Secret Key também vai no Supabase (seção 2, passo 9), que valida o CAPTCHA do login e do cadastro.
+   - **Secret Key**, para `TURNSTILE_SECRET_KEY` (segredo: nunca no chat). A mesma Secret Key também vai no Supabase (seção 2, passo 10), que valida o CAPTCHA do login e do cadastro.
 
 ## 5. Resend (e-mails)
 
@@ -125,7 +126,7 @@ Atenção: o remetente de teste só entrega para o e-mail dono da conta. Para cl
 3. **URI de redirecionamento** (tipo Web): o endereço de callback que o Supabase mostra em **Authentication**, **Providers**, **Azure (Microsoft)**.
 4. Depois de criar, copie o **ID do aplicativo (cliente)**. Em **Certificados e segredos**, crie um **Novo segredo do cliente** e copie o **Valor** (aparece uma vez só).
 5. No Supabase, em **Authentication**, **Providers**, **Azure**, cole o ID e o segredo; em **Azure Tenant URL**, use `https://login.microsoftonline.com/common`. Ative o provedor. Não há variável no app.
-6. No app, o botão "Microsoft" usa o provedor `azure` do Supabase (é o nome que o Supabase dá ao login Microsoft). Com o tenant `common`, contas pessoais e de trabalho/escola funcionam. Em **Azure (Microsoft)** no Supabase, mantenha o e-mail como dado obrigatório: o Danfy associa a conta ao e-mail.
+6. No app, o botão "Microsoft" usa o provedor `azure` do Supabase (é o nome que o Supabase dá ao login Microsoft). Com o tenant `common`, contas pessoais e de trabalho/escola funcionam. Em **Azure (Microsoft)** no Supabase, mantenha o e-mail como dado obrigatório: o Danfy associa a conta ao e-mail. O app já pede o escopo `email` ao Azure no login; se o e-mail não vier, confira em **Permissões de API** do registro do aplicativo se `email` (Microsoft Graph, delegada) está concedida.
 
 ## 8. Sentry (erros, opcional)
 

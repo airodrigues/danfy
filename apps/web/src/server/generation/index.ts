@@ -73,7 +73,9 @@ export async function gerarDanfse(deps: GerarDeps, pedido: PedidoGeracao): Promi
     reserva = await reservarCota(db, alvoDaCota(identidade), inicio);
   } catch (e) {
     const erro = paraDanfyError(e);
-    log.info("geracao", { ...campos, codigo: erro.codigo, duracaoMs: deps.agora().getTime() - inicio.getTime() });
+    // Falha de infraestrutura (banco/armazenamento) é erro; limite excedido e afins seguem como info.
+    const nivel = erro.codigo === "ERRO_INTERNO" ? log.erro : log.info;
+    nivel("geracao", { ...campos, codigo: erro.codigo, duracaoMs: deps.agora().getTime() - inicio.getTime() });
     throw erro;
   }
 
