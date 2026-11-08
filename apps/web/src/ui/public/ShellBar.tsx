@@ -2,7 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "../../i18n/navigation";
 import type { Theme } from "../tokens";
 import { ButtonLink } from "./Button";
@@ -10,19 +10,32 @@ import { LocaleSwitch } from "./LocaleSwitch";
 import s from "./styles.module.css";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function ShellBar({
-  temaInicial = "system",
-}: {
-  variante: "publica";
-  temaInicial?: Theme;
-}) {
+const ANCORAS = [
+  ["como-funciona", "comoFunciona"],
+  ["privacidade", "privacidade"],
+  ["api", "api"],
+  ["faq", "faq"],
+] as const;
+
+export function ShellBar({ temaInicial = "system" }: { temaInicial?: Theme }) {
   const t = useTranslations("Shell");
   const tt = useTranslations("Theme");
   const [aberto, setAberto] = useState(false);
+  const fechar = () => setAberto(false);
+
+  useEffect(() => {
+    if (!aberto) return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAberto(false);
+    };
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, [aberto]);
+
   return (
     <header className={s.shell}>
       <div className={s.shellInner}>
-        <Link href="/" className={s.logo}>
+        <Link href="/" className={s.logo} onClick={fechar}>
           Danfy
         </Link>
         <button
@@ -37,10 +50,16 @@ export function ShellBar({
         </button>
         <nav id="dfy-menu" className={s.nav} data-aberto={aberto} aria-label={t("navegacao")}>
           <div className={s.navLinks}>
-            <a className={s.navLink} href="#como-funciona">{t("comoFunciona")}</a>
-            <a className={s.navLink} href="#privacidade">{t("privacidade")}</a>
-            <a className={s.navLink} href="#api">{t("api")}</a>
-            <a className={s.navLink} href="#faq">{t("faq")}</a>
+            {ANCORAS.map(([hash, chave]) => (
+              <Link
+                key={hash}
+                className={s.navLink}
+                href={{ pathname: "/", hash }}
+                onClick={fechar}
+              >
+                {t(chave)}
+              </Link>
+            ))}
           </div>
           <div className={s.navActions}>
             <LocaleSwitch />
@@ -49,7 +68,9 @@ export function ShellBar({
               label={tt("label")}
               names={{ light: tt("light"), dark: tt("dark"), system: tt("system") }}
             />
-            <ButtonLink href="/entrar" variante="secundario">{t("entrar")}</ButtonLink>
+            <ButtonLink href="/entrar" variante="secundario">
+              {t("entrar")}
+            </ButtonLink>
             <ButtonLink href="/cadastro">{t("criarConta")}</ButtonLink>
           </div>
         </nav>

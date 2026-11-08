@@ -1,4 +1,4 @@
-/* Só tokens --dfy-*; nenhum valor de cor literal. */
+/* Só tokens --dfy-*; única exceção: o fundo branco do canvas do DANFSe (sempre branco, em qualquer tema). */
 .shell {
   position: sticky;
   top: 0;
@@ -120,7 +120,7 @@
 .dropIcon { color: var(--dfy-primary); }
 .dropDica { color: var(--dfy-muted); font-size: 0.85rem; }
 .dropErro { color: var(--dfy-error); font-size: 0.9rem; margin: var(--dfy-space-2) 0 0; }
-.visuallyHidden { display: none; }
+.inputOculto { display: none; }
 
 .preview {
   background: var(--dfy-surface);

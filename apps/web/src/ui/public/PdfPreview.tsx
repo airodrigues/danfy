@@ -17,17 +17,20 @@ export function PdfPreview({ fonte, titulo }: { fonte: Uint8Array | string; titu
   useEffect(() => {
     let cancelado = false;
     let tarefa: { cancel(): void } | undefined;
-    let doc: { destroy(): Promise<void> } | undefined;
+    let carga: { destroy(): Promise<void> } | undefined;
     setEstado("carregando");
+    if (canvas.current) delete canvas.current.dataset.pronto;
 
     (async () => {
       try {
         const pdfjs = await carregarPdfJs();
+        // Limpeza durante o import: nada foi criado ainda.
+        if (cancelado) return;
         // pdf.js transfere o buffer ao worker; passamos uma cópia.
         const origem = typeof fonte === "string" ? { url: fonte } : { data: fonte.slice() };
-        const carga = pdfjs.getDocument(origem);
-        doc = carga;
-        const pdf = await carga.promise;
+        const nova = pdfjs.getDocument(origem);
+        carga = nova; // a limpeza (abaixo) destrói em qualquer retorno antecipado
+        const pdf = await nova.promise;
         if (cancelado) return;
         const pagina = await pdf.getPage(1);
         const el = canvas.current;
@@ -56,7 +59,7 @@ export function PdfPreview({ fonte, titulo }: { fonte: Uint8Array | string; titu
     return () => {
       cancelado = true;
       tarefa?.cancel();
-      void doc?.destroy();
+      void carga?.destroy();
     };
   }, [fonte]);
 

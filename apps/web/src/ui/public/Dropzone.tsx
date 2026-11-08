@@ -89,7 +89,7 @@ export function Dropzone({
         ref={input}
         type="file"
         accept=".xml,.XML,text/xml,application/xml"
-        className={s.visuallyHidden}
+        className={s.inputOculto}
         tabIndex={-1}
         aria-hidden="true"
         disabled={desabilitado}
