@@ -21,7 +21,7 @@ vi.mock("@supabase/ssr", () => ({
   }),
 }));
 
-import proxy from "../../src/proxy";
+import proxy, { config } from "../../src/proxy";
 
 function req(cookie?: string) {
   return new NextRequest("https://danfy.test/pt/entrar", { headers: cookie ? { cookie } : {} });
@@ -55,5 +55,14 @@ describe("proxy", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     await proxy(req("sb-x-auth-token=velho-token"));
     expect(estado.chamadas).toBe(0);
+  });
+
+  it("caminhos profundos de /app passam pelo proxy e levam o caminho original ao layout", async () => {
+    const id = "123e4567-e89b-42d3-a456-426614174000";
+    const caminho = `/pt/app/geracoes/${id}`;
+    // o matcher do proxy cobre o caminho profundo (uuid não tem ponto)
+    expect(new RegExp(`^${config.matcher[0]}$`).test(caminho)).toBe(true);
+    const r = await proxy(new NextRequest(`https://danfy.test${caminho}?x=1`));
+    expect(r.headers.get("x-middleware-request-x-danfy-caminho")).toBe(`${caminho}?x=1`);
   });
 });

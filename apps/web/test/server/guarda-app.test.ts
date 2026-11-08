@@ -37,4 +37,12 @@ describe("exigirSessao", () => {
       "REDIRECT:/pt/entrar?next=%2Fpt%2Fapp",
     );
   });
+
+  it("rota profunda de geração sem sessão volta para /pt/entrar?next=<caminho codificado>", async () => {
+    const id = "123e4567-e89b-42d3-a456-426614174000";
+    const redirect = redirecionar();
+    await expect(exigirSessao(async () => null, "pt", `/pt/app/geracoes/${id}`, redirect)).rejects.toThrow(
+      `REDIRECT:/pt/entrar?next=%2Fpt%2Fapp%2Fgeracoes%2F${id}`,
+    );
+  });
 });

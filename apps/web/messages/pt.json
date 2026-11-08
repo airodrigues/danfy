@@ -297,5 +297,88 @@
     "menuNavegacao": "Menu de navegação",
     "carregando": "Carregando a área logada",
     "ir": "Ir para o conteúdo"
+  },
+  "Historico": {
+    "titulo": "Histórico",
+    "envio": {
+      "titulo": "Nova geração",
+      "maisOpcoes": "Mais opções",
+      "requestId": "ID da requisição: {id}"
+    },
+    "uso": {
+      "titulo": "Uso do mês",
+      "texto": "{usado} de {limite} gerações",
+      "barra": "Uso mensal de gerações",
+      "precisoDeMais": "Preciso de mais"
+    },
+    "filtros": {
+      "rotulo": "Filtros do histórico",
+      "periodo": "Período",
+      "p7d": "Últimos 7 dias",
+      "p30d": "Últimos 30 dias",
+      "p90d": "Últimos 90 dias",
+      "status": "Status",
+      "todos": "Todos",
+      "canal": "Canal",
+      "busca": "Buscar",
+      "buscaPlaceholder": "Chave, número ou CNPJ/CPF",
+      "limpar": "Limpar filtros"
+    },
+    "tabela": {
+      "rotulo": "Gerações",
+      "numero": "Número",
+      "tomador": "Tomador",
+      "valor": "Valor",
+      "canal": "Canal",
+      "status": "Status",
+      "data": "Data",
+      "abrir": "Abrir geração {numero}",
+      "semNumero": "sem número",
+      "carregarMais": "Carregar mais",
+      "primeiraPagina": "Voltar ao início",
+      "semResultado": "Nenhuma geração com esses filtros."
+    },
+    "canal": {
+      "web": "Web",
+      "api": "API"
+    },
+    "status": {
+      "sucesso": "Sucesso",
+      "erro": "Erro"
+    },
+    "situacao": {
+      "normal": "Normal",
+      "cancelada": "Cancelada",
+      "substituida": "Substituída"
+    },
+    "vazio": {
+      "titulo": "Sua primeira geração leva três passos",
+      "p1": "Baixe o XML da NFS-e autorizada no Portal Nacional ou no seu emissor.",
+      "p2": "Arraste o arquivo para a área de envio acima.",
+      "p3": "Pronto: o DANFSe aparece aqui, com histórico e download por 90 dias."
+    },
+    "painel": {
+      "rotulo": "Detalhe da geração",
+      "titulo": "NFS-e nº {numero}",
+      "fechar": "Fechar painel",
+      "expandir": "Abrir em tela cheia",
+      "baixar": "Baixar PDF",
+      "carregando": "Carregando detalhes",
+      "falhou": "Não foi possível carregar os detalhes.",
+      "chave": "Chave de acesso",
+      "prestador": "Prestador",
+      "tomador": "Tomador",
+      "valor": "Valor líquido",
+      "competencia": "Competência",
+      "geradoEm": "Gerada em",
+      "expiraEm": "Disponível até",
+      "canal": "Canal",
+      "erroTitulo": "Esta geração falhou",
+      "semPdf": "Sem PDF disponível para esta geração.",
+      "previa": "DANFSe nº {numero}"
+    },
+    "detalhe": {
+      "voltar": "Voltar ao histórico"
+    }
   }
 }

@@ -7,59 +7,19 @@ import { rastrear } from "../../../../ui/analytics";
 import { Button } from "../../../../ui/public/Button";
 import { Card } from "../../../../ui/public/Card";
 import { Dropzone } from "../../../../ui/public/Dropzone";
+import { chaveDicaErro, enviarParaGeracao, type Cota, type ErroGeracao } from "../../../../ui/public/gerar-danfse";
 import { Tag } from "../../../../ui/public/Tag";
 import { Turnstile, type TurnstileHandle } from "../../../../ui/public/Turnstile";
 import s from "./home.module.css";
 import { Resultado, type MetaResultado } from "./Resultado";
 
-interface ErroUi {
-  codigo: string;
-  mensagem: string;
-  motivo?: string;
-}
+type ErroUi = ErroGeracao;
 
 type Estado =
   | { tipo: "inicial" }
   | { tipo: "enviando" }
   | { tipo: "resultado"; pdf: Uint8Array; meta: MetaResultado }
   | { tipo: "erro"; erro: ErroUi };
-
-interface Cota {
-  limite: number;
-  restante: number;
-}
-
-function lerCota(h: Headers): Cota | null {
-  const limite = Number(h.get("X-Danfy-Quota-Limit"));
-  const restante = Number(h.get("X-Danfy-Quota-Remaining"));
-  return h.get("X-Danfy-Quota-Limit") && Number.isFinite(limite) && Number.isFinite(restante)
-    ? { limite, restante }
-    : null;
-}
-
-function decodificar(v: string | null): string {
-  if (!v) return "";
-  try {
-    return decodeURIComponent(v);
-  } catch {
-    return v;
-  }
-}
-
-async function lerErro(res: Response): Promise<ErroUi> {
-  try {
-    const corpo = (await res.json()) as { codigo?: unknown; mensagem?: unknown; detalhes?: unknown };
-    const detalhes = (corpo.detalhes ?? {}) as Record<string, unknown>;
-    return {
-      codigo: typeof corpo.codigo === "string" ? corpo.codigo : "ERRO_INTERNO",
-      mensagem: typeof corpo.mensagem === "string" ? corpo.mensagem : "",
-      ...(typeof detalhes["motivo"] === "string" ? { motivo: detalhes["motivo"] } : {}),
-    };
-  } catch {
-    // Rejeição de corpo grande pela plataforma vem sem JSON.
-    return { codigo: res.status === 413 ? "ARQUIVO_GRANDE" : "ERRO_INTERNO", mensagem: "" };
-  }
-}
 
 export function Conversor({
   maxBytes,
@@ -92,45 +52,21 @@ export function Conversor({
     e.preventDefault();
     if (!nota || enviando) return;
     setEstado({ tipo: "enviando" });
-    try {
-      const fd = new FormData();
-      fd.set("xml", nota);
-      if (evento) fd.set("evento", evento);
-      else fd.set("situacao", situacao);
-      if (canhoto) fd.set("canhoto", "true");
-      if (turnstile.current) {
-        // Sem token o servidor responde 401 TURNSTILE, que a tela mostra normalmente.
-        const token = await turnstile.current.obterToken().catch(() => undefined);
-        if (token) fd.set("cf-turnstile-response", token);
-      }
-      const res = await fetch("/api/web/danfse", {
-        method: "POST",
-        body: fd,
-        headers: { "x-danfy-locale": locale },
-      });
-      const novaCota = lerCota(res.headers);
-      if (novaCota) setCota(novaCota);
-      if (!res.ok) {
-        setEstado({ tipo: "erro", erro: await lerErro(res) });
-        return;
-      }
-      const pdf = new Uint8Array(await res.arrayBuffer());
-      const centavos = res.headers.get("X-Danfy-Valor-Centavos");
-      const meta: MetaResultado = {
-        numero: res.headers.get("X-Danfy-Numero") ?? "",
-        prestador: decodificar(res.headers.get("X-Danfy-Prestador")),
-        valorCentavos: centavos ? Number(centavos) : undefined,
-        situacao: res.headers.get("X-Danfy-Situacao") ?? "normal",
-        tpAmb: res.headers.get("X-Danfy-Tp-Amb") ?? "1",
-      };
-      setNota(null);
-      setEvento(null);
-      setEstado({ tipo: "resultado", pdf, meta });
-      onResultado?.(true);
-      rastrear("pdf_gerado", { canal: "anonimo" });
-    } catch {
-      setEstado({ tipo: "erro", erro: { codigo: "REDE", mensagem: "" } });
+    // Sem token o servidor responde 401 TURNSTILE, que a tela mostra normalmente.
+    const turnstileToken = turnstile.current
+      ? await turnstile.current.obterToken().catch(() => undefined)
+      : undefined;
+    const r = await enviarParaGeracao({ nota, evento, situacao, canhoto, locale, turnstileToken });
+    if (r.cota) setCota(r.cota);
+    if (!r.ok) {
+      setEstado({ tipo: "erro", erro: r.erro });
+      return;
     }
+    setNota(null);
+    setEvento(null);
+    setEstado({ tipo: "resultado", pdf: r.pdf, meta: r.meta });
+    onResultado?.(true);
+    rastrear("pdf_gerado", { canal: "anonimo" });
   }
 
   function gerarOutro() {
@@ -147,9 +83,7 @@ export function Conversor({
   }
 
   const erro = estado.tipo === "erro" ? estado.erro : null;
-  const chaveDica = erro
-    ? [`${erro.codigo}_${erro.motivo ?? ""}`, erro.codigo, "ERRO_INTERNO"].find((k) => te.has(`${k}.dica`))
-    : undefined;
+  const chaveDica = erro ? chaveDicaErro(erro, (k) => te.has(k)) : undefined;
 
   return (
     <Card>

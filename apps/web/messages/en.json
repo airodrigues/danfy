@@ -299,5 +299,88 @@
     "menuNavegacao": "Navigation menu",
     "carregando": "Loading the signed-in area",
     "ir": "Skip to content"
+  },
+  "Historico": {
+    "titulo": "History",
+    "envio": {
+      "titulo": "New generation",
+      "maisOpcoes": "More options",
+      "requestId": "Request ID: {id}"
+    },
+    "uso": {
+      "titulo": "Usage this month",
+      "texto": "{usado} of {limite} generations",
+      "barra": "Monthly generations used",
+      "precisoDeMais": "I need more"
+    },
+    "filtros": {
+      "rotulo": "History filters",
+      "periodo": "Period",
+      "p7d": "Last 7 days",
+      "p30d": "Last 30 days",
+      "p90d": "Last 90 days",
+      "status": "Status",
+      "todos": "All",
+      "canal": "Channel",
+      "busca": "Search",
+      "buscaPlaceholder": "Key, number or CNPJ/CPF",
+      "limpar": "Clear filters"
+    },
+    "tabela": {
+      "rotulo": "Generations",
+      "numero": "Number",
+      "tomador": "Recipient",
+      "valor": "Amount",
+      "canal": "Channel",
+      "status": "Status",
+      "data": "Date",
+      "abrir": "Open generation {numero}",
+      "semNumero": "no number",
+      "carregarMais": "Load more",
+      "primeiraPagina": "Back to start",
+      "semResultado": "No generations match these filters."
+    },
+    "canal": {
+      "web": "Web",
+      "api": "API"
+    },
+    "status": {
+      "sucesso": "Success",
+      "erro": "Error"
+    },
+    "situacao": {
+      "normal": "Normal",
+      "cancelada": "Cancelled",
+      "substituida": "Replaced"
+    },
+    "vazio": {
+      "titulo": "Your first generation takes three steps",
+      "p1": "Download the authorized NFS-e XML from the national portal or your issuing system.",
+      "p2": "Drag the file onto the upload area above.",
+      "p3": "Done: the DANFSe shows up here, with history and download for 90 days."
+    },
+    "painel": {
+      "rotulo": "Generation details",
+      "titulo": "NFS-e no. {numero}",
+      "fechar": "Close panel",
+      "expandir": "Open full screen",
+      "baixar": "Download PDF",
+      "carregando": "Loading details",
+      "falhou": "Could not load the details.",
+      "chave": "Access key",
+      "prestador": "Provider",
+      "tomador": "Recipient",
+      "valor": "Net amount",
+      "competencia": "Competence",
+      "geradoEm": "Generated at",
+      "expiraEm": "Available until",
+      "canal": "Channel",
+      "erroTitulo": "This generation failed",
+      "semPdf": "No PDF available for this generation.",
+      "previa": "DANFSe no. {numero}"
+    },
+    "detalhe": {
+      "voltar": "Back to history"
+    }
   }
 }
