@@ -1,8 +1,7 @@
-import { headers } from "next/headers";
+import type { TipoOtp } from "./auth/callback";
 import type { AuthFluxoDeps } from "./auth/fluxos";
 import { createDb, type Db } from "./db/client";
 import type { GerarDeps } from "./generation";
-import { ipDaRequisicao } from "./identity/ip";
 import type { ResolverSessao } from "./identity/session";
 import { criarResolverSessao } from "./identity/session-supabase";
 import { verificarTurnstile } from "./identity/turnstile";
@@ -68,22 +67,30 @@ export function obterResolverSessao(): ResolverSessao {
   return criarResolverSessao({ supabase: () => criarSupabaseDoRequest(config), db: obterDb() });
 }
 
-/** Dependências das Server Actions de cadastro e recuperação (lançam se faltar configuração). */
+/** Dependências das Server Actions de cadastro, recuperação e nova senha (lançam se faltar configuração). */
 export async function obterDepsAuth(): Promise<AuthFluxoDeps> {
   const config = obterSupabasePublico();
   if (!config) throw new Error("Supabase não configurado");
-  const secret = exigir("TURNSTILE_SECRET_KEY");
-  const ip = ipDaRequisicao(await headers());
   const supabase = await criarSupabaseDoRequest(config);
   return {
-    turnstile: (token) => verificarTurnstile(token, ip, { secret, fetch }),
+    // Turnstile: validado pelo Supabase Auth (CAPTCHA nativo) via options.captchaToken.
     signUp: (args) => supabase.auth.signUp(args),
     resetPasswordForEmail: (email, opts) => supabase.auth.resetPasswordForEmail(email, opts),
+    updateUser: (args) => supabase.auth.updateUser(args),
     siteUrl: obterSiteUrl(),
   };
 }
 
-/** Troca do código OAuth/confirmação por sessão (rota /auth/callback). */
+/** Link de e-mail (confirmação, recuperação): cria a sessão por token_hash, sem depender do code verifier. */
+export async function verificarOtpPorSessao(tokenHash: string, tipo: TipoOtp): Promise<boolean> {
+  const config = obterSupabasePublico();
+  if (!config) return false;
+  const supabase = await criarSupabaseDoRequest(config);
+  const { error } = await supabase.auth.verifyOtp({ type: tipo, token_hash: tokenHash });
+  return !error;
+}
+
+/** Troca do código OAuth por sessão (rota /auth/callback). */
 export async function trocarCodigoPorSessao(code: string): Promise<boolean> {
   const config = obterSupabasePublico();
   if (!config) return false;

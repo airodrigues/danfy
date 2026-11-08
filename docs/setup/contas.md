@@ -64,7 +64,13 @@ Você vai criar **dois projetos**, um para desenvolvimento e outro para produç�
      - produção: `https://SEU-DOMINIO/auth/callback`.
    - A variável `NEXT_PUBLIC_SITE_URL` de cada ambiente precisa ser o endereço desse ambiente: é com ela que os links dos e-mails de confirmação e de recuperação são montados.
 8. Em **Authentication**, depois **Providers**, mantenha **Email** ativado com **Confirm email** ligado. Os provedores Google e Microsoft são ativados nas seções 6 e 7.
-9. Em **Authentication**, **Sign In / Providers**, deixe a **proteção contra robôs (CAPTCHA) do Supabase desligada**: o Danfy valida o Turnstile no próprio servidor (seção 4) antes de chamar o Supabase, no cadastro e na recuperação de senha.
+9. Em **Authentication**, depois **Sign In / Providers** (ou **Attack Protection**), ligue **Enable CAPTCHA protection**, escolha **Cloudflare Turnstile** e cole a **Secret Key** do Turnstile (seção 4). Faça isso nos dois projetos. O app envia o token do Turnstile ao Supabase (`captchaToken`) em cadastro, recuperação de senha, entrar com senha e reenviar confirmação; quem valida é o Supabase, então o endpoint público do Auth não pode ser chamado direto sem passar pelo CAPTCHA. Login com Google/Microsoft não usa CAPTCHA.
+10. Em **Authentication**, **Sign In / Providers**, **Email** (ou **Password**), defina **Minimum password length = 10** nos dois projetos. O app também exige 10 caracteres no servidor, mas o Supabase precisa impor o mesmo mínimo no endpoint público.
+11. Em **Authentication**, **Emails**, **Templates**, edite os dois modelos para que o link funcione em outro aparelho (o link padrão usa PKCE e só funciona no navegador onde o cadastro foi feito). O app aceita `token_hash` e `type` em `/auth/callback`. O `{{ .RedirectTo }}` já traz `?next=...` com o idioma do usuário, por isso o parâmetro é acrescentado com `&`:
+    - **Confirm signup:** `<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup">Confirmar e-mail</a>`
+    - **Reset password:** `<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Criar nova senha</a>`
+    - Escreva o texto dos e-mails em português e inglês (o idioma do usuário está em `{{ .Data.idioma }}`).
+    - Em **URL Configuration**, o `Site URL` e as Redirect URLs do passo 7 precisam estar corretos, porque `{{ .RedirectTo }}` só é aceito se estiver na lista.
 
 Ao preencher a Vercel (seção 3), os valores do `danfy-dev` vão em **Preview** e os do `danfy-prod` vão em **Production**.
 
@@ -92,7 +98,7 @@ Atenção: o plano Hobby **proíbe uso comercial** e não registra eventos perso
 4. **Widget Mode:** Managed. Clique em **Create**.
 5. Copie:
    - **Site Key**, para `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
-   - **Secret Key**, para `TURNSTILE_SECRET_KEY` (segredo: nunca no chat).
+   - **Secret Key**, para `TURNSTILE_SECRET_KEY` (segredo: nunca no chat). A mesma Secret Key também vai no Supabase (seção 2, passo 9), que valida o CAPTCHA do login e do cadastro.
 
 ## 5. Resend (e-mails)
 

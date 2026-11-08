@@ -23,6 +23,7 @@ export default defineConfig({
           include: ["test/server/**/*.test.ts", "test/api/**/*.test.ts"],
           testTimeout: 30_000,
           hookTimeout: 60_000,
+          server: { deps: { inline: ["next-intl"] } },
         },
       },
     ],

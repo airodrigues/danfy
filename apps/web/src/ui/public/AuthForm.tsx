@@ -17,6 +17,7 @@ export type ModoAuth = "entrar" | "cadastro" | "recuperar" | "nova";
 export interface AcoesAuth {
   cadastrar(entrada: EntradaAuth): Promise<ResultadoAuth>;
   recuperar(entrada: EntradaAuth): Promise<ResultadoAuth>;
+  novaSenha(entrada: { senha: string }): Promise<ResultadoAuth>;
 }
 
 const CHAVE_ERRO: Record<ErroAuth, string> = {
@@ -24,6 +25,7 @@ const CHAVE_ERRO: Record<ErroAuth, string> = {
   SENHA_CURTA: "senhaCurta",
   SENHA_FRACA: "senhaFraca",
   EMAIL_INVALIDO: "emailInvalido",
+  SEM_SESSAO: "semSessao",
   GENERICO: "generico",
 };
 
@@ -38,8 +40,9 @@ function emailOk(v: string): boolean {
 }
 
 /**
- * Formulário de autenticação. Entrar, Google/Microsoft e nova senha usam o cliente do navegador;
- * cadastro e recuperação passam por Server Actions (Turnstile validado no servidor).
+ * Formulário de autenticação. Entrar e Google/Microsoft usam o cliente do navegador; cadastro,
+ * recuperação e nova senha passam por Server Actions. O token do Turnstile segue como `captchaToken`
+ * e é validado pelo próprio Supabase Auth (CAPTCHA nativo); OAuth não precisa dele.
  */
 export function AuthForm({
   modo,
@@ -76,7 +79,7 @@ export function AuthForm({
   };
 
   async function token(): Promise<string | null> {
-    if (!siteKey) return ""; // sem widget: o servidor rejeita com TURNSTILE (mensagem localizada)
+    if (!siteKey) return ""; // sem widget: cadastro/recuperação respondem TURNSTILE (mensagem localizada)
     try {
       return (await turnstile.current?.obterToken()) ?? "";
     } catch {
@@ -97,6 +100,15 @@ export function AuthForm({
 
     setPendente(true);
     try {
+      if (modo === "nova") {
+        if (!acoes) return mostrarErro("indisponivel");
+        const r = await acoes.novaSenha({ senha });
+        if (!r.ok) return mostrarErro(CHAVE_ERRO[r.erro]);
+        setEstado({ tipo: "novaOk" });
+        window.location.assign(`/${locale}/app`);
+        return;
+      }
+
       if (modo === "cadastro" || modo === "recuperar") {
         const tk = await token();
         if (tk === null) return mostrarErro("turnstile");
@@ -112,11 +124,18 @@ export function AuthForm({
       if (!sb) return mostrarErro("indisponivel");
 
       if (modo === "entrar") {
-        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: senha });
+        const tk = await token();
+        if (tk === null) return mostrarErro("turnstile");
+        const { error } = await sb.auth.signInWithPassword({
+          email: email.trim(),
+          password: senha,
+          ...(tk ? { options: { captchaToken: tk } } : {}),
+        });
         if (!error) {
           window.location.assign(`/${locale}/app`);
           return;
         }
+        if (error.code === "captcha_failed") return mostrarErro("turnstile");
         // Só "não confirmado" é distinto, e o Auth só o devolve depois de a senha conferir.
         if (error.code === "email_not_confirmed") {
           setNaoConfirmado(true);
@@ -124,12 +143,6 @@ export function AuthForm({
         }
         return mostrarErro("credenciais");
       }
-
-      // modo "nova": o link do e-mail já trocou o código por uma sessão de recuperação.
-      const { error } = await sb.auth.updateUser({ password: senha });
-      if (error) return mostrarErro(error.code === "weak_password" ? "senhaFraca" : "semSessao");
-      setEstado({ tipo: "novaOk" });
-      window.location.assign(`/${locale}/app`);
     } catch {
       mostrarErro("generico");
     } finally {
@@ -138,12 +151,22 @@ export function AuthForm({
   }
 
   async function reenviar() {
-    const sb = cliente();
-    if (!sb) return mostrarErro("indisponivel");
-    const { error } = await sb.auth.resend({ type: "signup", email: email.trim() });
-    if (error) return mostrarErro("generico");
-    setErro(null);
-    setAviso("reenviado");
+    try {
+      const sb = cliente();
+      if (!sb) return mostrarErro("indisponivel");
+      const tk = await token();
+      if (tk === null) return mostrarErro("turnstile");
+      const { error } = await sb.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        ...(tk ? { options: { captchaToken: tk } } : {}),
+      });
+      if (error) return mostrarErro(error.code === "captcha_failed" ? "turnstile" : "generico");
+      setErro(null);
+      setAviso("reenviado");
+    } catch {
+      mostrarErro("generico");
+    }
   }
 
   async function social(provider: "google" | "azure") {
@@ -182,7 +205,7 @@ export function AuthForm({
 
   const mostrarSocial = modo === "entrar" || modo === "cadastro";
   const exigeSenha = modo !== "recuperar";
-  const usaTurnstile = modo === "cadastro" || modo === "recuperar";
+  const usaTurnstile = modo !== "nova";
 
   return (
     <Card>

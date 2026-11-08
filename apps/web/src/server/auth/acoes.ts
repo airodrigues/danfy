@@ -1,9 +1,15 @@
 "use server";
 
 import { obterDepsAuth } from "../deps";
-import { cadastrarUsuario, recuperarSenha, type EntradaAuth, type ResultadoAuth } from "./fluxos";
+import {
+  cadastrarUsuario,
+  definirNovaSenha,
+  recuperarSenha,
+  type EntradaAuth,
+  type ResultadoAuth,
+} from "./fluxos";
 
-// Server Actions: o Turnstile é validado aqui, no servidor, antes de qualquer chamada ao Supabase.
+// Server Actions. O Turnstile segue como captchaToken e é validado pelo Supabase Auth.
 
 export async function cadastrar(entrada: EntradaAuth): Promise<ResultadoAuth> {
   try {
@@ -16,6 +22,14 @@ export async function cadastrar(entrada: EntradaAuth): Promise<ResultadoAuth> {
 export async function recuperar(entrada: EntradaAuth): Promise<ResultadoAuth> {
   try {
     return await recuperarSenha(entrada, await obterDepsAuth());
+  } catch {
+    return { ok: false, erro: "GENERICO" };
+  }
+}
+
+export async function novaSenha(entrada: { senha: string }): Promise<ResultadoAuth> {
+  try {
+    return await definirNovaSenha(entrada, await obterDepsAuth());
   } catch {
     return { ok: false, erro: "GENERICO" };
   }

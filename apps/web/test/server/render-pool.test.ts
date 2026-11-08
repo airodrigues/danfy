@@ -12,7 +12,8 @@ const xml = readFileSync(
 
 const pools: RenderPool[] = [];
 function novo(opts: Parameters<typeof createRenderPool>[0]): RenderPool {
-  const p = createRenderPool(opts);
+  // Folga no corte padrão: a partida do worker (carrega TS e o core) passa de 10 s com a máquina carregada.
+  const p = createRenderPool({ timeoutMs: 30_000, ...opts });
   pools.push(p);
   return p;
 }

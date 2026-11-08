@@ -1,34 +1,52 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { lerConfigSupabasePublica } from "./server/supabase/config";
 
-// Encadeia next-intl e a renovação de sessão do Supabase. CSP com nonce entra na Tarefa 21.
+// Encadeia a renovação de sessão do Supabase e o next-intl. CSP com nonce entra na Tarefa 21.
 const intl = createMiddleware(routing);
 
+interface CookieRenovado {
+  name: string;
+  value: string;
+  options?: CookieOptions;
+}
+
 export default async function proxy(request: NextRequest) {
-  const response = await intl(request);
-
   const config = lerConfigSupabasePublica();
-  // Sem cookies de sessão (visitante anônimo) não há o que renovar: evita uma ida ao Auth por requisição.
-  if (!config || !request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return response;
+  const renovados: CookieRenovado[] = [];
+  const cabecalhos: Record<string, string> = {};
 
-  try {
-    const supabase = createServerClient(config.url, config.anonKey, {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll(lista, cabecalhos) {
-          for (const { name, value, options } of lista) response.cookies.set(name, value, options);
-          for (const [chave, valor] of Object.entries(cabecalhos)) response.headers.set(chave, valor);
+  // Sem cookies de sessão (visitante anônimo) não há o que renovar: evita uma ida ao Auth por requisição.
+  if (config && request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    try {
+      const supabase = createServerClient(config.url, config.anonKey, {
+        cookies: {
+          getAll: () => request.cookies.getAll(),
+          setAll(lista, extras) {
+            // Padrão do @supabase/ssr: grava também na requisição, para que o restante desta mesma
+            // requisição (componentes, Server Actions, resolver de sessão) já veja os tokens novos.
+            for (const c of lista) {
+              request.cookies.set(c.name, c.value);
+              renovados.push(c);
+            }
+            Object.assign(cabecalhos, extras);
+          },
         },
-      },
-    });
-    // getUser() valida o token no Auth e, se preciso, renova e regrava os cookies via setAll.
-    await supabase.auth.getUser();
-  } catch {
-    // Falha de rede no Auth não pode derrubar páginas públicas.
+      });
+      // getUser() valida o token no Auth e, se preciso, renova e regrava os cookies via setAll.
+      await supabase.auth.getUser();
+    } catch {
+      // Falha de rede no Auth não pode derrubar páginas públicas.
+    }
   }
+
+  // O next-intl monta a resposta a partir de request.headers (já com o cookie renovado) e a repassa
+  // adiante como override de cabeçalhos da requisição.
+  const response = await intl(request);
+  for (const { name, value, options } of renovados) response.cookies.set(name, value, options);
+  for (const [chave, valor] of Object.entries(cabecalhos)) response.headers.set(chave, valor);
   return response;
 }
 

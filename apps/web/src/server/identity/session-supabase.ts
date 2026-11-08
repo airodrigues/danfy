@@ -1,5 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
+import { log } from "../log";
 import { memberships, profiles } from "../db/schema";
 import type { ResolverSessao } from "./session";
 
@@ -52,6 +53,8 @@ export function criarResolverSessao(deps: {
         aal: nivel.data?.currentLevel === "aal2" ? "aal2" : "aal1",
       };
     } catch {
+      // Sem PII: nem e-mail nem mensagem do erro.
+      log.erro("sessao_falhou", { motivo: "RESOLVER_SESSAO" });
       return null;
     }
   };

@@ -88,6 +88,10 @@ describe("proximoSeguro", () => {
     ["https://evil.com", "/pt/app"],
     ["//evil.com", "/pt/app"],
     ["/\\evil.com", "/pt/app"],
+    ["/%2F%2Fevil.com", "/pt/app"],
+    ["/.//evil.com", "/pt/app"],
+    ["/%5Cevil.com", "/pt/app"],
+    ["/pt/app#frag", "/pt/app"],
     ["javascript:alert(1)", "/pt/app"],
     ["", "/pt/app"],
     [null, "/pt/app"],
@@ -98,28 +102,49 @@ describe("proximoSeguro", () => {
 
 describe("tratarCallback", () => {
   const trocar = vi.fn(async (code: string) => code === "bom");
+  const otp = vi.fn<(hash: string, tipo: string) => Promise<boolean>>(async (hash) => hash === "hash-bom");
+  const deps = { trocarCodigo: trocar, verificarOtp: otp };
   it("next=https://evil.com redireciona para /pt/app", async () => {
-    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?code=bom&next=https://evil.com"), {
-      trocarCodigo: trocar,
-    });
+    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?code=bom&next=https://evil.com"), deps);
     expect(r.status).toBe(307);
     expect(new URL(r.headers.get("location")!).pathname).toBe("/pt/app");
     expect(new URL(r.headers.get("location")!).origin).toBe("https://danfy.test");
   });
   it("code válido segue para next relativo", async () => {
-    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?code=bom&next=/en/app"), {
-      trocarCodigo: trocar,
-    });
+    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?code=bom&next=/en/app"), deps);
     expect(new URL(r.headers.get("location")!).pathname).toBe("/en/app");
   });
-  it("code inválido ou ausente vai para entrar com erro, no idioma do next", async () => {
-    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?code=ruim&next=/en/app"), {
-      trocarCodigo: trocar,
-    });
+  it("token_hash válido (recovery) cria a sessão por verifyOtp e segue para next", async () => {
+    otp.mockClear();
+    const r = await tratarCallback(
+      new Request("https://danfy.test/auth/callback?token_hash=hash-bom&type=recovery&next=/en/reset-password/new"),
+      deps,
+    );
+    expect(otp).toHaveBeenCalledWith("hash-bom", "recovery");
+    expect(trocar).not.toHaveBeenCalledWith("hash-bom");
+    expect(new URL(r.headers.get("location")!).pathname).toBe("/en/reset-password/new");
+  });
+  it("token_hash inválido ou expirado volta para entrar com erro", async () => {
+    const r = await tratarCallback(
+      new Request("https://danfy.test/auth/callback?token_hash=expirado&type=signup&next=/en/app"),
+      deps,
+    );
     const loc = new URL(r.headers.get("location")!);
     expect(loc.pathname).toBe("/en/sign-in");
     expect(loc.searchParams.get("erro")).toBe("callback");
-    const sem = await tratarCallback(new Request("https://danfy.test/auth/callback"), { trocarCodigo: trocar });
+  });
+  it("type desconhecido não chega ao verifyOtp", async () => {
+    otp.mockClear();
+    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?token_hash=hash-bom&type=admin"), deps);
+    expect(otp).not.toHaveBeenCalled();
+    expect(new URL(r.headers.get("location")!).pathname).toBe("/pt/entrar");
+  });
+  it("code inválido ou ausente vai para entrar com erro, no idioma do next", async () => {
+    const r = await tratarCallback(new Request("https://danfy.test/auth/callback?code=ruim&next=/en/app"), deps);
+    const loc = new URL(r.headers.get("location")!);
+    expect(loc.pathname).toBe("/en/sign-in");
+    expect(loc.searchParams.get("erro")).toBe("callback");
+    const sem = await tratarCallback(new Request("https://danfy.test/auth/callback"), deps);
     expect(new URL(sem.headers.get("location")!).pathname).toBe("/pt/entrar");
   });
 });
