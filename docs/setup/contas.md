@@ -85,6 +85,7 @@ Atenção: no plano Free o Supabase **pausa o projeto após 7 dias sem uso** e n
 3. Em **Root Directory**, escolha `apps/web`.
 4. Em **Settings**, depois **Environment Variables**, cadastre cada variável do `.env.example`:
    - Marque **Production** ou **Preview** conforme a seção 2 (dev em Preview, prod em Production).
+   - Se o build falhar com `JavaScript heap out of memory`, crie também `NODE_OPTIONS` = `--max-old-space-size=6144` (Production e Preview). O build passa do limite padrão de memória do Node; o CI já usa esse valor.
    - `NEXT_PUBLIC_SITE_URL`: o endereço do site (URL temporária da Vercel no começo; o domínio próprio depois).
    - `CRON_SECRET`: veja a seção 10.
 5. Em **Settings**, depois **Functions**, confira que a região é **São Paulo (gru1)**.
