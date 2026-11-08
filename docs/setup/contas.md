@@ -1,0 +1,156 @@
+# Guia de contas do Danfy
+
+Passo a passo, em português, para criar as contas que o Danfy usa. Não é preciso saber programar: basta seguir na ordem e anotar cada valor no lugar indicado.
+
+## Regra de ouro: segredos
+
+- Chaves, senhas e tokens vão **somente** em dois lugares: o arquivo `apps/web/.env.local` (no seu computador) e as variáveis de ambiente da Vercel.
+- **Nunca cole chaves no chat**, em e-mails, em issues do GitHub ou em capturas de tela. Se uma chave vazar, gere outra no painel do serviço e apague a antiga.
+- O arquivo `.env.local` já é ignorado pelo git. O arquivo `apps/web/.env.example` lista só os **nomes** das variáveis, sem valores.
+- Para começar: copie `apps/web/.env.example` para `apps/web/.env.local` e vá preenchendo conforme as seções abaixo.
+
+## Resumo: conta, plano e variáveis
+
+| # | Serviço | Início | Lançamento comercial | Variáveis |
+|---|---|---|---|---|
+| 1 | GitHub | já criado (privado) | — | nenhuma |
+| 2 | Supabase | Free (2 projetos) | **Pro** em danfy-prod (US$ 25/mês) | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` |
+| 3 | Vercel | Hobby (grátis) | **Pro** (US$ 20/mês) | `NEXT_PUBLIC_SITE_URL`, `CRON_SECRET` e todas as demais, cadastradas no painel |
+| 4 | Cloudflare Turnstile | grátis | grátis | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
+| 5 | Resend | grátis (remetente de teste) | grátis até 3 mil e-mails/mês, **domínio verificado** | `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL` |
+| 6 | Google Cloud | grátis | grátis | configurado dentro do Supabase (sem variável no app) |
+| 7 | Microsoft Entra | grátis | grátis | configurado dentro do Supabase (sem variável no app) |
+| 8 | Sentry | opcional | grátis no início | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` |
+| 9 | Registro.br (domínio) | — | cerca de R$ 40/ano | `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM` |
+| 10 | Segredos gerados por você | — | — | `IP_HMAC_SECRET`, `CRON_SECRET` |
+
+---
+
+## 1. GitHub
+
+Já existe (repositório privado). Nada a fazer agora. Variáveis: nenhuma.
+
+## 2. Supabase (banco, login e arquivos)
+
+Você vai criar **dois projetos**, um para desenvolvimento e outro para produção. Assim, testes nunca tocam nos dados reais.
+
+1. Acesse <https://supabase.com> e clique em **Start your project**. Entre com a conta do GitHub.
+2. Crie uma organização (por exemplo, "Danfy") no plano **Free**.
+3. Clique em **New project** e crie o primeiro projeto:
+   - **Name:** `danfy-dev`
+   - **Database Password:** clique em **Generate a password**, copie e guarde em um gerenciador de senhas. Você vai precisar dela no passo 6.
+   - **Region:** **South America (São Paulo)**, que é a `sa-east-1`.
+   - Clique em **Create new project** e aguarde alguns minutos.
+4. Repita o passo 3 para o segundo projeto:
+   - **Name:** `danfy-prod`
+   - **Region:** **South America (São Paulo)** (`sa-east-1`) também.
+   - Use outra senha de banco, diferente da dev.
+5. Em cada projeto, crie o armazenamento privado dos PDFs:
+   - Menu lateral **Storage**, depois **New bucket**.
+   - **Name:** `pdfs`
+   - Deixe **Public bucket desligado** (o bucket precisa ser **privado**).
+   - Clique em **Create**.
+6. Pegue os valores de cada projeto (comece pelo `danfy-dev`, que é o que vai no `.env.local`):
+   - Menu **Project Settings**, depois **API Keys** (ou **API**). Copie:
+     - **Project URL**, para `NEXT_PUBLIC_SUPABASE_URL`.
+     - Chave **anon / publishable**, para `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+     - Chave **service_role / secret**, para `SUPABASE_SERVICE_ROLE_KEY`. Esta é muito poderosa: nunca vai para o navegador nem para o chat.
+   - Botão **Connect** no topo, aba **ORM** ou **Connection string**, opção **Transaction pooler**. Copie a string e troque `[YOUR-PASSWORD]` pela senha do banco. Ela vai em `DATABASE_URL`.
+7. Em **Authentication**, depois **URL Configuration**:
+   - **Site URL:** `http://localhost:3000` (na produção, o endereço real do site).
+   - **Redirect URLs:** adicione `http://localhost:3000/auth/callback` (e, na produção, `https://SEU-DOMINIO/auth/callback`).
+8. Em **Authentication**, depois **Providers**, mantenha **Email** ativado com confirmação de e-mail. Os provedores Google e Microsoft são ativados nas seções 6 e 7.
+
+Ao preencher a Vercel (seção 3), os valores do `danfy-dev` vão em **Preview** e os do `danfy-prod` vão em **Production**.
+
+Atenção: no plano Free o Supabase **pausa o projeto após 7 dias sem uso** e não tem backup. Por isso a produção precisa do plano **Pro** antes de abrir para clientes.
+
+## 3. Vercel (hospedagem, analytics e cron)
+
+1. Acesse <https://vercel.com> e entre com a conta do GitHub. Plano **Hobby** (grátis) para começar.
+2. Clique em **Add New...**, depois **Project**, e importe o repositório do Danfy.
+3. Em **Root Directory**, escolha `apps/web`.
+4. Em **Settings**, depois **Environment Variables**, cadastre cada variável do `.env.example`:
+   - Marque **Production** ou **Preview** conforme a seção 2 (dev em Preview, prod em Production).
+   - `NEXT_PUBLIC_SITE_URL`: o endereço do site (URL temporária da Vercel no começo; o domínio próprio depois).
+   - `CRON_SECRET`: veja a seção 10.
+5. Em **Settings**, depois **Functions**, confira que a região é **São Paulo (gru1)**.
+6. Em **Analytics**, clique em **Enable**.
+
+Atenção: o plano Hobby **proíbe uso comercial** e não registra eventos personalizados do Analytics. Antes de abrir para clientes, mude para o **Pro** (US$ 20/mês).
+
+## 4. Cloudflare Turnstile (proteção contra robôs)
+
+1. Acesse <https://dash.cloudflare.com> e crie uma conta gratuita.
+2. Menu lateral **Turnstile**, depois **Add widget**.
+3. **Widget name:** `danfy`. Em **Hostnames**, adicione `localhost` (e, depois, o domínio do site e o domínio temporário da Vercel).
+4. **Widget Mode:** Managed. Clique em **Create**.
+5. Copie:
+   - **Site Key**, para `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+   - **Secret Key**, para `TURNSTILE_SECRET_KEY` (segredo: nunca no chat).
+
+## 5. Resend (e-mails)
+
+1. Acesse <https://resend.com> e crie uma conta gratuita.
+2. Menu **API Keys**, depois **Create API Key** (permissão **Sending access**). Copie a chave para `RESEND_API_KEY`.
+3. `EMAIL_FROM`: no início, use o remetente de teste do Resend, por exemplo `Danfy <onboarding@resend.dev>`. Com o domínio verificado (seção 9), troque por `Danfy <nao-responda@SEU-DOMINIO>`.
+4. `ADMIN_NOTIFY_EMAIL`: o seu e-mail, que receberá os avisos de pedidos de limite maior.
+
+Atenção: o remetente de teste só entrega para o e-mail dono da conta. Para clientes, é preciso **verificar o domínio** no Resend (menu **Domains**).
+
+## 6. Google Cloud (entrar com Google)
+
+1. Acesse <https://console.cloud.google.com> e crie um projeto chamado `danfy`.
+2. Menu **APIs e serviços**, depois **Tela de consentimento OAuth**: tipo **Externo**, nome do app "Danfy", seu e-mail de suporte. Escopos: `email`, `profile` e `openid`.
+3. Menu **Credenciais**, depois **Criar credenciais**, depois **ID do cliente OAuth**, tipo **Aplicativo da Web**.
+4. Em **URIs de redirecionamento autorizados**, cole o endereço de callback que o Supabase mostra em **Authentication**, **Providers**, **Google** (termina em `/auth/v1/callback`). Faça isso para o `danfy-dev` e, depois, para o `danfy-prod`.
+5. Copie o **ID do cliente** e o **Segredo do cliente** e cole-os no Supabase, em **Authentication**, **Providers**, **Google**, e ative o provedor. Estes valores ficam só no Supabase: não há variável no app.
+
+## 7. Microsoft Entra (entrar com Microsoft)
+
+1. Acesse <https://entra.microsoft.com> com uma conta Microsoft e abra **Identidade**, depois **Aplicativos**, depois **Registros de aplicativo**, depois **Novo registro**.
+2. **Nome:** `Danfy`. **Tipos de conta com suporte:** contas em qualquer diretório organizacional **e contas pessoais Microsoft** (tenant `common`).
+3. **URI de redirecionamento** (tipo Web): o endereço de callback que o Supabase mostra em **Authentication**, **Providers**, **Azure (Microsoft)**.
+4. Depois de criar, copie o **ID do aplicativo (cliente)**. Em **Certificados e segredos**, crie um **Novo segredo do cliente** e copie o **Valor** (aparece uma vez só).
+5. No Supabase, em **Authentication**, **Providers**, **Azure**, cole o ID e o segredo; em **Azure Tenant URL**, use `https://login.microsoftonline.com/common`. Ative o provedor. Não há variável no app.
+
+## 8. Sentry (erros, opcional)
+
+1. Acesse <https://sentry.io> e crie uma conta gratuita.
+2. Crie um projeto, plataforma **Next.js**, nome `danfy-web`.
+3. Copie o **DSN** para `SENTRY_DSN` e para `NEXT_PUBLIC_SENTRY_DSN`. Se preferir não usar o Sentry agora, deixe as duas vazias.
+
+O Danfy nunca envia o conteúdo do XML ao Sentry, só códigos de erro e identificadores da requisição.
+
+## 9. Domínio (Registro.br)
+
+1. Acesse <https://registro.br>, crie o cadastro e registre o domínio escolhido (cerca de R$ 40/ano).
+2. Na Vercel, em **Settings**, depois **Domains**, adicione o domínio e copie os registros DNS que ela mostrar para o painel do Registro.br.
+3. Atualize `NEXT_PUBLIC_SITE_URL` na Vercel (Production) para `https://SEU-DOMINIO`.
+4. No Resend, em **Domains**, adicione o domínio e copie os registros DNS (SPF e DKIM) para o Registro.br. Depois, atualize `EMAIL_FROM`.
+5. Atualize também o Site URL e os Redirect URLs do Supabase e as origens do Turnstile (seções 2 e 4).
+
+## 10. Segredos que você mesmo gera
+
+`IP_HMAC_SECRET` e `CRON_SECRET` são textos aleatórios longos que não vêm de nenhum serviço. Gere um para cada, no terminal:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+- `IP_HMAC_SECRET`: usado para guardar o endereço IP dos visitantes de forma anônima (só o hash).
+- `CRON_SECRET`: protege a rotina diária de limpeza. A Vercel envia esse valor automaticamente ao chamar a rotina.
+
+Use valores **diferentes** na dev e na produção. Guarde-os só no `.env.local` e na Vercel.
+
+---
+
+## Antes de abrir para clientes
+
+Marque cada item:
+
+- [ ] Comprar o domínio e verificá-lo no Resend (seções 5 e 9).
+- [ ] Mudar a Vercel para o plano **Pro** e o Supabase `danfy-prod` para o plano **Pro**.
+- [ ] Revisar as páginas de Privacidade e Termos de uso.
+- [ ] Configurar o primeiro administrador da plataforma (`is_platform_admin`) e ativar a verificação em dois passos (MFA) nessa conta.
+- [ ] Conferir que a produção usa valores próprios (projeto `danfy-prod`, segredos diferentes dos da dev) e que nenhuma chave foi parar em chat, e-mail ou repositório.

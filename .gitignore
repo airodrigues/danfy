@@ -6,3 +6,7 @@ node_modules/
 fixtures-private/
 .turbo/
 dist/
+.next/
+apps/web/test-results/
+apps/web/playwright-report/
+*.tsbuildinfo

@@ -1,0 +1,62 @@
+/* Tokens únicos do Danfy. Claro por padrão; escuro com [data-theme="dark"]. */
+:root {
+  --dfy-bg: #f5f6f7;
+  --dfy-surface: #ffffff;
+  --dfy-primary: #0070f2;
+  --dfy-primary-soft: #e8f2ff;
+  --dfy-text: #1d2d3e;
+  --dfy-muted: #556b82;
+  --dfy-border: #d9dde2;
+  --dfy-success: #188918;
+  --dfy-success-soft: #f1fdf6;
+  --dfy-error: #d20a0a;
+  --dfy-error-soft: #ffeaf4;
+
+  --dfy-radius-s: 0.5rem;
+  --dfy-radius-m: 0.75rem;
+  --dfy-radius-l: 1rem;
+  --dfy-shadow-1: 0 0 0 1px rgb(29 45 62 / 0.08), 0 2px 8px rgb(29 45 62 / 0.08);
+  --dfy-shadow-2: 0 0 0 1px rgb(29 45 62 / 0.08), 0 8px 24px rgb(29 45 62 / 0.16);
+
+  --dfy-space-1: 0.25rem;
+  --dfy-space-2: 0.5rem;
+  --dfy-space-3: 0.75rem;
+  --dfy-space-4: 1rem;
+  --dfy-space-5: 1.5rem;
+  --dfy-space-6: 2rem;
+  --dfy-space-7: 3rem;
+  --dfy-space-8: 4rem;
+
+  --dfy-font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --dfy-bg: #12171c;
+  --dfy-surface: #1a2129;
+  --dfy-primary: #4db1ff;
+  --dfy-primary-soft: #12304a;
+  --dfy-text: #eaeff4;
+  --dfy-muted: #9fb0c1;
+  --dfy-border: #2d3844;
+  --dfy-success: #4cc364;
+  --dfy-success-soft: #10301a;
+  --dfy-error: #ff7b7b;
+  --dfy-error-soft: #3d1620;
+
+  --dfy-shadow-1: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 8px rgb(0 0 0 / 0.4);
+  --dfy-shadow-2: 0 0 0 1px rgb(255 255 255 / 0.1), 0 8px 24px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--dfy-bg);
+  color: var(--dfy-text);
+  font-family: var(--dfy-font);
+}
+
+:focus-visible {
+  outline: 2px solid var(--dfy-primary);
+  outline-offset: 2px;
+}

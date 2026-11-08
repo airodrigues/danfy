@@ -1,0 +1,15 @@
+{
+  "Meta": {
+    "title": "Danfy — DANFSe a partir do XML da NFS-e Nacional",
+    "description": "Gere o DANFSe a partir do XML da NFS-e Nacional, com assinatura validada."
+  },
+  "Home": {
+    "title": "Gere o DANFSe a partir do XML da NFS-e Nacional"
+  },
+  "Theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Automático"
+  }
+}

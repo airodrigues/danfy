@@ -1,0 +1,19 @@
+import { defineRouting } from "next-intl/routing";
+
+export const routing = defineRouting({
+  locales: ["pt", "en"],
+  defaultLocale: "pt",
+  localePrefix: "always",
+  // Só as páginas públicas têm pathname traduzido. /app e /admin são fixos.
+  pathnames: {
+    "/": "/",
+    "/privacidade": { pt: "/privacidade", en: "/privacy" },
+    "/termos": { pt: "/termos", en: "/terms" },
+    "/entrar": { pt: "/entrar", en: "/sign-in" },
+    "/cadastro": { pt: "/cadastro", en: "/sign-up" },
+    "/recuperar-senha": { pt: "/recuperar-senha", en: "/reset-password" },
+    "/docs/api": "/docs/api",
+  },
+});
+
+export type Locale = (typeof routing.locales)[number];

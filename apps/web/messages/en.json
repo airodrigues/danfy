@@ -1,0 +1,15 @@
+{
+  "Meta": {
+    "title": "Danfy — DANFSe from the National NFS-e XML",
+    "description": "Generate the DANFSe from the National NFS-e XML, with validated signature."
+  },
+  "Home": {
+    "title": "Generate the DANFSe from the National NFS-e XML"
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  }
+}
