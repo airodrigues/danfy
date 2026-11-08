@@ -2,9 +2,10 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { CABECALHOS_SEGURANCA, lerEnvCsp, montarCsp } from "./server/csp";
 import { lerConfigSupabasePublica } from "./server/supabase/config";
 
-// Encadeia a renovação de sessão do Supabase e o next-intl. CSP com nonce entra na Tarefa 21.
+// Encadeia a renovação de sessão do Supabase, o next-intl e a CSP com nonce por requisição.
 const intl = createMiddleware(routing);
 
 interface CookieRenovado {
@@ -45,10 +46,18 @@ export default async function proxy(request: NextRequest) {
   // O next-intl monta a resposta a partir de request.headers (já com o cookie renovado) e a repassa
   // adiante como override de cabeçalhos da requisição.
   // O layout da área logada usa o caminho original para montar o `next` do redirecionamento.
+  // Nonce por requisição: o Next lê o nonce do cabeçalho CSP da requisição e o aplica aos seus scripts;
+  // `x-nonce` serve aos <script> inline nossos (tema, JSON-LD).
+  const nonce = btoa(crypto.randomUUID());
+  const csp = montarCsp(nonce, lerEnvCsp());
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
   request.headers.set("x-danfy-caminho", request.nextUrl.pathname + request.nextUrl.search);
   const response = await intl(request);
   for (const { name, value, options } of renovados) response.cookies.set(name, value, options);
   for (const [chave, valor] of Object.entries(cabecalhos)) response.headers.set(chave, valor);
+  response.headers.set("Content-Security-Policy", csp);
+  for (const [chave, valor] of Object.entries(CABECALHOS_SEGURANCA)) response.headers.set(chave, valor);
   return response;
 }
 

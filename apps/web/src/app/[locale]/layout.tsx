@@ -2,7 +2,8 @@ import "../../ui/tokens/tokens.css";
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { cookies } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "../../i18n/routing";
@@ -11,7 +12,7 @@ import { ContaCriada } from "../../ui/public/ContaCriada";
 import { parseTheme, THEME_COOKIE } from "../../ui/tokens";
 
 // Resolve "system" antes da pintura para evitar piscada.
-// R1: sem nonce nesta tarefa; a Tarefa 21 adiciona o nonce quando a CSP chegar.
+// O <script> leva o nonce da CSP (cabeçalho x-nonce, definido no proxy).
 const SCRIPT_TEMA = `(function(){try{var d=document.documentElement;if(d.getAttribute("data-theme"))return;d.setAttribute("data-theme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}})()`;
 
 export function generateStaticParams() {
@@ -40,6 +41,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const tema = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html
@@ -48,12 +50,15 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <head>
-        {tema === "system" && <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />}
+        {tema === "system" && (
+          <script {...(nonce ? { nonce } : {})} dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        )}
       </head>
       <body>
         <NextIntlClientProvider>
           {children}
           <ContaCriada />
+          <Analytics />
         </NextIntlClientProvider>
       </body>
     </html>

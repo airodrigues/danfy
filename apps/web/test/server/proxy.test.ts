@@ -65,4 +65,26 @@ describe("proxy", () => {
     const r = await proxy(new NextRequest(`https://danfy.test${caminho}?x=1`));
     expect(r.headers.get("x-middleware-request-x-danfy-caminho")).toBe(`${caminho}?x=1`);
   });
+  it("CSP com nonce por requisição: no cabeçalho da resposta e repassado ao app (x-nonce + CSP da requisição)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://x.supabase.co");
+    const r1 = await proxy(req());
+    const r2 = await proxy(req());
+    const csp = r1.headers.get("content-security-policy") ?? "";
+    const nonce = r1.headers.get("x-middleware-request-x-nonce") ?? "";
+    expect(nonce).toMatch(/^[A-Za-z0-9+/=]{16,}$/);
+    expect(csp).toContain(`'nonce-${nonce}'`);
+    expect(csp).toContain("connect-src 'self' https://x.supabase.co");
+    expect(r1.headers.get("x-middleware-request-content-security-policy")).toBe(csp);
+    expect(r2.headers.get("x-middleware-request-x-nonce")).not.toBe(nonce);
+    expect(r1.headers.get("strict-transport-security")).toContain("max-age=63072000");
+    expect(r1.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(r1.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+    expect(r1.headers.get("permissions-policy")).toBe("camera=(), microphone=(), geolocation=()");
+  });
+
+  it("o host do Sentry entra no connect-src quando há DSN público", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://k@o1.ingest.sentry.io/2");
+    const r = await proxy(req());
+    expect(r.headers.get("content-security-policy")).toContain("https://o1.ingest.sentry.io");
+  });
 });
