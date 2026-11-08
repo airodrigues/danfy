@@ -31,6 +31,8 @@ export interface PedidoGeracao {
 export interface ResultadoGeracao {
   renderId: string | null;
   resultado: RenderResult;
+  /** Caminho do PDF no storage (somente org). */
+  pdfPath: string | null;
   cota: { limite: number; restante: number };
 }
 
@@ -126,10 +128,12 @@ export async function gerarDanfse(deps: GerarDeps, pedido: PedidoGeracao): Promi
 
   const cota = { limite: reserva.limite, restante: reserva.restante };
   let renderId: string | null = null;
+  let pdfPath: string | null = null;
 
   if (orgId) {
     renderId = randomUUID();
     const caminho = caminhoPdf(orgId, renderId, inicio);
+    pdfPath = caminho;
     const m = resultado.metadados;
     let gravouPdf = false;
     try {
@@ -172,5 +176,5 @@ export async function gerarDanfse(deps: GerarDeps, pedido: PedidoGeracao): Promi
   }
 
   log.info("geracao", { ...campos, duracaoMs: resultado.duracaoMs });
-  return { renderId, resultado, cota };
+  return { renderId, resultado, pdfPath, cota };
 }

@@ -62,6 +62,7 @@ describe("gerarDanfse", () => {
     expect(row.expiraEm.getTime()).toBe(esperado);
     const caminho = caminhoPdf(orgId, r.renderId!, AGORA);
     expect(row.pdfPath).toBe(caminho);
+    expect(r.pdfPath).toBe(caminho);
     expect(d.storage.objetos.get(caminho)?.length).toBe(row.pdfBytes);
     expect(await usoOrg()).toBe(1);
     expect(r.cota.limite).toBe(100);
@@ -97,6 +98,7 @@ describe("gerarDanfse", () => {
       requestId: "req-2",
     });
     expect(r.renderId).toBeNull();
+    expect(r.pdfPath).toBeNull();
     expect(await d.banco.db.select().from(s.renders)).toHaveLength(0);
     expect(d.storage.objetos.size).toBe(0);
     const uso = await d.banco.db.select().from(s.anonUsage);
