@@ -23,7 +23,7 @@ export function obterDb(): Db {
 
 export function obterStorage(): PdfStorage {
   return (storage ??= criarStorageSupabase(
-    createClient(exigir("SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY"), {
+    createClient(exigir("NEXT_PUBLIC_SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY"), {
       auth: { persistSession: false, autoRefreshToken: false },
     }),
   ));
@@ -35,4 +35,8 @@ export function obterPool(): RenderPool {
 
 export function obterDeps(): GerarDeps {
   return { db: obterDb(), storage: obterStorage(), render: obterPool().executar, agora: () => new Date() };
+}
+
+export function obterSiteUrl(): string {
+  return (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "") || "https://danfy.com.br";
 }

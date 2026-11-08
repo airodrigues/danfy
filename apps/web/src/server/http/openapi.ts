@@ -75,10 +75,7 @@ function respostasDeErro(): Record<string, Json> {
   return out;
 }
 
-const siteUrl = (): string =>
-  (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "") || "https://danfy.com.br";
-
-export function gerarOpenApi(): OpenAPIObject {
+export function gerarOpenApi(siteUrl = "https://danfy.com.br"): OpenAPIObject {
   const situacao = { $ref: "#/components/schemas/Situacao" };
   const canhoto = { type: "boolean", description: "Inclui o canhoto. Padrão: preferência da organização." };
   return {
@@ -88,7 +85,7 @@ export function gerarOpenApi(): OpenAPIObject {
       version: "1.0.0",
       description: "Gera o DANFSe (PDF) a partir do XML da NFS-e do Padrão Nacional. O XML nunca é armazenado.",
     },
-    servers: [{ url: siteUrl() }],
+    servers: [{ url: siteUrl }],
     security: [{ bearerAuth: [] }],
     paths: {
       "/api/v1/danfse": {
