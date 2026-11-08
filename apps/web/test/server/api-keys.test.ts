@@ -17,7 +17,7 @@ async function erroDe(p: Promise<unknown>): Promise<unknown> {
   } catch (e) {
     return e;
   }
-  throw new Error("esperava rejeição");
+  throw new Error("esperava rejeiÃ§Ã£o");
 }
 
 beforeAll(async () => {
@@ -32,9 +32,9 @@ afterAll(async () => {
 });
 
 describe("chaves de API", () => {
-  it("formato, prefixo e ausência da chave em claro no banco", async () => {
+  it("formato, prefixo e ausÃªncia da chave em claro no banco", async () => {
     const svc = t.comoServico();
-    const k = await criarChave(svc, { orgId: org, nome: "Produção", por: U });
+    const k = await criarChave(svc, { orgId: org, nome: "ProduÃ§Ã£o", por: U });
     expect(k.chave).toMatch(/^dfy_live_[0-9A-Za-z]{43}$/);
     expect(k.prefixo).toBe(k.chave.slice(0, 12));
     const dump = JSON.stringify(linhas(await t.db.execute(sql`select * from api_keys`)));
@@ -42,7 +42,7 @@ describe("chaves de API", () => {
     expect(dump).toContain(k.prefixo);
   });
 
-  it("nome inválido → ErroApp VALIDACAO", async () => {
+  it("nome invÃ¡lido â†’ ErroApp VALIDACAO", async () => {
     const svc = t.comoServico();
     for (const nome of ["", "   ", "x".repeat(61)]) {
       const e = await erroDe(criarChave(svc, { orgId: org, nome, por: U }));
@@ -51,7 +51,7 @@ describe("chaves de API", () => {
     }
   });
 
-  it("autentica, e após revogar a chamada seguinte falha (sem cache)", async () => {
+  it("autentica, e apÃ³s revogar a chamada seguinte falha (sem cache)", async () => {
     const svc = t.comoServico();
     const k = await criarChave(svc, { orgId: org, nome: "A", por: U });
     const id = await autenticarChave(svc, `Bearer ${k.chave}`);
@@ -79,7 +79,7 @@ describe("chaves de API", () => {
     },
   );
 
-  it("aceita esquema bearer em min�sculas e rejeita token longo demais", async () => {
+  it("aceita esquema bearer em minúsculas e rejeita token longo demais", async () => {
     const svc = t.comoServico();
     const k = await criarChave(svc, { orgId: org, nome: "C", por: U });
     await expect(autenticarChave(svc, `bearer ${k.chave}`)).resolves.toMatchObject({ apiKeyId: k.id });
@@ -87,7 +87,7 @@ describe("chaves de API", () => {
     expect((e as DanfyError).codigo).toBe("NAO_AUTENTICADO");
   });
 
-  it("revogar com orgId de outra organização não revoga", async () => {
+  it("revogar com orgId de outra organizaÃ§Ã£o nÃ£o revoga", async () => {
     const svc = t.comoServico();
     const k = await criarChave(svc, { orgId: org, nome: "B", por: U });
     await revogarChave(svc, { orgId: outraOrg, id: k.id });
