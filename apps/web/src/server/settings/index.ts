@@ -81,27 +81,33 @@ export async function alterarSetting(
   limparCacheSettings();
 }
 
-export async function definirLimiteOrg(
-  db: Db,
+/** Corpo de `definirLimiteOrg`, para rodar dentro de uma transação já aberta pelo chamador. */
+export async function aplicarLimiteOrg(
+  tx: Pick<Db, "insert" | "select" | "update">,
   p: { orgId: string; limite: number | null; por: string },
 ): Promise<void> {
   if (p.limite !== null && (!Number.isInteger(p.limite) || p.limite < 0 || p.limite > 1_000_000)) {
     throw new ErroApp("VALIDACAO", "limite");
   }
-  await db.transaction(async (tx) => {
-    const [org] = await tx
-      .select({ limite: organizations.limiteMensalOverride })
-      .from(organizations)
-      .where(eq(organizations.id, p.orgId))
-      .for("update");
-    if (!org) throw new ErroApp("VALIDACAO", "orgId");
-    await tx.update(organizations).set({ limiteMensalOverride: p.limite }).where(eq(organizations.id, p.orgId));
-    await registrarAuditoria(tx, {
-      alvo: p.orgId,
-      chave: "limite_mensal_override",
-      de: org.limite,
-      para: p.limite,
-      por: p.por,
-    });
+  const [org] = await tx
+    .select({ limite: organizations.limiteMensalOverride })
+    .from(organizations)
+    .where(eq(organizations.id, p.orgId))
+    .for("update");
+  if (!org) throw new ErroApp("VALIDACAO", "orgId");
+  await tx.update(organizations).set({ limiteMensalOverride: p.limite }).where(eq(organizations.id, p.orgId));
+  await registrarAuditoria(tx, {
+    alvo: p.orgId,
+    chave: "limite_mensal_override",
+    de: org.limite,
+    para: p.limite,
+    por: p.por,
   });
+}
+
+export async function definirLimiteOrg(
+  db: Db,
+  p: { orgId: string; limite: number | null; por: string },
+): Promise<void> {
+  await db.transaction((tx) => aplicarLimiteOrg(tx, p));
 }

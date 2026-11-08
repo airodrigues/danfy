@@ -1,6 +1,7 @@
 import type { TipoOtp } from "./auth/callback";
 import type { AuthFluxoDeps } from "./auth/fluxos";
 import { createDb, type Db } from "./db/client";
+import { criarEnviadorResend, criarEnviadorSemEnvio, type EnviadorEmail } from "./email";
 import type { GerarDeps } from "./generation";
 import type { ResolverSessao } from "./identity/session";
 import { criarResolverSessao } from "./identity/session-supabase";
@@ -41,6 +42,18 @@ export function obterPool(): RenderPool {
 
 export function obterDeps(): GerarDeps {
   return { db: obterDb(), storage: obterStorage(), render: obterPool().executar, agora: () => new Date() };
+}
+
+/** Resend quando há RESEND_API_KEY; sem ela (desenvolvimento) só registra `email_nao_enviado`. */
+export function obterEnviadorEmail(): EnviadorEmail {
+  const apiKey = (process.env["RESEND_API_KEY"] ?? "").trim();
+  if (!apiKey) return criarEnviadorSemEnvio();
+  return criarEnviadorResend({ apiKey, from: exigir("EMAIL_FROM"), fetch });
+}
+
+/** Destino dos avisos ao administrador; vazio em desenvolvimento. */
+export function obterAdminNotifyEmail(): string {
+  return (process.env["ADMIN_NOTIFY_EMAIL"] ?? "").trim();
 }
 
 export function obterSiteUrl(): string {

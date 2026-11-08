@@ -261,3 +261,19 @@
 .discreto {
   font-size: 0.75rem;
 }
+
+/* Diálogo "Preciso de mais" */
+.formPedido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: min(28rem, 80vw);
+}
+.campoPedido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.pedidoEnviado {
+  color: var(--dfy-text-muted, inherit);
+}

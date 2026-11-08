@@ -27,6 +27,7 @@ export function AreaEnvio({
   onGerado,
   onFalha,
   onPrecisoDeMais,
+  pedidoRotulo,
 }: {
   maxBytes: number;
   canhotoPadrao: boolean;
@@ -34,6 +35,7 @@ export function AreaEnvio({
   /** Falha do servidor: a linha de erro foi gravada no histórico, vale recarregar a lista. */
   onFalha?: (() => void) | undefined;
   onPrecisoDeMais?: (() => void) | undefined;
+  pedidoRotulo?: string | undefined;
 }) {
   const t = useTranslations("Conversor");
   const th = useTranslations("Historico");
@@ -150,9 +152,13 @@ export function AreaEnvio({
             {chaveDica ? <p className={s.erroDica}>{te(`${chaveDica}.dica`)}</p> : null}
             {erro.requestId ? <p className={s.erroDica}>{th("envio.requestId", { id: erro.requestId })}</p> : null}
             {erro.codigo === "LIMITE_EXCEDIDO" ? (
-              <button type="button" className={s.linkBotao} onClick={() => onPrecisoDeMais?.()}>
-                {th("uso.precisoDeMais")}
-              </button>
+              pedidoRotulo ? (
+                <p className={s.pedidoEnviado}>{pedidoRotulo}</p>
+              ) : (
+                <button type="button" className={s.linkBotao} onClick={() => onPrecisoDeMais?.()}>
+                  {th("uso.precisoDeMais")}
+                </button>
+              )
             ) : null}
           </div>
         ) : null}

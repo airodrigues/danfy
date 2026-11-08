@@ -1,12 +1,14 @@
 "use client";
 
 import { FlexibleColumnLayout } from "@ui5/webcomponents-react/FlexibleColumnLayout";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useRouter } from "../../../../../i18n/navigation";
 import type { DetalheRender, LinhaHistorico } from "../../../../../server/renders/queries";
+import type { ResultadoPedido } from "../acoes";
 import { Card } from "../../../../../ui/public/Card";
 import { AreaEnvio, type GeracaoConcluida } from "./AreaEnvio";
+import { DialogoPedido } from "./DialogoPedido";
 import { EstadoVazio } from "./EstadoVazio";
 import { Filtros } from "./Filtros";
 import { paraQuery, temFiltros, type FiltrosUrl } from "./filtros-url";
@@ -24,8 +26,17 @@ export interface HistoricoProps {
   uso: { usado: number; limite: number };
   /** Server Action: detalhe como o usuário (RLS), escopado pela sessão. */
   carregarDetalhe: (id: string) => Promise<DetalheRender | null>;
-  /** Abre o diálogo de pedido de mais cota (Tarefa 17). */
+  /** Gancho extra ao abrir o diálogo de pedido de mais cota. */
   onPrecisoDeMais?: () => void;
+  /** Pedido aberto da organização (data de criação); troca o link pelo aviso "Pedido enviado em dd/mm". */
+  pedidoAbertoEm?: Date | null;
+  /** Server Action do pedido; sem ela o diálogo não existe. */
+  enviarPedido?: (e: {
+    volume: number;
+    uso: "web" | "api" | "ambos";
+    telefone?: string;
+    mensagem?: string;
+  }) => Promise<ResultadoPedido>;
 }
 
 export function Historico({
@@ -37,12 +48,27 @@ export function Historico({
   uso,
   carregarDetalhe,
   onPrecisoDeMais,
+  pedidoAbertoEm = null,
+  enviarPedido,
 }: HistoricoProps) {
   const t = useTranslations("Historico");
+  const format = useFormatter();
   const router = useRouter();
   const [novas, setNovas] = useState<LinhaHistorico[]>([]);
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
   const [usoAtual, setUsoAtual] = useState(uso);
+  const [dialogo, setDialogo] = useState(false);
+  const [pedidoEm, setPedidoEm] = useState<Date | null>(pedidoAbertoEm);
+  useEffect(() => setPedidoEm(pedidoAbertoEm), [pedidoAbertoEm?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pedidoRotulo = pedidoEm
+    ? t("pedido.enviadoEm", {
+        data: format.dateTime(pedidoEm, { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }),
+      })
+    : undefined;
+  const abrirDialogo = () => {
+    onPrecisoDeMais?.();
+    if (enviarPedido) setDialogo(true);
+  };
 
   // O servidor é a fonte da verdade: quando ele devolve dados novos, valem eles.
   useEffect(() => setUsoAtual(uso), [uso.usado, uso.limite]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -109,10 +135,27 @@ export function Historico({
           canhotoPadrao={canhotoPadrao}
           onGerado={aoGerar}
           onFalha={() => router.refresh()}
-          onPrecisoDeMais={onPrecisoDeMais}
+          onPrecisoDeMais={abrirDialogo}
+          pedidoRotulo={pedidoRotulo}
         />
-        <UsoDoMes usado={usoAtual.usado} limite={usoAtual.limite} onPrecisoDeMais={onPrecisoDeMais} />
+        <UsoDoMes
+          usado={usoAtual.usado}
+          limite={usoAtual.limite}
+          onPrecisoDeMais={abrirDialogo}
+          pedidoRotulo={pedidoRotulo}
+        />
       </div>
+      {enviarPedido ? (
+        <DialogoPedido
+          aberto={dialogo}
+          onFechar={() => setDialogo(false)}
+          onEnviado={() => {
+            setPedidoEm(new Date());
+            router.refresh();
+          }}
+          enviar={enviarPedido}
+        />
+      ) : null}
       {vazioDeVerdade ? (
         <EstadoVazio />
       ) : (

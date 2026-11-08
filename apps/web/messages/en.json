@@ -313,6 +313,26 @@
       "barra": "Monthly generations used",
       "precisoDeMais": "I need more"
     },
+    "pedido": {
+      "titulo": "Request more generations",
+      "intro": "Tell us how much you need and we will reply by email.",
+      "volume": "Estimated monthly volume",
+      "uso": "How you plan to use it",
+      "usoWeb": "Website",
+      "usoApi": "API",
+      "usoAmbos": "Website and API",
+      "telefone": "Phone (optional)",
+      "mensagem": "Message (optional)",
+      "enviar": "Send request",
+      "cancelar": "Cancel",
+      "fechar": "Close",
+      "erroVolume": "Enter a whole number between 1 and 10,000,000.",
+      "erroTelefone": "Use only digits, spaces and + ( ) -, up to 30 characters.",
+      "erroMensagem": "The message can have up to 1,000 characters.",
+      "enviado": "Request sent. We will reply by email.",
+      "falha": "Could not send the request. Please try again.",
+      "enviadoEm": "Request sent on {data}"
+    },
     "filtros": {
       "rotulo": "History filters",
       "periodo": "Period",

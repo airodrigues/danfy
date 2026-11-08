@@ -4,18 +4,17 @@ import { useTranslations } from "next-intl";
 import { Card } from "../../../../../ui/public/Card";
 import s from "./historico.module.css";
 
-/**
- * Cartão "Uso do mês". O diálogo de pedido de mais cota é da Tarefa 17: aqui só se expõe o gancho
- * `onPrecisoDeMais`.
- */
+/** Cartão "Uso do mês". Com pedido aberto, o link vira o aviso "Pedido enviado em dd/mm". */
 export function UsoDoMes({
   usado,
   limite,
   onPrecisoDeMais,
+  pedidoRotulo,
 }: {
   usado: number;
   limite: number;
   onPrecisoDeMais?: (() => void) | undefined;
+  pedidoRotulo?: string | undefined;
 }) {
   const t = useTranslations("Historico.uso");
   const pct = limite > 0 ? Math.min(100, Math.round((usado / limite) * 100)) : 100;
@@ -33,9 +32,13 @@ export function UsoDoMes({
       >
         <div className={s.barraPreench} data-alerta={alerta} style={{ width: `${pct}%` }} />
       </div>
-      <button type="button" className={s.linkBotao} onClick={() => onPrecisoDeMais?.()}>
-        {t("precisoDeMais")}
-      </button>
+      {pedidoRotulo ? (
+        <p className={s.pedidoEnviado}>{pedidoRotulo}</p>
+      ) : (
+        <button type="button" className={s.linkBotao} onClick={() => onPrecisoDeMais?.()}>
+          {t("precisoDeMais")}
+        </button>
+      )}
     </Card>
   );
 }

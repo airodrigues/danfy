@@ -311,6 +311,26 @@
       "barra": "Uso mensal de gerações",
       "precisoDeMais": "Preciso de mais"
     },
+    "pedido": {
+      "titulo": "Pedir mais gerações",
+      "intro": "Conte quanto você precisa e retornamos por e-mail.",
+      "volume": "Volume mensal estimado",
+      "uso": "Como pretende usar",
+      "usoWeb": "Pelo site",
+      "usoApi": "Pela API",
+      "usoAmbos": "Site e API",
+      "telefone": "Telefone (opcional)",
+      "mensagem": "Mensagem (opcional)",
+      "enviar": "Enviar pedido",
+      "cancelar": "Cancelar",
+      "fechar": "Fechar",
+      "erroVolume": "Informe um número inteiro entre 1 e 10.000.000.",
+      "erroTelefone": "Use só números, espaços e + ( ) -, até 30 caracteres.",
+      "erroMensagem": "A mensagem pode ter até 1.000 caracteres.",
+      "enviado": "Pedido enviado. Avisaremos por e-mail.",
+      "falha": "Não foi possível enviar o pedido. Tente novamente.",
+      "enviadoEm": "Pedido enviado em {data}"
+    },
     "filtros": {
       "rotulo": "Filtros do histórico",
       "periodo": "Período",

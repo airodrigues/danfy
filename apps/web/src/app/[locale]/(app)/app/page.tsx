@@ -6,7 +6,9 @@ import { routing } from "../../../../i18n/routing";
 import { obterDb, obterResolverSessao } from "../../../../server/deps";
 import { exigirSessao } from "../../../../server/identity/guarda";
 import { usoDoMes } from "../../../../server/quota";
+import { pedidoAberto } from "../../../../server/quota-requests";
 import { lerSettings } from "../../../../server/settings";
+import { enviarPedidoLimite } from "./acoes";
 import { carregarDetalhe } from "./_historico/acoes";
 import { lerHistoricoDoUsuario } from "./_historico/dados";
 import { lerFiltros } from "./_historico/filtros-url";
@@ -31,12 +33,13 @@ export default async function Page({
   const agora = new Date();
   const db = obterDb();
 
-  const [{ lista, canhotoPadrao, filtros }, uso, cfg] = await Promise.all([
+  const [{ lista, canhotoPadrao, filtros }, uso, cfg, pedido] = await Promise.all([
     // Leituras do usuário, com RLS (papel authenticated + sub do JWT).
     lerHistoricoDoUsuario(db, sessao, filtrosUrl, agora),
     // Cota e settings são do servidor (sem política de leitura para authenticated), sempre por orgId da sessão.
     usoDoMes(db, sessao.orgId, agora),
     lerSettings(db),
+    pedidoAberto(db, sessao.orgId),
   ]);
 
   return (
@@ -52,6 +55,8 @@ export default async function Page({
         maxBytes={cfg.xml_tamanho_max}
         uso={uso}
         carregarDetalhe={carregarDetalhe}
+        pedidoAbertoEm={pedido?.criadoEm ?? null}
+        enviarPedido={enviarPedidoLimite}
       />
     </>
   );
