@@ -5,6 +5,7 @@ import { mapDanfse } from "./documents/danfse/map.js";
 import type { DocumentoMetadados } from "./documents/danfse/model.js";
 import { DanfyError, type Locale } from "./errors.js";
 import { computeLayout } from "./layout/flow.js";
+import { medidorArimo } from "./pdf/measure.js";
 import { drawDanfse, type Situacao } from "./pdf/draw.js";
 import { LAYOUT_VERSAO, MOTOR_VERSAO } from "./version.js";
 import { SIGNATARIO_SISTEMA_NACIONAL_NFSE, verifySignature, type SignerPolicy } from "./validation/signature.js";
@@ -122,7 +123,9 @@ export async function renderInterno(
     };
   });
 
-  const layout = await etapa("layout", () => computeLayout(model, { canhoto: opts.canhoto ?? false }));
+  const layout = await etapa("layout", async () =>
+    computeLayout(model, { canhoto: opts.canhoto ?? false, medir: await medidorArimo() }),
+  );
   const pdf = await etapa("desenho", () => drawDanfse(layout, model, situacao));
 
   return {

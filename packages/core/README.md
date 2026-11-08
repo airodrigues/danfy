@@ -177,6 +177,26 @@ e grava lado a lado, com o diff e o percentual de pixels diferentes, em `.superp
   (cadeia + `SIGNATARIO_SISTEMA_NACIONAL_NFSE`) roda só com `fixtures-private/`: o certificado é extraído em memória do
   `KeyInfo` da assinatura externa e nunca gravado em disco.
 
+## Serviço Prestado e altura liberada
+
+- `descCodTrib` e `xDescServ` não são truncados no mapeamento: a NT-008 (item 2.1) diz que as quantidades de
+  caracteres sugeridas não são obrigatórias e que "..." é para quando o campo não comporta o texto (o XSD já limita
+  a 600 e 2000 caracteres). O "..." só aparece no desenho, quando o texto não cabe na altura disponível.
+- Na área de descrição do bloco SERVIÇO PRESTADO, `descCodTrib` (sem rótulo, 7pt) quebra em quantas linhas precisar,
+  no máximo 3 (sem tirar da descrição o rótulo e ao menos uma linha); "Descrição do Serviço" começa logo abaixo da
+  última linha desenhada e ocupa toda a altura restante do bloco (`src/layout/servico.ts`).
+- A altura liberada (blocos/linhas suprimidos e canhoto desligado) é distribuída pela **necessidade medida**
+  (`computeLayout(model, { canhoto, medir })`, `src/layout/flow.ts`):
+  - `needDesc` = altura extra para a área do serviço exibir `descCodTrib` (≤ 3 linhas), o rótulo e `xDescServ`
+    inteira; `needInfo` = altura extra para INFORMAÇÕES COMPLEMENTARES exibir o texto inteiro mais a linha reservada
+    de Totais Aproximados (ambas além da altura-base do layout, arredondadas para cima em 4 casas);
+  - se `needDesc + needInfo ≤ liberada`: cada área recebe a sua necessidade e a **sobra vai para a descrição do
+    serviço** (é ela que absorve o espaço em branco);
+  - senão, a altura liberada é dividida na proporção das necessidades (4 casas, soma exata).
+  - Sem `medir`, metade para cada área (comportamento original). `render()` sempre passa o medidor
+    (`src/pdf/measure.ts`): o mesmo `fitText`, a mesma fonte (Arimo Regular) e a mesma entrelinha do desenhador,
+    para que medição e desenho concordem.
+
 ## Margens (spec §8.3)
 
 A NT-008 é ambígua: o item 2.2.2 fixa a margem em 0,15–0,20 cm, e o item 2.4.5 posiciona os blocos a 0,30 cm da borda

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mapDanfse } from "../src/documents/danfse/map.js";
 import type { DanfseModel, DestinatarioModo } from "../src/documents/danfse/model.js";
 import { DANFSE_NT008_V102 } from "../src/layout/danfse-nt008-v1.02.js";
-import { computeLayout, type PlacedBlock } from "../src/layout/flow.js";
+import { lineCm } from "../src/layout/fit.js";
+import { computeLayout, type Medidor, type PlacedBlock } from "../src/layout/flow.js";
 import { buildInfNFSe } from "./helpers/nfse-builder.js";
 
 const base = (): DanfseModel => mapDanfse(buildInfNFSe());
@@ -60,9 +61,11 @@ describe("computeLayout", () => {
     const freed = r(3 * (1.94 - 0.32));
     const sx = DANFSE_NT008_V102.blocks.find((b) => b.id === "servico")!.fields.find((f) => f.id === "xDescServ")!;
     const si = DANFSE_NT008_V102.blocks.find((b) => b.id === "infoCompl")!.fields[0]!;
-    const grown =
-      fld(blk(page, "servico"), "xDescServ").h - sx.h + (fld(blk(page, "infoCompl"), "infoCompl").h - si.h);
-    expect(r(grown)).toBe(freed);
+    const gServ = r(fld(blk(page, "servico"), "xDescServ").h - sx.h);
+    const gInfo = r(fld(blk(page, "infoCompl"), "infoCompl").h - si.h);
+    expect(r(gServ + gInfo)).toBe(freed);
+    // sem medidor: metade para cada (comportamento original)
+    expect(gServ).toBe(r(freed / 2));
   });
 
   it("textos de proprio_tomador e issqnNaoSujeito", () => {
@@ -128,5 +131,83 @@ describe("computeLayout", () => {
                       expect(f.y + f.h).toBeLessThanOrEqual(b.y + b.h + 1e-9);
                     }
                 }
+  });
+});
+
+describe("computeLayout com medidor (altura liberada distribuída pela necessidade medida)", () => {
+  /** Medidor sintético: 10 caracteres por cm de largura (203 por linha em 20,30 cm), no mínimo 1 linha. */
+  const medir: Medidor = (t, w, pt) => Math.max(1, Math.ceil(t.length / Math.round(w * 10))) * lineCm(pt);
+  const lc = lineCm(7);
+  const semPessoas = (): DanfseModel => {
+    const m = full();
+    m.tomador = null;
+    m.destinatario = null;
+    m.destinatarioModo = "nao_identificado";
+    m.intermediario = null;
+    return m;
+  };
+  const freedSemPessoas = r(3 * (1.94 - 0.32));
+  const cresc = (page: { blocks: PlacedBlock[] }) => {
+    const sx = DANFSE_NT008_V102.blocks.find((b) => b.id === "servico")!.fields.find((f) => f.id === "xDescServ")!;
+    const si = DANFSE_NT008_V102.blocks.find((b) => b.id === "infoCompl")!.fields[0]!;
+    return {
+      serv: r(fld(blk(page, "servico"), "xDescServ").h - sx.h),
+      info: r(fld(blk(page, "infoCompl"), "infoCompl").h - si.h),
+    };
+  };
+
+  it("descrição longa + infoCompl curto: a descrição cresce mais e fica com toda a sobra", () => {
+    const m = semPessoas();
+    m.xDescServ = "d".repeat(203 * 6); // 6 linhas a 203 caracteres por linha (20,30 cm × 10)
+    m.infoCompl = "curta";
+    const page = computeLayout(m, { canhoto: true, medir });
+    const g = cresc(page);
+    expect(r(g.serv + g.info)).toBe(freedSemPessoas);
+    expect(g.info).toBe(0); // 1 linha + Totais cabem nos 5,42 cm de base
+    expect(g.serv).toBe(freedSemPessoas);
+    expect(g.serv).toBeGreaterThan(g.info);
+  });
+
+  it("as duas necessidades cabem: cada uma recebe a sua e a sobra vai para a descrição", () => {
+    const m = semPessoas();
+    m.xDescServ = "curta";
+    m.infoCompl = "i".repeat(203 * 20); // 20 linhas: PAD + 20 lc + lc − 5,42
+    const needInfo = Math.ceil((0.05 + 21 * lc - 5.42) * 1e4 - 1e-6) / 1e4;
+    expect(needInfo).toBeGreaterThan(0);
+    const g = cresc(computeLayout(m, { canhoto: true, medir }));
+    expect(g.info).toBe(needInfo);
+    expect(g.serv).toBe(r(freedSemPessoas - needInfo));
+  });
+
+  it("as necessidades excedem a altura liberada: divide na proporção, soma exata", () => {
+    const m = semPessoas();
+    m.descCodTrib = "c";
+    m.xDescServ = "d".repeat(203 * 30);
+    m.infoCompl = "i".repeat(203 * 40);
+    const needDesc = 2 * 0.05 + lc + lineCm(6) + 30 * lc - (14.42 - 13.39);
+    const needInfo = 0.05 + 41 * lc - 5.42;
+    const g = cresc(computeLayout(m, { canhoto: true, medir }));
+    expect(r(g.serv + g.info)).toBe(freedSemPessoas);
+    expect(g.serv / freedSemPessoas).toBeCloseTo(needDesc / (needDesc + needInfo), 3);
+  });
+
+  it("descCodTrib de várias linhas entra na necessidade (até 3 linhas)", () => {
+    const m = semPessoas();
+    m.xDescServ = "curta";
+    m.infoCompl = "i".repeat(203 * 40); // pede mais do que a altura liberada
+    m.descCodTrib = "c";
+    const g1 = cresc(computeLayout(m, { canhoto: true, medir }));
+    m.descCodTrib = "c".repeat(203 * 3);
+    const g3 = cresc(computeLayout(m, { canhoto: true, medir }));
+    m.descCodTrib = "c".repeat(203 * 8); // limitado a 3 linhas
+    const g8 = cresc(computeLayout(m, { canhoto: true, medir }));
+    expect(g3.serv).toBeGreaterThan(g1.serv);
+    expect(g8.serv).toBe(g3.serv);
+  });
+
+  it("sem altura liberada o medidor não muda nada", () => {
+    const m = full();
+    m.xDescServ = "d".repeat(5000);
+    expect(computeLayout(m, { canhoto: true, medir })).toEqual(computeLayout(m, { canhoto: true }));
   });
 });

@@ -32,8 +32,7 @@ export const LIMITES = {
   codTrib: 14,
   cNBS: 12,
   localPrestacao: 42,
-  descCodTrib: 170,
-  xDescServ: 1300,
+  // descCodTrib e xDescServ: sem limite de caracteres — ocupam a área disponível (layout/servico.ts).
   // Tributação municipal (ISSQN)
   tribISSQN: 21,
   localIncid: 42,

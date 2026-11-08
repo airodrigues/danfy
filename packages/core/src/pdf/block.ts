@@ -1,6 +1,7 @@
 import type { DanfseModel } from "../documents/danfse/model.js";
-import { FONT_MIN } from "../layout/fit.js";
+import { FONT_MIN, fitText, lineCm, sanitizeForFont } from "../layout/fit.js";
 import type { PlacedBlock, PlacedField } from "../layout/flow.js";
+import { linhasDescCodTrib, SERVICO_ROTULO_PT } from "../layout/servico.js";
 import {
   AREA,
   ascentPt,
@@ -22,7 +23,6 @@ const SPECIAL = new Set(["logo", "titulo", "qr", "qrTexto"]);
 /** Razão aproximada altura das maiúsculas / ascendente da Arimo (métricas da Liberation Sans/Arial). */
 const CAP_RATIO = 0.77;
 
-const lineCm = (pt: number): number => (pt * LINE_HEIGHT) / PT_PER_CM;
 
 /** Célula do título: coluna 1 da 1ª linha; se o título tem linha própria (infoCompl), largura total. */
 export function titleCell(block: PlacedBlock): { x: number; y: number; w: number; h: number } {
@@ -97,14 +97,45 @@ function drawInfoCompl(ctx: DrawCtx, f: PlacedField, totais: string): void {
   drawFitted(ctx, totais, { x: f.x + PAD, top, w: f.w - 2 * PAD, h: lh }, ctx.regular, VALOR_PT);
 }
 
+/**
+ * Área de descrição do SERVIÇO PRESTADO (ver layout/servico.ts): descCodTrib quebra em até 3 linhas (as de que
+ * precisa, sem tirar da descrição o rótulo e uma linha) e "Descrição do Serviço" começa logo abaixo da última linha
+ * desenhada, ocupando toda a altura restante até a base do campo xDescServ. "..." só se o texto não couber.
+ */
+function drawServicoDescricao(ctx: DrawCtx, d: PlacedField, x: PlacedField): void {
+  const lc = lineCm(VALOR_PT);
+  const left = d.x + PAD;
+  const w = d.w - 2 * PAD;
+  const bottom = x.y + x.h;
+  const precisa = fitText(sanitizeForFont(d.text, ctx.regular), {
+    font: ctx.regular,
+    sizePt: VALOR_PT,
+    widthCm: w,
+    heightCm: Number.MAX_SAFE_INTEGER,
+    lineHeight: LINE_HEIGHT,
+  }).lines.length;
+  const n = linhasDescCodTrib(precisa, bottom - d.y);
+  let top = d.y + PAD;
+  drawFitted(ctx, d.text, { x: left, top, w, h: n * lc }, ctx.regular, VALOR_PT, { wrap: true });
+  top += n * lc + PAD;
+  if (x.label !== null) {
+    drawFitted(ctx, x.label, { x: left, top, w, h: lineCm(SERVICO_ROTULO_PT) }, ctx.bold, SERVICO_ROTULO_PT);
+    top += lineCm(SERVICO_ROTULO_PT);
+  }
+  if (x.text) drawFitted(ctx, x.text, { x: left, top, w, h: bottom - top }, ctx.regular, VALOR_PT, { wrap: true });
+}
+
 export function drawBlockText(ctx: DrawCtx, block: PlacedBlock, title: string | null, model: DanfseModel): void {
   if (block.mode === "suprimido") {
     drawSuppressed(ctx, block);
     return;
   }
   if (title) drawTitle(ctx, block, title);
+  const descCodTrib = block.id === "servico" ? block.fields.find((f) => f.id === "descCodTrib") : undefined;
+  const xDescServ = block.id === "servico" ? block.fields.find((f) => f.id === "xDescServ") : undefined;
+  if (descCodTrib && xDescServ) drawServicoDescricao(ctx, descCodTrib, xDescServ);
   for (const f of block.fields) {
-    if (SPECIAL.has(f.id)) continue;
+    if (SPECIAL.has(f.id) || (descCodTrib && xDescServ && (f === descCodTrib || f === xDescServ))) continue;
     if (block.id === "infoCompl" && f.id === "infoCompl") drawInfoCompl(ctx, f, model.totaisAproximados);
     else drawField(ctx, f);
   }

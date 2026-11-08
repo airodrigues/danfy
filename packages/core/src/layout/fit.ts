@@ -3,7 +3,13 @@ import { truncate } from "../format/text.js";
 
 export const FONT_MIN = { conteudo: 7, rotulo: 6, titulo: 7, ident: 7, cabecalho: 9 } as const;
 
-const PT_PER_CM = 72 / 2.54;
+export const PT_PER_CM = 72 / 2.54;
+/** Entrelinha (múltiplo do tamanho da fonte) usada no desenho e na medição. */
+export const LINE_HEIGHT = 1.15;
+/** Espaçamento interno das caixas de campo (cm). */
+export const PAD = 0.05;
+/** Altura (cm) de uma linha de texto de `pt` pontos. */
+export const lineCm = (pt: number): number => (pt * LINE_HEIGHT) / PT_PER_CM;
 const ELLIPSIS = "...";
 
 export interface FitOptions {
@@ -47,7 +53,8 @@ export function fitText(text: string, opts: FitOptions): FitResult {
   if (sizePt < 6) throw new Error("tamanho de fonte abaixo do mínimo da NT-008");
 
   const maxW = widthCm * PT_PER_CM;
-  const maxLines = Math.max(1, Math.floor((heightCm * PT_PER_CM) / (sizePt * lineHeight)));
+  // + 1e-6: uma altura de exatamente n linhas (calculada em cm e arredondada) comporta n linhas.
+  const maxLines = Math.max(1, Math.floor((heightCm * PT_PER_CM) / (sizePt * lineHeight) + 1e-6));
 
   const cache = new Map<string, number>();
   const w = (s: string): number => {

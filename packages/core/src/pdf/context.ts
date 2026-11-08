@@ -1,22 +1,19 @@
 import { type PDFFont, type PDFPage, type RGB, rgb } from "pdf-lib";
-import { fitText, sanitizeForFont } from "../layout/fit.js";
+import { fitText, LINE_HEIGHT, PAD, PT_PER_CM, sanitizeForFont } from "../layout/fit.js";
+
+export { LINE_HEIGHT, PAD, PT_PER_CM };
 
 // Utilitários de desenho compartilhados. Medidas de layout em cm a partir do canto superior esquerdo do
 // papel (item 2.4.5 da NT-008); o pdf-lib usa pontos com origem no canto inferior esquerdo.
 
 export const PAGE_W_PT = 595.28;
 export const PAGE_H_PT = 841.89;
-export const PT_PER_CM = 72 / 2.54;
 export const AREA = { x: 0.3, y: 0.3, w: 20.4 } as const;
 
 export const PRETO = rgb(0, 0, 0);
 export const CINZA_5 = rgb(0.95, 0.95, 0.95);
 export const VERMELHO = rgb(1, 0, 0);
 export const CINZA_MARCA = rgb(0.65, 0.65, 0.65);
-
-/** Espaçamento interno das caixas de campo (cm). */
-export const PAD = 0.05;
-export const LINE_HEIGHT = 1.15;
 
 export const cm2pt = (cm: number): number => cm * PT_PER_CM;
 /** y (cm, a partir do topo) → y do pdf-lib (pt, a partir da base). */

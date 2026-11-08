@@ -4,8 +4,11 @@ import { describe, expect, it } from "vitest";
 import { mapDanfse } from "../src/documents/danfse/map.js";
 import type { DanfseModel, DanfsePessoa } from "../src/documents/danfse/model.js";
 import { DANFSE_NT008_V102 } from "../src/layout/danfse-nt008-v1.02.js";
-import { computeLayout } from "../src/layout/flow.js";
+import { computeLayout, type PlacedBlock } from "../src/layout/flow.js";
 import { drawDanfse, QR_TEXTO } from "../src/pdf/draw.js";
+import { medidorArimo } from "../src/pdf/measure.js";
+import { lineCm } from "../src/layout/fit.js";
+import { alturaAreaServico, DESC_COD_TRIB_MAX_LINHAS } from "../src/layout/servico.js";
 import { detectDocument } from "../src/detect.js";
 import { loadXml } from "../src/xml/load.js";
 import { hasPrivateFixtures, listPrivateNfse } from "./helpers/fixtures.js";
@@ -21,6 +24,12 @@ async function render(
   canhoto = false,
 ): Promise<Uint8Array> {
   return drawDanfse(computeLayout(m, { canhoto }), m, situacao);
+}
+
+/** Como render(), mas com o medidor da Arimo (o caminho de produção: altura distribuída pela necessidade). */
+async function renderMedido(m: DanfseModel, canhoto = false): Promise<{ pdf: Uint8Array; servico: PlacedBlock }> {
+  const layout = computeLayout(m, { canhoto, medir: await medidorArimo() });
+  return { pdf: await drawDanfse(layout, m, "normal"), servico: layout.blocks.find((b) => b.id === "servico")! };
 }
 
 const base = (o: Parameters<typeof buildInfNFSe>[0] = {}): DanfseModel => mapDanfse(buildInfNFSe(o));
@@ -94,7 +103,7 @@ function expectInsideArea(items: PdfTextItem[], msg: (it: PdfTextItem, i: number
   });
 }
 
-/** Modelo de pior caso: todos os campos no maxChars, descrição e informações complementares no limite. */
+/** Modelo de pior caso: todos os campos no maxChars, descrições e informações complementares no limite do XSD. */
 function worstCase(): DanfseModel {
   const m = base();
   const pessoa = (): DanfsePessoa => ({ ...m.prestador });
@@ -119,7 +128,8 @@ function worstCase(): DanfseModel {
     }
   }
   const url = `https://www.exemplo.gov.br/${"caminho-muito-longo/".repeat(15)}?q=${"x".repeat(80)}`;
-  m.xDescServ = `${url} ${"Descrição do serviço prestado ".repeat(60)}`.slice(0, 1300);
+  m.descCodTrib = "Tributação municipal Kz7 ".repeat(30).slice(0, 600);
+  m.xDescServ = `${url} ${"Descrição do serviço prestado ".repeat(80)}`.slice(0, 2000);
   m.infoCompl = "Informação complementar extensa | ".repeat(70).slice(0, 2000);
   return m;
 }
@@ -279,19 +289,148 @@ describe("drawDanfse", () => {
 
   it("pior caso: 1 página e nenhum texto fora da área útil", async () => {
     const m = worstCase();
-    const pdf = await render(m, "normal", true);
-    const doc = await load(pdf);
-    expect(doc.getPageCount()).toBe(1);
-    const { items } = await extractPdfText(pdf);
-    const vis = visible(items);
-    expect(vis.length).toBeGreaterThan(100);
+    for (const medido of [false, true]) {
+      const { pdf, servico } = medido ? await renderMedido(m, true) : { pdf: await render(m, "normal", true), servico: null };
+      const doc = await load(pdf);
+      expect(doc.getPageCount()).toBe(1);
+      const { items } = await extractPdfText(pdf);
+      const vis = visible(items);
+      expect(vis.length).toBeGreaterThan(100);
+      expectInsideArea(vis, (it) => it.str);
+      // sem supressões e com canhoto não há altura liberada: descCodTrib e a descrição longa ficam com uma linha
+      // cada, truncadas com "..."; a linha de Totais Aproximados continua presente
+      const desc = vis.filter((i) => i.str.startsWith("https://www.exemplo.gov.br/"));
+      expect(desc).toHaveLength(1);
+      expect(desc[0]!.str.endsWith("...")).toBe(true);
+      const cod = deTexto(vis, m.descCodTrib);
+      expect(cod).toHaveLength(1);
+      expect(cod[0]!.str.endsWith("...")).toBe(true);
+      expect(vis.some((i) => i.str.startsWith(m.totaisAproximados.slice(0, 20)))).toBe(true);
+      if (servico) {
+        // nenhum texto do serviço (descCodTrib e descrição) fora da área do bloco
+        const doServico = deTexto(vis, m.descCodTrib).concat(deTexto(vis, m.xDescServ));
+        expect(doServico.length).toBeGreaterThanOrEqual(2);
+        for (const i of doServico) {
+          expect(baseCm(i)).toBeGreaterThan(servico.y);
+          expect(baseCm(i) + descCm(i)).toBeLessThanOrEqual(servico.y + servico.h + 1e-6);
+        }
+      }
+    }
+  });
+});
+
+/** Linha de base (cm, a partir do topo). */
+const baseCm = (i: PdfTextItem): number => (PAGE_H_PT - i.y) / PT_PER_CM;
+/** Descendente aproximado (cm) do item: 0,212 × tamanho (Arimo). */
+const descCm = (i: PdfTextItem): number => (0.212 * i.size) / PT_PER_CM;
+/** Itens de texto (7pt Regular) que são pedaços de `texto` (sem o "..." final): as linhas desenhadas de um campo. */
+const deTexto = (items: PdfTextItem[], texto: string): PdfTextItem[] =>
+  items.filter((i) => {
+    const core = i.str.trim().replace(/\.\.\.$/, "").trim();
+    return core.length >= 5 && Math.abs(i.size - 7) < 1e-3 && arimo(i.fontName) === "Regular" && texto.includes(core);
+  });
+
+describe("área de descrição do SERVIÇO PRESTADO (medidor = desenhador)", () => {
+  const ROTULO = "Descrição do Serviço";
+  const semPessoas = (): DanfseModel => {
+    const m = base();
+    m.tomador = null;
+    m.destinatario = null;
+    m.destinatarioModo = "nao_identificado";
+    m.intermediario = null;
+    return m;
+  };
+  /** Linhas do descCodTrib e da descrição, com as verificações comuns (1 página, dentro da área e do bloco). */
+  async function partes(m: DanfseModel, canhoto = false) {
+    const { pdf, servico } = await renderMedido(m, canhoto);
+    expect((await load(pdf)).getPageCount()).toBe(1);
+    const vis = visible((await extractPdfText(pdf)).items);
     expectInsideArea(vis, (it) => it.str);
-    // sem supressões e com canhoto não há altura liberada: a descrição longa cabe numa linha truncada com "...";
-    // a linha de Totais Aproximados continua presente
-    const desc = vis.filter((i) => i.str.startsWith("https://www.exemplo.gov.br/"));
-    expect(desc).toHaveLength(1);
-    expect(desc[0]!.str.endsWith("...")).toBe(true);
-    expect(vis.some((i) => i.str.startsWith(m.totaisAproximados.slice(0, 20)))).toBe(true);
+    const rotulo = vis.find((i) => i.str === ROTULO)!;
+    expect(rotulo).toBeDefined();
+    const descCod = deTexto(vis, m.descCodTrib);
+    const desc = deTexto(vis, m.xDescServ);
+    for (const i of [...descCod, ...desc]) {
+      expect(baseCm(i)).toBeGreaterThan(servico.y);
+      expect(baseCm(i) + descCm(i)).toBeLessThanOrEqual(servico.y + servico.h + 1e-6);
+    }
+    for (const i of descCod) expect(i.y).toBeGreaterThan(rotulo.y);
+    for (const i of desc) expect(i.y).toBeLessThan(rotulo.y);
+    const doBloco = vis.filter((i) => baseCm(i) > servico.y && baseCm(i) <= servico.y + servico.h);
+    return { descCod, desc, rotulo, doBloco };
+  }
+  const junta = (xs: PdfTextItem[]) =>
+    [...xs].sort((a, b) => b.y - a.y).map((i) => i.str).join(" ").replace(/\s+/g, " ").trim();
+
+  it("descrição longa que cabe: desenhada inteira, sem '...', dentro do bloco", async () => {
+    const m = semPessoas();
+    m.xDescServ = "Manutenção preventiva e corretiva do equipamento, com troca de peças e testes. ".repeat(14).trim();
+    const { desc, doBloco } = await partes(m);
+    expect(desc.length).toBeGreaterThan(5);
+    expect(junta(desc)).toBe(m.xDescServ);
+    expect(doBloco.some((i) => i.str.endsWith("..."))).toBe(false);
+  });
+
+  it("descrição enorme com canhoto e nada suprimido: '...' na última linha, 1 página, nada fora da área", async () => {
+    const m = worstCase();
+    const { desc } = await partes(m, true);
+    expect(desc.length).toBeGreaterThanOrEqual(1);
+    expect(desc.at(-1)!.str.endsWith("...")).toBe(true);
+  });
+
+  it("área com exatamente a altura medida: o desenho cabe sem '...' (medidor e desenhador concordam)", async () => {
+    const medir = await medidorArimo();
+    const casos: [string, string][] = [
+      ["Código curto", "Serviço de manutenção com troca de óleo, filtros e revisão geral. ".repeat(9).trim()],
+      ["Lubrificação, limpeza, lustração, revisão, carga e recarga, conserto e restauração; ".repeat(3).trim(), "WMQ@ largas ".repeat(60).trim()],
+      ["c", "palavra-sem-espaco-".repeat(40)],
+    ];
+    for (const [cod, texto] of casos) {
+      const m = base();
+      m.descCodTrib = cod;
+      m.xDescServ = texto;
+      const layout = computeLayout(m, { canhoto: true });
+      const serv = layout.blocks.find((b) => b.id === "servico")!;
+      const d = serv.fields.find((f) => f.id === "descCodTrib")!;
+      const x = serv.fields.find((f) => f.id === "xDescServ")!;
+      const lc = lineCm(7);
+      const linhas = Math.min(DESC_COD_TRIB_MAX_LINHAS, Math.round(medir(cod, d.w - 0.1, 7) / lc));
+      const precisa = alturaAreaServico(linhas, medir(texto, x.w - 0.1, 7));
+      // aumenta só a área (e o bloco) para exatamente a altura medida, arredondada para cima em 4 casas
+      const extra = Math.ceil((precisa - (x.y + x.h - d.y)) * 1e4) / 1e4;
+      x.h += extra;
+      serv.h += extra;
+      for (const b of layout.blocks) if (b.y > serv.y) {
+        b.y += extra;
+        for (const f of b.fields) f.y += extra;
+      }
+      const vis = visible((await extractPdfText(await drawDanfse(layout, m, "normal"))).items);
+      const linhasCod = cod.length >= 5 ? deTexto(vis, cod) : [];
+      const linhasDesc = deTexto(vis, texto);
+      const semEspaco = (t: string) => t.replace(/\s+/g, "");
+      expect(semEspaco(junta(linhasDesc))).toBe(semEspaco(texto)); // a palavra longa é quebrada sem espaço
+      expect(linhasDesc.length).toBeGreaterThan(3);
+      expect(linhasDesc.some((i) => i.str.endsWith("..."))).toBe(false);
+      if (cod.length >= 5) expect(junta(linhasCod)).toBe(cod);
+      for (const i of linhasDesc) expect(baseCm(i) + descCm(i)).toBeLessThanOrEqual(serv.y + serv.h + 1e-6);
+    }
+  });
+
+  it("descCodTrib maior que uma linha quebra (até 3 linhas) sem '...' quando cabe", async () => {
+    const m = semPessoas();
+    m.descCodTrib = "Lubrificação, limpeza, lustração, revisão, carga e recarga, conserto e restauração; ".repeat(3).trim();
+    const { descCod, rotulo } = await partes(m);
+    expect(descCod.length).toBeGreaterThan(1);
+    expect(descCod.length).toBeLessThanOrEqual(3);
+    expect(junta(descCod)).toBe(m.descCodTrib);
+    // o rótulo começa logo abaixo da última linha do descCodTrib (PAD + 1 linha de 7pt)
+    const ultima = Math.min(...descCod.map((i) => i.y));
+    expect(ultima - rotulo.y).toBeLessThan(7 * 1.15 + 0.05 * PT_PER_CM + 1);
+
+    m.descCodTrib = "Descrição de tributação municipal muito extensa ".repeat(13).trim(); // > 3 linhas
+    const r2 = await partes(m);
+    expect(r2.descCod).toHaveLength(3);
+    expect(r2.descCod.at(-1)!.str.endsWith("...")).toBe(true);
   });
 });
 

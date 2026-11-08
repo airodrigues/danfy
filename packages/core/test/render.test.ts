@@ -17,8 +17,8 @@ const ca = createTestCa({ leafCnpj: CNPJ });
 const signer = { nome: "Teste", cnpjs: [CNPJ] };
 const CHAVE = NFSE_DEFAULTS.chave;
 
-function nfseAssinada(): string {
-  const semStub = buildNfseXml().replace(/<Signature[\s\S]*<\/Signature>/, "");
+function nfseAssinada(o: Parameters<typeof buildNfseXml>[0] = {}): string {
+  const semStub = buildNfseXml(o).replace(/<Signature[\s\S]*<\/Signature>/, "");
   return ca.signXml(semStub, `NFS${CHAVE}`);
 }
 
@@ -109,6 +109,18 @@ describe("render (sintético)", () => {
     const r = await render({ xml: nfseAssinada(), options: { situacao: "substituida" } }, deps);
     expect(r.situacao).toBe("substituida");
     expect(r.situacaoOrigem).toBe("manual");
+  });
+
+  it("usa o medidor: a descrição longa ocupa a altura liberada e sai inteira, sem '...'", async () => {
+    // ~10 linhas: com metade da altura liberada (sem medidor) não caberia; pela necessidade medida, cabe.
+    const xDescServ = "Prestação de serviços de manutenção preventiva e corretiva conforme contrato vigente. ".repeat(17).trim();
+    const r = await render({ xml: nfseAssinada({ xDescServ }) }, deps);
+    const linhas = (await extractPdfText(r.pdf)).items
+      .map((i) => i.str.trim())
+      .filter((t) => t.length >= 5 && xDescServ.includes(t.replace(/\.\.\.$/, "")));
+    expect(linhas.length).toBeGreaterThan(5);
+    expect(linhas.some((t) => t.endsWith("..."))).toBe(false);
+    expect(linhas.join(" ")).toBe(xDescServ);
   });
 
   it("canhoto é aceito", async () => {

@@ -18,15 +18,17 @@ describe("serviço", () => {
     expect(map().cNBS).toBe("1.2001.21.00");
     expect(map({ cNBS: undefined }).cNBS).toBe("-");
   });
-  it("descCodTrib usa xTribMun quando existe e, senão, xTribNac (170)", () => {
+  // NT-008 item 2.1: as quantidades de caracteres sugeridas não são obrigatórias; o "..." só entra no desenho, quando
+  // o texto não cabe na área disponível. O mapeador mantém o texto inteiro (o XSD já limita: 600 e 2000).
+  it("descCodTrib usa xTribMun quando existe e, senão, xTribNac — texto inteiro, sem truncar", () => {
     expect(map().descCodTrib).toBe(D.xTribNac);
     expect(map({ xTribMun: "Descrição municipal" }).descCodTrib).toBe("Descrição municipal");
-    const t = map({ xTribNac: "x".repeat(600) }).descCodTrib;
-    expect(t).toBe("x".repeat(167) + "...");
+    expect(map({ xTribNac: "x".repeat(600) }).descCodTrib).toBe("x".repeat(600));
+    expect(map({ xTribNac: "" }).descCodTrib).toBe("-");
   });
-  it("xDescServ (1300)", () => {
+  it("xDescServ — texto inteiro, sem truncar", () => {
     expect(map().xDescServ).toBe(D.xDescServ);
-    expect(map({ xDescServ: "d".repeat(2000) }).xDescServ).toBe("d".repeat(1297) + "...");
+    expect(map({ xDescServ: "d".repeat(2000) }).xDescServ).toBe("d".repeat(2000));
   });
   it('localPrestacao = "<xLocPrestacao> / <UF> / BR"', () => {
     expect(map().localPrestacao).toBe("São Paulo / SP / BR");

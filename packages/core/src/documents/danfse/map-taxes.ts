@@ -53,8 +53,10 @@ function servico({ nfse, dps }: Ctx) {
       localUfPais(t(nfse, "xLocPrestacao"), t(dps, "serv/locPrest/cLocPrestacao"), t(dps, "serv/locPrest/cPaisPrestacao")),
       LIMITES.localPrestacao,
     ),
-    descCodTrib: txt(t(nfse, "xTribMun") ?? t(nfse, "xTribNac"), LIMITES.descCodTrib),
-    xDescServ: txt(t(cServ, "xDescServ"), LIMITES.xDescServ),
+    // Sem truncar (NT-008 item 2.1: a quantidade de caracteres é sugestão; o "..." fica para o desenho, só quando
+    // o texto não cabe na área disponível). O XSD já limita: 600 e 2000 caracteres.
+    descCodTrib: orDash(t(nfse, "xTribMun") ?? t(nfse, "xTribNac")),
+    xDescServ: orDash(t(cServ, "xDescServ")),
   };
 }
 

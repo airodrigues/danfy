@@ -167,8 +167,10 @@ const servico = build("servico", "SERVIÇO PRESTADO", 12.74, 1.69, [
     field("cNBS", "Código da NBS", C3, 12.74, W, H, LIMITES.cNBS),
     field("localPrestacao", "Local da Prestação / Sigla UF / País", C4, 12.74, W, H, LIMITES.localPrestacao),
   ],
-  [field("descCodTrib", null, C1, 13.39, WF, 0.38, LIMITES.descCodTrib)],
-  [field("xDescServ", "Descrição do Serviço", C1, 13.79, WF, H, LIMITES.xDescServ, { growable: true, wrap: true })],
+  // descCodTrib e xDescServ formam uma área única (layout/servico.ts): descCodTrib em até 3 linhas e a descrição
+  // logo abaixo, até a base de xDescServ. Sem maxChars: o "..." só entra se o texto não couber na altura.
+  [field("descCodTrib", null, C1, 13.39, WF, 0.38, undefined, { wrap: true })],
+  [field("xDescServ", "Descrição do Serviço", C1, 13.79, WF, H, undefined, { growable: true, wrap: true })],
 ]);
 
 const issqn = build(
