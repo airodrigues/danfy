@@ -39,7 +39,7 @@ try {
   r.pdf; // Uint8Array com o DANFSe (1 página A4)
   r.metadados; r.situacao; r.situacaoOrigem; r.xmlSha256; r.layoutVersao; r.motorVersao; r.avisos;
 } catch (e) {
-  if (e instanceof DanfyError) console.error(`${e.codigo}: ${mensagem(e.codigo, "pt-BR", e.detalhes)}`);
+  if (e instanceof DanfyError) console.error(`${e.codigo}: ${mensagem(e.codigo, "pt", e.detalhes)}`);
 }
 ```
 

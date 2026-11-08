@@ -1,0 +1,662 @@
+{
+  "Meta": {
+    "title": "Danfy — DANFSe a partir do XML da NFS-e Nacional",
+    "description": "Gere o DANFSe a partir do XML da NFS-e Nacional, com assinatura validada."
+  },
+  "Theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Automático"
+  },
+  "errosApp": {
+    "VALIDACAO": "Valor inválido.",
+    "PEDIDO_JA_ABERTO": "Já existe um pedido em aberto para esta organização.",
+    "CONFIRMACAO_INVALIDA": "A confirmação não confere.",
+    "PROIBIDO": "Você não tem permissão para esta ação."
+  },
+  "Locale": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "Shell": {
+    "navegacao": "Navegação principal",
+    "abrirMenu": "Abrir menu",
+    "fecharMenu": "Fechar menu",
+    "comoFunciona": "Como funciona",
+    "privacidade": "Privacidade",
+    "api": "API",
+    "faq": "Perguntas frequentes",
+    "entrar": "Entrar",
+    "criarConta": "Criar conta grátis"
+  },
+  "Dropzone": {
+    "erroTipo": "Envie um arquivo XML (.xml).",
+    "erroTamanho": "O arquivo passa do limite de {max}."
+  },
+  "Preview": {
+    "carregando": "Carregando o DANFSe...",
+    "erro": "Não foi possível exibir o PDF."
+  },
+  "Footer": {
+    "privacidade": "Privacidade",
+    "termos": "Termos de uso",
+    "api": "Documentação da API",
+    "nota": "Danfy não é um serviço oficial da Receita Federal nem do Sistema Nacional da NFS-e."
+  },
+  "Hero": {
+    "selo": "Processamos e descartamos — seu XML nunca é armazenado",
+    "titulo": "Gere o DANFSe a partir do XML da NFS-e Nacional",
+    "subtitulo": "Conforme a NT-008 v1.02, com assinatura digital validada. Grátis, sem cadastro.",
+    "tagAssinatura": "Assinatura ICP-Brasil",
+    "tagEsquema": "Esquema oficial",
+    "tagBrasil": "Servidores no Brasil",
+    "conviteTitulo": "Gostou?",
+    "conviteTexto": "Crie uma conta grátis para guardar seus PDFs por 90 dias e usar a API.",
+    "conviteAcao": "Criar conta grátis"
+  },
+  "Conversor": {
+    "titulo": "Conversor de NFS-e",
+    "dropRotulo": "Arraste o XML da NFS-e aqui",
+    "dropDica": "ou clique para escolher · até {max}",
+    "eventoRotulo": "+ XML do evento (opcional)",
+    "eventoDica": "cancelamento ou substituição",
+    "arquivoNota": "Nota",
+    "arquivoEvento": "Evento",
+    "remover": "Remover",
+    "situacao": "Situação",
+    "situacaoNormal": "Normal",
+    "situacaoCancelada": "Cancelada",
+    "situacaoSubstituida": "Substituída",
+    "canhoto": "Canhoto",
+    "contador": "{usadas} de {limite} gerações hoje",
+    "gerar": "Gerar DANFSe",
+    "gerando": "Gerando...",
+    "erroTitulo": "Não foi possível gerar o DANFSe",
+    "conviteLimite": "Precisa de mais gerações? Crie uma conta grátis.",
+    "conviteAcao": "Criar conta grátis"
+  },
+  "Resultado": {
+    "assinatura": "Assinatura válida",
+    "homologacao": "Homologação",
+    "cancelada": "Cancelada",
+    "substituida": "Substituída",
+    "numero": "NFS-e nº {numero}",
+    "baixar": "Baixar PDF",
+    "outro": "Gerar outro",
+    "previa": "DANFSe nº {numero}"
+  },
+  "erros": {
+    "NAO_AUTENTICADO": {
+      "dica": "Não conseguimos autenticar o envio. Recarregue a página e tente de novo."
+    },
+    "NAO_AUTENTICADO_TURNSTILE": {
+      "dica": "A verificação anti-robô falhou. Recarregue a página, aguarde um instante e tente de novo."
+    },
+    "ARQUIVO_GRANDE": {
+      "dica": "Envie apenas o XML da nota, sem anexos nem compactação."
+    },
+    "XML_MALFORMADO": {
+      "dica": "Confira se o arquivo é o XML original, em UTF-8 e sem alterações, e não outro formato."
+    },
+    "TIPO_NAO_SUPORTADO": {
+      "dica": "Envie o XML de uma NFS-e do Padrão Nacional já autorizada."
+    },
+    "TIPO_NAO_SUPORTADO_DPS": {
+      "dica": "Este arquivo é uma DPS, o documento enviado antes da autorização. Envie a NFS-e autorizada, baixada do Portal Nacional."
+    },
+    "XSD_INVALIDO": {
+      "dica": "O XML foi alterado ou não segue o leiaute oficial. Baixe-o de novo no emissor."
+    },
+    "ASSINATURA_INVALIDA": {
+      "dica": "A assinatura não confere com o conteúdo. Use o XML original, sem edições, como baixado do Portal Nacional."
+    },
+    "EVENTO_INVALIDO": {
+      "dica": "Confira se o evento pertence a esta mesma nota."
+    },
+    "LIMITE_EXCEDIDO": {
+      "dica": "Você atingiu o limite de gerações sem cadastro. Tente amanhã ou crie uma conta grátis."
+    },
+    "ERRO_RENDERIZACAO": {
+      "dica": "Tente novamente em instantes."
+    },
+    "ERRO_INTERNO": {
+      "dica": "Tente novamente em instantes. Se persistir, fale conosco."
+    },
+    "REDE": {
+      "dica": "Não foi possível falar com o servidor. Verifique sua conexão e tente de novo."
+    }
+  },
+  "Secoes": {
+    "porqueTitulo": "Por que o Danfy",
+    "porque1Titulo": "Seu XML não fica aqui",
+    "porque1Texto": "Processado em memória e descartado. Só guardamos o PDF de quem tem conta, por 90 dias.",
+    "porque2Titulo": "Validação de verdade",
+    "porque2Texto": "Esquema oficial e assinatura digital conferidos antes de gerar o documento.",
+    "porque3Titulo": "Fiel à NT-008",
+    "porque3Texto": "Layout, regras de supressão e marca d'água de nota cancelada ou substituída.",
+    "comoTitulo": "Como funciona",
+    "como1Titulo": "Envie o XML",
+    "como1Texto": "Arraste o XML da NFS-e Nacional (e, se quiser, o do evento).",
+    "como2Titulo": "Validamos",
+    "como2Texto": "Conferimos o esquema e a assinatura digital do documento.",
+    "como3Titulo": "Baixe o PDF",
+    "como3Texto": "Confira a prévia e baixe o DANFSe pronto para usar.",
+    "devTitulo": "Para desenvolvedores",
+    "devTexto": "Uma chamada: o XML entra, o PDF sai. Mesma validação do site, documentação interativa e coleção do Postman.",
+    "devAcao": "Ver a documentação da API",
+    "planosTitulo": "Grátis × com conta",
+    "colRecurso": "Recurso",
+    "colAnonimo": "Sem cadastro",
+    "colConta": "Conta grátis",
+    "linhaGeracoes": "Gerações",
+    "anonGeracoes": "{n} por dia",
+    "contaGeracoes": "{n} por mês · precisa de mais? fale conosco",
+    "linhaHistorico": "Histórico e PDFs guardados",
+    "contaHistorico": "{dias} dias",
+    "linhaApi": "API REST",
+    "faqTitulo": "Perguntas frequentes",
+    "faixaTitulo": "Histórico, PDFs guardados e API — grátis",
+    "faixaAcao": "Criar conta grátis"
+  },
+  "SoftwareApp": {
+    "nome": "Danfy",
+    "descricao": "Gera o DANFSe em PDF a partir do XML da NFS-e Nacional, com validação de esquema e assinatura digital."
+  },
+  "faq": {
+    "q1": {
+      "pergunta": "A API oficial do DANFSe foi suspensa. E agora?",
+      "resposta": "O Danfy gera o DANFSe localmente a partir do XML da NFS-e, conforme a NT-008 v1.02, sem depender da API oficial de geração."
+    },
+    "q2": {
+      "pergunta": "O Danfy guarda meu XML ou meu certificado?",
+      "resposta": "Não. O XML é processado em memória e descartado, e nunca pedimos certificado digital. Só guardamos o PDF de quem tem conta, por 90 dias."
+    },
+    "q3": {
+      "pergunta": "Funciona com notas de homologação e canceladas?",
+      "resposta": "Sim. Notas de homologação são identificadas, e você pode enviar o XML do evento para gerar o DANFSe de notas canceladas ou substituídas."
+    },
+    "q4": {
+      "pergunta": "Por que recebi o erro de assinatura inválida?",
+      "resposta": "O XML provavelmente foi editado depois de assinado. Use o arquivo original, como baixado do Portal Nacional da NFS-e."
+    },
+    "q5": {
+      "pergunta": "Posso gerar DANFSe pela API?",
+      "resposta": "Pode. Crie uma conta grátis, gere uma chave de API e envie o XML. A documentação interativa e a coleção do Postman estão em Para desenvolvedores."
+    }
+  },
+  "Docs": {
+    "meta": "Documentação da API do Danfy: autenticação, cotas, erros e exemplos em curl, Node, Python e C#.",
+    "titulo": "Documentação da API",
+    "intro": "A API do Danfy gera o DANFSe em PDF a partir do XML da NFS-e Nacional. Uma única rota, POST /api/v1/danfse, recebe o XML (e, se quiser, o do evento), valida o esquema e a assinatura digital e devolve o PDF. O XML é processado em memória e descartado.",
+    "baixarOpenapi": "Baixar OpenAPI",
+    "baixarPostman": "Baixar coleção do Postman",
+    "authTitulo": "Autenticação",
+    "authTexto": "Crie uma chave de API na sua conta e envie-a em todas as requisições no cabeçalho Authorization: Bearer dfy_live_... A chave aparece uma única vez, na criação. Se for revogada, deixa de valer na hora. Use a chave só em servidores, nunca no navegador: a API não habilita CORS.",
+    "cotasTitulo": "Cotas e limites",
+    "cotasTexto": "Só gerações com sucesso contam para a cota mensal da conta. Cada resposta traz X-Danfy-Quota-Limit e X-Danfy-Quota-Remaining. Ao exceder o limite, a resposta é 429 LIMITE_EXCEDIDO com o cabeçalho Retry-After, em segundos. Há também um limite de rajada por minuto, por chave. Toda resposta traz X-Request-Id; informe-o ao falar com o suporte.",
+    "errosTitulo": "Erros",
+    "errosTexto": "Os erros vêm como JSON no formato { codigo, mensagem, detalhes }. O idioma da mensagem segue o cabeçalho Accept-Language.",
+    "colunas": {
+      "codigo": "Código",
+      "http": "HTTP",
+      "quando": "Quando acontece",
+      "fazer": "O que fazer"
+    },
+    "erroQuando": {
+      "NAO_AUTENTICADO": "Chave de API ausente, inválida ou revogada.",
+      "ARQUIVO_GRANDE": "O XML passa do tamanho máximo permitido (padrão 1 MiB).",
+      "XML_MALFORMADO": "O arquivo não é um XML bem formado.",
+      "TIPO_NAO_SUPORTADO": "O XML não é uma NFS-e Nacional autorizada (por exemplo, uma DPS).",
+      "XSD_INVALIDO": "O XML não segue o leiaute oficial.",
+      "ASSINATURA_INVALIDA": "A assinatura digital não confere com o conteúdo.",
+      "EVENTO_INVALIDO": "O XML do evento é inválido ou não pertence à nota enviada.",
+      "LIMITE_EXCEDIDO": "A cota ou o limite de rajada foi excedido.",
+      "ERRO_RENDERIZACAO": "Falha ao desenhar o PDF.",
+      "ERRO_INTERNO": "Falha interna ou tempo esgotado (a geração é cortada em 10 s)."
+    },
+    "exemplosTitulo": "Exemplos",
+    "exemplosTexto": "Em todos os exemplos, troque dfy_live_... pela sua chave.",
+    "multipartTitulo": "Envio por multipart (devolve o PDF)",
+    "multipartTexto": "Campo xml com a nota e, opcionalmente, o campo evento. A resposta é o PDF.",
+    "jsonTitulo": "Envio de XML no corpo (devolve JSON)",
+    "jsonTexto": "Com o corpo application/xml e Accept: application/json, a resposta traz o PDF em base64 (pdfBase64) e um link assinado de 5 minutos (pdfUrl).",
+    "referenciaTitulo": "Referência interativa",
+    "referenciaCarregando": "Carregando a referência interativa...",
+    "referenciaSemJs": "A referência interativa precisa de JavaScript. Baixe o arquivo OpenAPI acima para consultá-la."
+  },
+  "Legal": {
+    "rascunho": "Rascunho — pendente de revisão jurídica",
+    "privacidadeMeta": "Como o Danfy trata seus dados: processamos e descartamos o XML.",
+    "termosMeta": "Termos de uso do Danfy."
+  },
+  "NotFound": {
+    "titulo": "Página não encontrada",
+    "texto": "O endereço que você abriu não existe ou foi movido.",
+    "voltar": "Voltar para o início"
+  },
+  "Erro": {
+    "titulo": "Algo deu errado",
+    "texto": "Não foi possível carregar esta página. Tente de novo; se persistir, fale conosco.",
+    "tentar": "Tentar de novo",
+    "voltar": "Voltar para o início",
+    "referencia": "Referência"
+  },
+  "Auth": {
+    "titulo": {
+      "entrar": "Entrar",
+      "cadastro": "Criar conta",
+      "recuperar": "Recuperar senha",
+      "nova": "Definir nova senha"
+    },
+    "subtitulo": {
+      "entrar": "Acesse seu histórico e suas chaves de API.",
+      "cadastro": "Grátis. Guarde seus PDFs por 90 dias e use a API.",
+      "recuperar": "Informe seu e-mail e enviaremos um link para criar uma nova senha.",
+      "nova": "Escolha uma senha com pelo menos 10 caracteres."
+    },
+    "meta": {
+      "entrar": "Entre no Danfy com e-mail, Google ou Microsoft.",
+      "cadastro": "Crie sua conta grátis no Danfy.",
+      "recuperar": "Recupere o acesso à sua conta do Danfy.",
+      "nova": "Defina uma nova senha para sua conta do Danfy."
+    },
+    "email": "E-mail",
+    "senha": "Senha",
+    "novaSenha": "Nova senha",
+    "senhaDica": "Mínimo de 10 caracteres.",
+    "acao": {
+      "entrar": "Entrar",
+      "cadastro": "Criar conta",
+      "recuperar": "Enviar link",
+      "nova": "Salvar nova senha"
+    },
+    "aguarde": "Aguarde...",
+    "google": "Continuar com Google",
+    "microsoft": "Continuar com Microsoft",
+    "ou": "ou",
+    "esqueci": "Esqueci minha senha",
+    "semConta": "Ainda não tem conta?",
+    "criarConta": "Criar conta grátis",
+    "jaTem": "Já tem conta?",
+    "entrarLink": "Entrar",
+    "voltarEntrar": "Voltar para entrar",
+    "naoConfirmado": "Seu e-mail ainda não foi confirmado.",
+    "reenviar": "Reenviar confirmação",
+    "reenviado": "Enviamos a confirmação novamente. Confira seu e-mail.",
+    "confira": {
+      "titulo": "Confira seu e-mail",
+      "texto": "Enviamos um link de confirmação para {email}. Abra-o para ativar a conta."
+    },
+    "recuperacaoEnviada": {
+      "titulo": "Confira seu e-mail",
+      "texto": "Se existir uma conta para esse e-mail, enviamos um link para criar uma nova senha."
+    },
+    "novaOk": "Senha atualizada. Entrando...",
+    "erros": {
+      "senhaCurta": "A senha precisa ter pelo menos 10 caracteres.",
+      "senhaFraca": "Escolha uma senha mais forte.",
+      "emailInvalido": "Informe um e-mail válido.",
+      "turnstile": "Não foi possível concluir a verificação anti-robô. Tente novamente.",
+      "generico": "Algo deu errado. Tente novamente em instantes.",
+      "credenciais": "E-mail ou senha inválidos.",
+      "indisponivel": "A autenticação está indisponível no momento. Tente novamente mais tarde.",
+      "callback": "Não foi possível concluir a entrada. Tente novamente.",
+      "semSessao": "O link expirou ou já foi usado. Peça um novo em Recuperar senha."
+    }
+  },
+  "App": {
+    "nav": {
+      "historico": "Histórico",
+      "chaves": "Chaves de API",
+      "configuracoes": "Configurações",
+      "docs": "Docs",
+      "admin": "Administração"
+    },
+    "perfil": "Perfil",
+    "sair": "Sair",
+    "contaMenu": "Menu da conta",
+    "menuNavegacao": "Menu de navegação",
+    "carregando": "Carregando a área logada",
+    "ir": "Ir para o conteúdo"
+  },
+  "Admin": {
+    "titulo": "Administração",
+    "navegacao": "Seções da administração",
+    "nav": {
+      "visao": "Visão geral",
+      "limites": "Limites",
+      "auditoria": "Auditoria",
+      "organizacoes": "Organizações",
+      "pedidos": "Pedidos"
+    },
+    "visao": {
+      "titulo": "Visão geral",
+      "pedidosAbertos": "Pedidos de mais cota em aberto",
+      "porDia": "Gerações por dia (últimos 30 dias, horário de Brasília)",
+      "graficoDescricao": "Gráfico de barras com gerações com sucesso e com erro por dia.",
+      "dia": "Dia",
+      "sucesso": "Sucesso",
+      "erro": "Erro",
+      "errosPorCodigo": "Erros por código",
+      "codigo": "Código",
+      "total": "Total",
+      "nenhumErro": "Nenhum erro no período.",
+      "maioresOrgs": "Maiores organizações do mês",
+      "org": "Organização",
+      "usado": "Usado",
+      "limite": "Limite",
+      "nenhumUso": "Nenhum uso neste mês.",
+      "tabelaDias": "Ver os números por dia"
+    },
+    "limites": {
+      "titulo": "Limites globais",
+      "intro": "Valores padrão para todas as organizações. Cada alteração fica registrada na auditoria.",
+      "revisar": "Revisar alterações",
+      "confirmarTitulo": "Confirmar alterações",
+      "confirmarTexto": "Estas alterações valem para todos os usuários:",
+      "de": "de {de} para {para}",
+      "confirmar": "Confirmar e salvar",
+      "cancelar": "Cancelar",
+      "salvo": "Limites salvos.",
+      "semMudanca": "Nenhum valor foi alterado.",
+      "falha": "Não foi possível salvar. Tente novamente.",
+      "erroFaixa": "Valor fora da faixa permitida ({min} a {max}).",
+      "campos": {
+        "anon_limite_diario": "Gerações por dia sem conta (por IP)",
+        "gratis_limite_mensal": "Gerações por mês no plano gratuito",
+        "retencao_dias": "Retenção dos PDFs (dias)",
+        "xml_tamanho_max": "Tamanho máximo do XML (bytes)",
+        "api_rajada_por_minuto": "Requisições por minuto por chave de API",
+        "contato_email": "E-mail de contato público",
+        "aviso_email": "E-mail dos avisos de pedidos de limite"
+      },
+      "grupoLimites": "Limites e retenção",
+      "grupoEmails": "E-mails",
+      "ajuda": {
+        "contato_email": "Aparece nas páginas de Privacidade e Termos de uso. Obrigatório.",
+        "aviso_email": "Recebe o aviso quando alguém pede mais limite. Se ficar vazio, usa a variável de ambiente ADMIN_NOTIFY_EMAIL."
+      },
+      "erroEmail": "Informe um e-mail válido (até 254 caracteres).",
+      "vazioAmbiente": "vazio (usa ADMIN_NOTIFY_EMAIL)"
+    },
+    "auditoria": {
+      "titulo": "Auditoria de limites",
+      "vazio": "Nenhuma alteração registrada.",
+      "alvo": "Alvo",
+      "global": "Global",
+      "chave": "Configuração",
+      "de": "De",
+      "para": "Para",
+      "quem": "Quem",
+      "quando": "Quando",
+      "proxima": "Próxima página",
+      "padrao": "padrão"
+    },
+    "mfa": {
+      "titulo": "Verificação em duas etapas",
+      "cadastroIntro": "A administração exige um segundo fator. Escaneie o QR code no seu aplicativo autenticador e digite o código de 6 dígitos.",
+      "configurar": "Configurar autenticador",
+      "qrAlt": "QR code para o aplicativo autenticador",
+      "segredo": "Ou digite este segredo:",
+      "desafioIntro": "Digite o código de 6 dígitos do seu aplicativo autenticador.",
+      "codigo": "Código",
+      "verificar": "Verificar",
+      "erroCodigo": "Código incorreto ou expirado.",
+      "falha": "Não foi possível concluir. Tente novamente."
+    },
+    "organizacoes": {
+      "titulo": "Organizações",
+      "intro": "Busque por nome, identificador ou e-mail do dono. Mostra até 50 resultados.",
+      "buscar": "Buscar organização",
+      "buscarBotao": "Buscar",
+      "vazio": "Nenhuma organização encontrada.",
+      "org": "Organização",
+      "dono": "Dono",
+      "usado": "Uso no mês",
+      "limite": "Limite",
+      "acoes": "Ações",
+      "especial": "especial",
+      "limiteEspecial": "Limite especial",
+      "removerLimite": "Remover limite especial",
+      "tituloDefinir": "Limite especial de {org}",
+      "tituloRemover": "Remover limite especial de {org}",
+      "novoLimite": "Gerações por mês",
+      "textoRemover": "A organização volta a usar o limite global.",
+      "confirmar": "Confirmar",
+      "cancelar": "Cancelar",
+      "erroFaixa": "Informe um inteiro de 0 a 1.000.000.",
+      "falha": "Não foi possível salvar. Tente novamente.",
+      "proibido": "Você não tem permissão para esta ação.",
+      "limiteDefinido": "Limite especial definido.",
+      "limiteRemovido": "Limite especial removido."
+    },
+    "pedidos": {
+      "titulo": "Pedidos de limite",
+      "filtro": "Filtrar por situação",
+      "vazio": "Nenhum pedido nesta situação.",
+      "status": {
+        "aberto": "Em aberto",
+        "atendido": "Atendidos",
+        "recusado": "Recusados",
+        "todos": "Todos"
+      },
+      "org": "Organização",
+      "volume": "Volume estimado",
+      "uso": "Uso",
+      "usoMes": "Uso no mês / limite",
+      "contato": "Contato",
+      "data": "Data",
+      "situacao": "Situação",
+      "usos": {
+        "web": "Web",
+        "api": "API",
+        "ambos": "Web e API"
+      },
+      "atender": "Atender",
+      "recusar": "Recusar",
+      "tituloAtender": "Atender pedido de {org}",
+      "tituloRecusar": "Recusar pedido de {org}",
+      "novoLimite": "Novo limite mensal (volume estimado: {volume})",
+      "motivo": "Motivo (opcional)",
+      "confirmar": "Confirmar",
+      "cancelar": "Cancelar",
+      "erroFaixa": "Informe um inteiro de 0 a 1.000.000.",
+      "falha": "Não foi possível concluir. O pedido pode já ter sido resolvido.",
+      "proibido": "Você não tem permissão para esta ação.",
+      "atendidoOk": "Pedido atendido e limite aplicado.",
+      "recusadoOk": "Pedido recusado.",
+      "motivoRecusa": "Motivo: {motivo}"
+    }
+  },
+  "Historico": {
+    "titulo": "Histórico",
+    "envio": {
+      "titulo": "Nova geração",
+      "maisOpcoes": "Mais opções",
+      "requestId": "ID da requisição: {id}"
+    },
+    "uso": {
+      "titulo": "Uso do mês",
+      "texto": "{usado} de {limite} gerações",
+      "barra": "Uso mensal de gerações",
+      "precisoDeMais": "Preciso de mais"
+    },
+    "pedido": {
+      "titulo": "Pedir mais gerações",
+      "intro": "Conte quanto você precisa e retornamos por e-mail.",
+      "volume": "Volume mensal estimado",
+      "uso": "Como pretende usar",
+      "usoWeb": "Pelo site",
+      "usoApi": "Pela API",
+      "usoAmbos": "Site e API",
+      "telefone": "Telefone (opcional)",
+      "mensagem": "Mensagem (opcional)",
+      "enviar": "Enviar pedido",
+      "cancelar": "Cancelar",
+      "fechar": "Fechar",
+      "erroVolume": "Informe um número inteiro entre 1 e 10.000.000.",
+      "erroTelefone": "Use só números, espaços e + ( ) -, até 30 caracteres.",
+      "erroMensagem": "A mensagem pode ter até 1.000 caracteres.",
+      "enviado": "Pedido enviado. Avisaremos por e-mail.",
+      "falha": "Não foi possível enviar o pedido. Tente novamente.",
+      "enviadoEm": "Pedido enviado em {data}"
+    },
+    "filtros": {
+      "rotulo": "Filtros do histórico",
+      "periodo": "Período",
+      "p7d": "Últimos 7 dias",
+      "p30d": "Últimos 30 dias",
+      "p90d": "Últimos 90 dias",
+      "personalizado": "Personalizado",
+      "de": "De",
+      "ate": "Até",
+      "intervaloInvalido": "Informe datas válidas, com a inicial antes da final e no máximo 366 dias.",
+      "status": "Status",
+      "todos": "Todos",
+      "canal": "Canal",
+      "busca": "Buscar",
+      "buscaPlaceholder": "Chave, número ou CNPJ/CPF",
+      "limpar": "Limpar filtros"
+    },
+    "tabela": {
+      "rotulo": "Gerações",
+      "numero": "Número",
+      "tomador": "Tomador",
+      "valor": "Valor",
+      "canal": "Canal",
+      "status": "Status",
+      "data": "Data",
+      "abrir": "Abrir geração {numero}",
+      "semNumero": "sem número",
+      "carregarMais": "Carregar mais",
+      "primeiraPagina": "Voltar ao início",
+      "semResultado": "Nenhuma geração com esses filtros."
+    },
+    "canal": {
+      "web": "Web",
+      "api": "API"
+    },
+    "status": {
+      "sucesso": "Sucesso",
+      "erro": "Erro"
+    },
+    "situacao": {
+      "normal": "Normal",
+      "cancelada": "Cancelada",
+      "substituida": "Substituída"
+    },
+    "vazio": {
+      "titulo": "Sua primeira geração leva três passos",
+      "p1": "Baixe o XML da NFS-e autorizada no Portal Nacional ou no seu emissor.",
+      "p2": "Arraste o arquivo para a área de envio acima.",
+      "p3": "Pronto: o DANFSe aparece aqui, com histórico e download por 90 dias."
+    },
+    "painel": {
+      "rotulo": "Detalhe da geração",
+      "titulo": "NFS-e nº {numero}",
+      "fechar": "Fechar painel",
+      "expandir": "Abrir em tela cheia",
+      "baixar": "Baixar PDF",
+      "carregando": "Carregando detalhes",
+      "falhou": "Não foi possível carregar os detalhes.",
+      "chave": "Chave de acesso",
+      "prestador": "Prestador",
+      "tomador": "Tomador",
+      "valor": "Valor líquido",
+      "competencia": "Competência",
+      "geradoEm": "Gerada em",
+      "expiraEm": "Disponível até",
+      "canal": "Canal",
+      "erroTitulo": "Esta geração falhou",
+      "semPdf": "Sem PDF disponível para esta geração.",
+      "previa": "DANFSe nº {numero}"
+    },
+    "detalhe": {
+      "voltar": "Voltar ao histórico"
+    }
+  },
+  "Chaves": {
+    "titulo": "Chaves de API",
+    "intro": "Use chaves para gerar o DANFSe pela API. Cada chave vale para toda a organização.",
+    "nome": "Nome da chave",
+    "nomeDica": "Ex.: Produção",
+    "criar": "Criar chave",
+    "erroNome": "Informe um nome de 1 a 60 caracteres.",
+    "falha": "Não foi possível concluir. Tente novamente.",
+    "dialogo": {
+      "titulo": "Sua nova chave",
+      "aviso": "Copie e guarde agora: por segurança, esta chave não será exibida de novo.",
+      "copiar": "Copiar chave",
+      "copiada": "Chave copiada.",
+      "fechar": "Fechar"
+    },
+    "lista": {
+      "titulo": "Chaves da organização",
+      "vazio": "Nenhuma chave criada ainda.",
+      "nome": "Nome",
+      "prefixo": "Chave",
+      "criada": "Criada em",
+      "ultimoUso": "Último uso",
+      "estado": "Situação",
+      "nunca": "Nunca usada",
+      "ativa": "Ativa",
+      "revogada": "Revogada",
+      "revogar": "Revogar"
+    },
+    "revogar": {
+      "titulo": "Revogar chave?",
+      "texto": "A chave {nome} deixará de funcionar imediatamente. Esta ação não pode ser desfeita.",
+      "confirmar": "Revogar",
+      "cancelar": "Cancelar"
+    }
+  },
+  "Configuracoes": {
+    "titulo": "Configurações da organização",
+    "nome": "Nome da organização",
+    "canhoto": "Incluir o canhoto por padrão",
+    "idioma": "Idioma padrão",
+    "idiomaPt": "Português",
+    "idiomaEn": "English",
+    "salvar": "Salvar",
+    "salvo": "Configurações salvas.",
+    "erroNome": "Informe um nome de 1 a 80 caracteres.",
+    "falha": "Não foi possível salvar. Tente novamente."
+  },
+  "Perfil": {
+    "titulo": "Perfil",
+    "nome": "Nome",
+    "idioma": "Idioma",
+    "tema": "Tema",
+    "salvar": "Salvar",
+    "salvo": "Perfil salvo.",
+    "erroNome": "O nome pode ter até 80 caracteres.",
+    "falha": "Não foi possível salvar. Tente novamente.",
+    "senha": {
+      "titulo": "Alterar senha",
+      "nova": "Nova senha",
+      "alterar": "Alterar senha",
+      "ok": "Senha alterada.",
+      "curta": "A senha precisa ter pelo menos 10 caracteres.",
+      "fraca": "Escolha uma senha mais forte.",
+      "falha": "Não foi possível alterar a senha. Entre novamente e tente de novo."
+    },
+    "perigo": {
+      "titulo": "Zona de perigo",
+      "texto": "Excluir a conta apaga para sempre sua organização, o histórico, os PDFs e as chaves de API. Não há como desfazer.",
+      "excluir": "Excluir conta",
+      "dialogoTitulo": "Excluir conta?",
+      "dialogoTexto": "Para confirmar, digite o seu e-mail: {email}",
+      "campo": "E-mail de confirmação",
+      "confirmar": "Excluir definitivamente",
+      "cancelar": "Cancelar"
+    }
+  },
+  "Concluir": {
+    "titulo": "Concluir a exclusão da conta",
+    "texto": "A exclusão da sua conta foi interrompida e seus dados já foram apagados, mas o seu acesso ainda existe. Para concluir, digite o seu e-mail: {email}",
+    "campo": "E-mail de confirmação",
+    "concluir": "Concluir exclusão",
+    "falha": "Não foi possível concluir. Tente novamente."
+  }
+}

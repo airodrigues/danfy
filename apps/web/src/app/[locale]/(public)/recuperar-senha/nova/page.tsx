@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { cadastrar, novaSenha, recuperar } from "../../../../../server/auth/acoes";
+import { obterSupabasePublico, obterTurnstileSiteKey } from "../../../../../server/deps";
+import { AuthForm } from "../../../../../ui/public/AuthForm";
+import s from "../../../../../ui/public/auth.module.css";
+
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Auth" });
+  return { title: `${t("titulo.nova")} | Danfy`, description: t("meta.nova"), robots: { index: false } };
+}
+
+export default async function Page({ params }: Props) {
+  const { locale: l } = await params;
+  setRequestLocale(l);
+  const locale = l === "en" ? "en" : "pt";
+  return (
+    <div className={s.caixa}>
+      <AuthForm
+        modo="nova"
+        locale={locale}
+        siteKey={obterTurnstileSiteKey()}
+        supabase={obterSupabasePublico()}
+        acoes={{ cadastrar, recuperar, novaSenha }}
+      />
+    </div>
+  );
+}

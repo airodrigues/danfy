@@ -1,0 +1,112 @@
+.raiz {
+  min-height: 100dvh;
+  background: var(--dfy-bg);
+  color: var(--dfy-text);
+  font-family: var(--dfy-font);
+}
+
+.pular {
+  position: absolute;
+  inset-inline-start: var(--dfy-space-3);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  background: var(--dfy-surface);
+  color: var(--dfy-primary);
+  border-radius: var(--dfy-radius-s);
+}
+.pular:focus {
+  top: var(--dfy-space-2);
+}
+
+.conteudo {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--dfy-space-5) var(--dfy-space-4);
+}
+
+.navDesktop {
+  display: flex;
+  align-items: stretch;
+  gap: var(--dfy-space-4);
+  align-self: stretch;
+}
+.item,
+.item:visited {
+  display: inline-flex;
+  align-items: center;
+  color: var(--dfy-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  padding: 0 var(--dfy-space-1);
+}
+.item:hover {
+  color: var(--dfy-text);
+}
+.item[aria-current="page"] {
+  color: var(--dfy-primary);
+  font-weight: 600;
+  border-bottom-color: var(--dfy-primary);
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--dfy-primary);
+}
+
+.menuMovel {
+  display: none;
+}
+
+.acoes {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 47.99rem) {
+  .navDesktop {
+    display: none;
+  }
+  .menuMovel {
+    display: inline-flex;
+  }
+}
+
+/* Esqueleto enquanto o UI5 carrega (só no cliente) */
+.esqBarra {
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--dfy-space-4);
+  padding: 0 var(--dfy-space-4);
+  background: var(--dfy-surface);
+  border-bottom: 1px solid var(--dfy-border);
+}
+.esqBloco {
+  border-radius: var(--dfy-radius-s);
+  background: var(--dfy-border);
+  opacity: 0.6;
+}
+.esqLinha {
+  height: 1rem;
+  width: 5rem;
+}
+.esqCard {
+  height: 10rem;
+  margin-top: var(--dfy-space-4);
+  border-radius: var(--dfy-radius-m);
+  background: var(--dfy-surface);
+  border: 1px solid var(--dfy-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .esqBloco {
+    animation: pulso 1.4s ease-in-out infinite;
+  }
+}
+@keyframes pulso {
+  50% {
+    opacity: 0.3;
+  }
+}

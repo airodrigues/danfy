@@ -76,7 +76,7 @@ export async function main(argv: string[], io: CliIo = IO_PADRAO): Promise<numbe
     try {
       writeFileSync(a.saida, r.pdf);
     } catch {
-      io.out(`ERRO_INTERNO: ${mensagem("ERRO_INTERNO", "pt-BR")} Não foi possível gravar o arquivo de saída: ${a.saida}`);
+      io.out(`ERRO_INTERNO: ${mensagem("ERRO_INTERNO", "pt")} Não foi possível gravar o arquivo de saída: ${a.saida}`);
       return 1;
     }
     io.out(a.saida);
@@ -88,7 +88,7 @@ export async function main(argv: string[], io: CliIo = IO_PADRAO): Promise<numbe
     }
     const codigo = e instanceof DanfyError ? e.codigo : "ERRO_INTERNO";
     const detalhes = e instanceof DanfyError ? e.detalhes : undefined;
-    io.out(`${codigo}: ${mensagem(codigo, "pt-BR", detalhes)}`);
+    io.out(`${codigo}: ${mensagem(codigo, "pt", detalhes)}`);
     return 1;
   }
 }

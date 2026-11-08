@@ -1,0 +1,662 @@
+{
+  "Meta": {
+    "title": "Danfy — DANFSe from the National NFS-e XML",
+    "description": "Generate the DANFSe from the National NFS-e XML, with validated signature."
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "errosApp": {
+    "VALIDACAO": "Invalid value.",
+    "PEDIDO_JA_ABERTO": "There is already an open request for this organization.",
+    "CONFIRMACAO_INVALIDA": "The confirmation does not match.",
+    "PROIBIDO": "You are not allowed to perform this action."
+  },
+  "Locale": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "Shell": {
+    "navegacao": "Main navigation",
+    "abrirMenu": "Open menu",
+    "fecharMenu": "Close menu",
+    "comoFunciona": "How it works",
+    "privacidade": "Privacy",
+    "api": "API",
+    "faq": "FAQ",
+    "entrar": "Sign in",
+    "criarConta": "Create free account"
+  },
+  "Dropzone": {
+    "erroTipo": "Upload an XML file (.xml).",
+    "erroTamanho": "The file exceeds the {max} limit."
+  },
+  "Preview": {
+    "carregando": "Loading the DANFSe...",
+    "erro": "The PDF could not be displayed."
+  },
+  "Footer": {
+    "privacidade": "Privacy",
+    "termos": "Terms of use",
+    "api": "API documentation",
+    "nota": "Danfy is not an official service of the Brazilian Federal Revenue or of the National NFS-e System."
+  },
+  "Hero": {
+    "selo": "We process and discard — your XML is never stored",
+    "titulo": "Generate the DANFSe from the National NFS-e XML",
+    "subtitulo": "Following NT-008 v1.02, with validated digital signature. Free, no sign-up.",
+    "tagAssinatura": "ICP-Brasil signature",
+    "tagEsquema": "Official schema",
+    "tagBrasil": "Servers in Brazil",
+    "conviteTitulo": "Liked it?",
+    "conviteTexto": "Create a free account to keep your PDFs for 90 days and use the API.",
+    "conviteAcao": "Create free account"
+  },
+  "Conversor": {
+    "titulo": "NFS-e converter",
+    "dropRotulo": "Drop the NFS-e XML here",
+    "dropDica": "or click to choose · up to {max}",
+    "eventoRotulo": "+ Event XML (optional)",
+    "eventoDica": "cancellation or substitution",
+    "arquivoNota": "Invoice",
+    "arquivoEvento": "Event",
+    "remover": "Remove",
+    "situacao": "Status",
+    "situacaoNormal": "Normal",
+    "situacaoCancelada": "Cancelled",
+    "situacaoSubstituida": "Replaced",
+    "canhoto": "Receipt stub",
+    "contador": "{usadas} of {limite} generations today",
+    "gerar": "Generate DANFSe",
+    "gerando": "Generating...",
+    "erroTitulo": "The DANFSe could not be generated",
+    "conviteLimite": "Need more generations? Create a free account.",
+    "conviteAcao": "Create free account"
+  },
+  "Resultado": {
+    "assinatura": "Valid signature",
+    "homologacao": "Test environment",
+    "cancelada": "Cancelled",
+    "substituida": "Replaced",
+    "numero": "NFS-e no. {numero}",
+    "baixar": "Download PDF",
+    "outro": "Generate another",
+    "previa": "DANFSe no. {numero}"
+  },
+  "erros": {
+    "NAO_AUTENTICADO": {
+      "dica": "We could not authenticate the upload. Reload the page and try again."
+    },
+    "NAO_AUTENTICADO_TURNSTILE": {
+      "dica": "The anti-bot check failed. Reload the page, wait a moment and try again."
+    },
+    "ARQUIVO_GRANDE": {
+      "dica": "Upload only the invoice XML, with no attachments or compression."
+    },
+    "XML_MALFORMADO": {
+      "dica": "Check that the file is the original XML, in UTF-8 and unmodified, not another format."
+    },
+    "TIPO_NAO_SUPORTADO": {
+      "dica": "Upload an authorized National Standard NFS-e XML."
+    },
+    "TIPO_NAO_SUPORTADO_DPS": {
+      "dica": "This file is a DPS, the document sent before authorization. Upload the authorized NFS-e, downloaded from the National Portal."
+    },
+    "XSD_INVALIDO": {
+      "dica": "The XML was changed or does not follow the official layout. Download it again from the issuer."
+    },
+    "ASSINATURA_INVALIDA": {
+      "dica": "The signature does not match the content. Use the original XML, unedited, as downloaded from the National Portal."
+    },
+    "EVENTO_INVALIDO": {
+      "dica": "Check that the event belongs to this same invoice."
+    },
+    "LIMITE_EXCEDIDO": {
+      "dica": "You reached the limit for generations without an account. Try tomorrow or create a free account."
+    },
+    "ERRO_RENDERIZACAO": {
+      "dica": "Try again in a moment."
+    },
+    "ERRO_INTERNO": {
+      "dica": "Try again in a moment. If it persists, contact us."
+    },
+    "REDE": {
+      "dica": "Could not reach the server. Check your connection and try again."
+    }
+  },
+  "Secoes": {
+    "porqueTitulo": "Why Danfy",
+    "porque1Titulo": "Your XML does not stay here",
+    "porque1Texto": "Processed in memory and discarded. We only keep the PDF for account holders, for 90 days.",
+    "porque2Titulo": "Real validation",
+    "porque2Texto": "Official schema and digital signature checked before the document is generated.",
+    "porque3Titulo": "Faithful to NT-008",
+    "porque3Texto": "Layout, suppression rules and the watermark for cancelled or replaced invoices.",
+    "comoTitulo": "How it works",
+    "como1Titulo": "Upload the XML",
+    "como1Texto": "Drop the National NFS-e XML (and, if you want, the event XML).",
+    "como2Titulo": "We validate",
+    "como2Texto": "We check the schema and the digital signature of the document.",
+    "como3Titulo": "Download the PDF",
+    "como3Texto": "Review the preview and download the ready-to-use DANFSe.",
+    "devTitulo": "For developers",
+    "devTexto": "One call: XML in, PDF out. Same validation as the website, interactive documentation and a Postman collection.",
+    "devAcao": "See the API documentation",
+    "planosTitulo": "Free × with an account",
+    "colRecurso": "Feature",
+    "colAnonimo": "No sign-up",
+    "colConta": "Free account",
+    "linhaGeracoes": "Generations",
+    "anonGeracoes": "{n} per day",
+    "contaGeracoes": "{n} per month · need more? contact us",
+    "linhaHistorico": "History and stored PDFs",
+    "contaHistorico": "{dias} days",
+    "linhaApi": "REST API",
+    "faqTitulo": "Frequently asked questions",
+    "faixaTitulo": "History, stored PDFs and API — free",
+    "faixaAcao": "Create free account"
+  },
+  "SoftwareApp": {
+    "nome": "Danfy",
+    "descricao": "Generates the DANFSe PDF from the National NFS-e XML, with schema and digital signature validation."
+  },
+  "faq": {
+    "q1": {
+      "pergunta": "The official DANFSe API was suspended. Now what?",
+      "resposta": "Danfy generates the DANFSe locally from the NFS-e XML, following NT-008 v1.02, without relying on the official generation API."
+    },
+    "q2": {
+      "pergunta": "Does Danfy keep my XML or my certificate?",
+      "resposta": "No. The XML is processed in memory and discarded, and we never ask for a digital certificate. We only keep the PDF for account holders, for 90 days."
+    },
+    "q3": {
+      "pergunta": "Does it work with test-environment and cancelled invoices?",
+      "resposta": "Yes. Test-environment invoices are flagged, and you can upload the event XML to generate the DANFSe of cancelled or replaced invoices."
+    },
+    "q4": {
+      "pergunta": "Why did I get an invalid signature error?",
+      "resposta": "The XML was probably edited after being signed. Use the original file, as downloaded from the National NFS-e Portal."
+    },
+    "q5": {
+      "pergunta": "Can I generate the DANFSe through the API?",
+      "resposta": "Yes. Create a free account, generate an API key and send the XML. The interactive documentation and the Postman collection are under For developers."
+    }
+  },
+  "Docs": {
+    "meta": "Danfy API documentation: authentication, quotas, errors and examples in curl, Node, Python and C#.",
+    "titulo": "API documentation",
+    "intro": "The Danfy API generates the DANFSe PDF from the National NFS-e XML. A single route, POST /api/v1/danfse, takes the XML (and optionally the event XML), validates the schema and the digital signature and returns the PDF. The XML is processed in memory and discarded.",
+    "baixarOpenapi": "Download OpenAPI",
+    "baixarPostman": "Download Postman collection",
+    "authTitulo": "Authentication",
+    "authTexto": "Create an API key in your account and send it on every request in the Authorization: Bearer dfy_live_... header. The key is shown only once, when created. A revoked key stops working immediately. Use the key on servers only, never in the browser: the API does not enable CORS.",
+    "cotasTitulo": "Quotas and limits",
+    "cotasTexto": "Only successful generations count toward the account's monthly quota. Every response carries X-Danfy-Quota-Limit and X-Danfy-Quota-Remaining. When the limit is exceeded, the response is 429 LIMITE_EXCEDIDO with the Retry-After header, in seconds. There is also a per-minute burst limit per key. Every response carries X-Request-Id; quote it when contacting support.",
+    "errosTitulo": "Errors",
+    "errosTexto": "Errors come as JSON in the format { codigo, mensagem, detalhes }. The message language follows the Accept-Language header.",
+    "colunas": {
+      "codigo": "Code",
+      "http": "HTTP",
+      "quando": "When it happens",
+      "fazer": "What to do"
+    },
+    "erroQuando": {
+      "NAO_AUTENTICADO": "API key missing, invalid or revoked.",
+      "ARQUIVO_GRANDE": "The XML exceeds the maximum allowed size (default 1 MiB).",
+      "XML_MALFORMADO": "The file is not well-formed XML.",
+      "TIPO_NAO_SUPORTADO": "The XML is not an authorized National NFS-e (for example, a DPS).",
+      "XSD_INVALIDO": "The XML does not follow the official layout.",
+      "ASSINATURA_INVALIDA": "The digital signature does not match the content.",
+      "EVENTO_INVALIDO": "The event XML is invalid or does not belong to the submitted invoice.",
+      "LIMITE_EXCEDIDO": "The quota or the burst limit was exceeded.",
+      "ERRO_RENDERIZACAO": "Failed to draw the PDF.",
+      "ERRO_INTERNO": "Internal failure or timeout (generation is cut off at 10 s)."
+    },
+    "exemplosTitulo": "Examples",
+    "exemplosTexto": "In every example, replace dfy_live_... with your key.",
+    "multipartTitulo": "Multipart upload (returns the PDF)",
+    "multipartTexto": "Field xml with the invoice and, optionally, field evento. The response is the PDF.",
+    "jsonTitulo": "XML in the body (returns JSON)",
+    "jsonTexto": "With an application/xml body and Accept: application/json, the response carries the PDF in base64 (pdfBase64) and a 5-minute signed link (pdfUrl).",
+    "referenciaTitulo": "Interactive reference",
+    "referenciaCarregando": "Loading the interactive reference...",
+    "referenciaSemJs": "The interactive reference needs JavaScript. Download the OpenAPI file above to browse it."
+  },
+  "Legal": {
+    "rascunho": "Draft — pending legal review",
+    "privacidadeMeta": "How Danfy handles your data: we process and discard the XML.",
+    "termosMeta": "Danfy terms of use."
+  },
+  "NotFound": {
+    "titulo": "Page not found",
+    "texto": "The address you opened does not exist or has moved.",
+    "voltar": "Back to home"
+  },
+  "Erro": {
+    "titulo": "Something went wrong",
+    "texto": "We could not load this page. Try again; if it persists, contact us.",
+    "tentar": "Try again",
+    "voltar": "Back to home",
+    "referencia": "Reference"
+  },
+  "Auth": {
+    "titulo": {
+      "entrar": "Sign in",
+      "cadastro": "Create account",
+      "recuperar": "Reset password",
+      "nova": "Set a new password"
+    },
+    "subtitulo": {
+      "entrar": "Access your history and API keys.",
+      "cadastro": "Free. Keep your PDFs for 90 days and use the API.",
+      "recuperar": "Enter your email and we will send you a link to create a new password.",
+      "nova": "Choose a password with at least 10 characters."
+    },
+    "meta": {
+      "entrar": "Sign in to Danfy with email, Google or Microsoft.",
+      "cadastro": "Create your free Danfy account.",
+      "recuperar": "Regain access to your Danfy account.",
+      "nova": "Set a new password for your Danfy account."
+    },
+    "email": "Email",
+    "senha": "Password",
+    "novaSenha": "New password",
+    "senhaDica": "At least 10 characters.",
+    "acao": {
+      "entrar": "Sign in",
+      "cadastro": "Create account",
+      "recuperar": "Send link",
+      "nova": "Save new password"
+    },
+    "aguarde": "Please wait...",
+    "google": "Continue with Google",
+    "microsoft": "Continue with Microsoft",
+    "ou": "or",
+    "esqueci": "Forgot my password",
+    "semConta": "No account yet?",
+    "criarConta": "Create a free account",
+    "jaTem": "Already have an account?",
+    "entrarLink": "Sign in",
+    "voltarEntrar": "Back to sign in",
+    "naoConfirmado": "Your email has not been confirmed yet.",
+    "reenviar": "Resend confirmation",
+    "reenviado": "We sent the confirmation again. Check your email.",
+    "confira": {
+      "titulo": "Check your email",
+      "texto": "We sent a confirmation link to {email}. Open it to activate your account."
+    },
+    "recuperacaoEnviada": {
+      "titulo": "Check your email",
+      "texto": "If an account exists for that email, we sent a link to create a new password."
+    },
+    "novaOk": "Password updated. Signing you in...",
+    "erros": {
+      "senhaCurta": "The password must have at least 10 characters.",
+      "senhaFraca": "Choose a stronger password.",
+      "emailInvalido": "Enter a valid email address.",
+      "turnstile": "We could not complete the anti-bot verification. Please try again.",
+      "generico": "Something went wrong. Please try again shortly.",
+      "credenciais": "Invalid email or password.",
+      "indisponivel": "Authentication is unavailable right now. Please try again later.",
+      "callback": "We could not complete the sign-in. Please try again.",
+      "semSessao": "The link has expired or was already used. Request a new one under Reset password."
+    }
+  },
+  "App": {
+    "nav": {
+      "historico": "History",
+      "chaves": "API keys",
+      "configuracoes": "Settings",
+      "docs": "Docs",
+      "admin": "Administration"
+    },
+    "perfil": "Profile",
+    "sair": "Sign out",
+    "contaMenu": "Account menu",
+    "menuNavegacao": "Navigation menu",
+    "carregando": "Loading the signed-in area",
+    "ir": "Skip to content"
+  },
+  "Admin": {
+    "titulo": "Administration",
+    "navegacao": "Administration sections",
+    "nav": {
+      "visao": "Overview",
+      "limites": "Limits",
+      "auditoria": "Audit",
+      "organizacoes": "Organizations",
+      "pedidos": "Requests"
+    },
+    "visao": {
+      "titulo": "Overview",
+      "pedidosAbertos": "Open requests for more quota",
+      "porDia": "Generations per day (last 30 days, Brasília time)",
+      "graficoDescricao": "Bar chart of successful and failed generations per day.",
+      "dia": "Day",
+      "sucesso": "Success",
+      "erro": "Error",
+      "errosPorCodigo": "Errors by code",
+      "codigo": "Code",
+      "total": "Total",
+      "nenhumErro": "No errors in the period.",
+      "maioresOrgs": "Top organizations this month",
+      "org": "Organization",
+      "usado": "Used",
+      "limite": "Limit",
+      "nenhumUso": "No usage this month.",
+      "tabelaDias": "Show the numbers per day"
+    },
+    "limites": {
+      "titulo": "Global limits",
+      "intro": "Default values for every organization. Each change is recorded in the audit log.",
+      "revisar": "Review changes",
+      "confirmarTitulo": "Confirm changes",
+      "confirmarTexto": "These changes apply to all users:",
+      "de": "from {de} to {para}",
+      "confirmar": "Confirm and save",
+      "cancelar": "Cancel",
+      "salvo": "Limits saved.",
+      "semMudanca": "No value was changed.",
+      "falha": "Could not save. Please try again.",
+      "erroFaixa": "Value outside the allowed range ({min} to {max}).",
+      "campos": {
+        "anon_limite_diario": "Generations per day without an account (per IP)",
+        "gratis_limite_mensal": "Generations per month on the free plan",
+        "retencao_dias": "PDF retention (days)",
+        "xml_tamanho_max": "Maximum XML size (bytes)",
+        "api_rajada_por_minuto": "Requests per minute per API key",
+        "contato_email": "Public contact e-mail",
+        "aviso_email": "E-mail for limit request notices"
+      },
+      "grupoLimites": "Limits and retention",
+      "grupoEmails": "E-mails",
+      "ajuda": {
+        "contato_email": "Shown on the Privacy and Terms pages. Required.",
+        "aviso_email": "Receives the notice when someone asks for a higher limit. If empty, the ADMIN_NOTIFY_EMAIL environment variable is used."
+      },
+      "erroEmail": "Enter a valid e-mail (up to 254 characters).",
+      "vazioAmbiente": "empty (uses ADMIN_NOTIFY_EMAIL)"
+    },
+    "auditoria": {
+      "titulo": "Limits audit log",
+      "vazio": "No changes recorded.",
+      "alvo": "Target",
+      "global": "Global",
+      "chave": "Setting",
+      "de": "From",
+      "para": "To",
+      "quem": "Who",
+      "quando": "When",
+      "proxima": "Next page",
+      "padrao": "default"
+    },
+    "mfa": {
+      "titulo": "Two-step verification",
+      "cadastroIntro": "Administration requires a second factor. Scan the QR code with your authenticator app and enter the 6-digit code.",
+      "configurar": "Set up authenticator",
+      "qrAlt": "QR code for the authenticator app",
+      "segredo": "Or enter this secret:",
+      "desafioIntro": "Enter the 6-digit code from your authenticator app.",
+      "codigo": "Code",
+      "verificar": "Verify",
+      "erroCodigo": "Wrong or expired code.",
+      "falha": "Could not complete. Please try again."
+    },
+    "organizacoes": {
+      "titulo": "Organizations",
+      "intro": "Search by name, slug or owner email. Shows up to 50 results.",
+      "buscar": "Search organizations",
+      "buscarBotao": "Search",
+      "vazio": "No organizations found.",
+      "org": "Organization",
+      "dono": "Owner",
+      "usado": "Usage this month",
+      "limite": "Limit",
+      "acoes": "Actions",
+      "especial": "special",
+      "limiteEspecial": "Special limit",
+      "removerLimite": "Remove special limit",
+      "tituloDefinir": "Special limit for {org}",
+      "tituloRemover": "Remove special limit for {org}",
+      "novoLimite": "Generations per month",
+      "textoRemover": "The organization goes back to the global limit.",
+      "confirmar": "Confirm",
+      "cancelar": "Cancel",
+      "erroFaixa": "Enter an integer from 0 to 1,000,000.",
+      "falha": "Could not save. Try again.",
+      "proibido": "You do not have permission for this action.",
+      "limiteDefinido": "Special limit set.",
+      "limiteRemovido": "Special limit removed."
+    },
+    "pedidos": {
+      "titulo": "Limit requests",
+      "filtro": "Filter by status",
+      "vazio": "No requests with this status.",
+      "status": {
+        "aberto": "Open",
+        "atendido": "Granted",
+        "recusado": "Refused",
+        "todos": "All"
+      },
+      "org": "Organization",
+      "volume": "Estimated volume",
+      "uso": "Use",
+      "usoMes": "Usage this month / limit",
+      "contato": "Contact",
+      "data": "Date",
+      "situacao": "Status",
+      "usos": {
+        "web": "Web",
+        "api": "API",
+        "ambos": "Web and API"
+      },
+      "atender": "Grant",
+      "recusar": "Refuse",
+      "tituloAtender": "Grant request from {org}",
+      "tituloRecusar": "Refuse request from {org}",
+      "novoLimite": "New monthly limit (estimated volume: {volume})",
+      "motivo": "Reason (optional)",
+      "confirmar": "Confirm",
+      "cancelar": "Cancel",
+      "erroFaixa": "Enter an integer from 0 to 1,000,000.",
+      "falha": "Could not complete. The request may already be resolved.",
+      "proibido": "You do not have permission for this action.",
+      "atendidoOk": "Request granted and limit applied.",
+      "recusadoOk": "Request refused.",
+      "motivoRecusa": "Reason: {motivo}"
+    }
+  },
+  "Historico": {
+    "titulo": "History",
+    "envio": {
+      "titulo": "New generation",
+      "maisOpcoes": "More options",
+      "requestId": "Request ID: {id}"
+    },
+    "uso": {
+      "titulo": "Usage this month",
+      "texto": "{usado} of {limite} generations",
+      "barra": "Monthly generations used",
+      "precisoDeMais": "I need more"
+    },
+    "pedido": {
+      "titulo": "Request more generations",
+      "intro": "Tell us how much you need and we will reply by email.",
+      "volume": "Estimated monthly volume",
+      "uso": "How you plan to use it",
+      "usoWeb": "Website",
+      "usoApi": "API",
+      "usoAmbos": "Website and API",
+      "telefone": "Phone (optional)",
+      "mensagem": "Message (optional)",
+      "enviar": "Send request",
+      "cancelar": "Cancel",
+      "fechar": "Close",
+      "erroVolume": "Enter a whole number between 1 and 10,000,000.",
+      "erroTelefone": "Use only digits, spaces and + ( ) -, up to 30 characters.",
+      "erroMensagem": "The message can have up to 1,000 characters.",
+      "enviado": "Request sent. We will reply by email.",
+      "falha": "Could not send the request. Please try again.",
+      "enviadoEm": "Request sent on {data}"
+    },
+    "filtros": {
+      "rotulo": "History filters",
+      "periodo": "Period",
+      "p7d": "Last 7 days",
+      "p30d": "Last 30 days",
+      "p90d": "Last 90 days",
+      "personalizado": "Custom",
+      "de": "From",
+      "ate": "To",
+      "intervaloInvalido": "Enter valid dates, with the start before the end and at most 366 days.",
+      "status": "Status",
+      "todos": "All",
+      "canal": "Channel",
+      "busca": "Search",
+      "buscaPlaceholder": "Key, number or CNPJ/CPF",
+      "limpar": "Clear filters"
+    },
+    "tabela": {
+      "rotulo": "Generations",
+      "numero": "Number",
+      "tomador": "Recipient",
+      "valor": "Amount",
+      "canal": "Channel",
+      "status": "Status",
+      "data": "Date",
+      "abrir": "Open generation {numero}",
+      "semNumero": "no number",
+      "carregarMais": "Load more",
+      "primeiraPagina": "Back to start",
+      "semResultado": "No generations match these filters."
+    },
+    "canal": {
+      "web": "Web",
+      "api": "API"
+    },
+    "status": {
+      "sucesso": "Success",
+      "erro": "Error"
+    },
+    "situacao": {
+      "normal": "Normal",
+      "cancelada": "Cancelled",
+      "substituida": "Replaced"
+    },
+    "vazio": {
+      "titulo": "Your first generation takes three steps",
+      "p1": "Download the authorized NFS-e XML from the national portal or your issuing system.",
+      "p2": "Drag the file onto the upload area above.",
+      "p3": "Done: the DANFSe shows up here, with history and download for 90 days."
+    },
+    "painel": {
+      "rotulo": "Generation details",
+      "titulo": "NFS-e no. {numero}",
+      "fechar": "Close panel",
+      "expandir": "Open full screen",
+      "baixar": "Download PDF",
+      "carregando": "Loading details",
+      "falhou": "Could not load the details.",
+      "chave": "Access key",
+      "prestador": "Provider",
+      "tomador": "Recipient",
+      "valor": "Net amount",
+      "competencia": "Competence",
+      "geradoEm": "Generated at",
+      "expiraEm": "Available until",
+      "canal": "Channel",
+      "erroTitulo": "This generation failed",
+      "semPdf": "No PDF available for this generation.",
+      "previa": "DANFSe no. {numero}"
+    },
+    "detalhe": {
+      "voltar": "Back to history"
+    }
+  },
+  "Chaves": {
+    "titulo": "API keys",
+    "intro": "Use keys to generate the DANFSe through the API. Each key applies to the whole organization.",
+    "nome": "Key name",
+    "nomeDica": "E.g.: Production",
+    "criar": "Create key",
+    "erroNome": "Enter a name of 1 to 60 characters.",
+    "falha": "Could not complete. Please try again.",
+    "dialogo": {
+      "titulo": "Your new key",
+      "aviso": "Copy and store it now: for security, this key will not be shown again.",
+      "copiar": "Copy key",
+      "copiada": "Key copied.",
+      "fechar": "Close"
+    },
+    "lista": {
+      "titulo": "Organization keys",
+      "vazio": "No keys created yet.",
+      "nome": "Name",
+      "prefixo": "Key",
+      "criada": "Created",
+      "ultimoUso": "Last used",
+      "estado": "Status",
+      "nunca": "Never used",
+      "ativa": "Active",
+      "revogada": "Revoked",
+      "revogar": "Revoke"
+    },
+    "revogar": {
+      "titulo": "Revoke key?",
+      "texto": "The key {nome} will stop working immediately. This cannot be undone.",
+      "confirmar": "Revoke",
+      "cancelar": "Cancel"
+    }
+  },
+  "Configuracoes": {
+    "titulo": "Organization settings",
+    "nome": "Organization name",
+    "canhoto": "Include the stub by default",
+    "idioma": "Default language",
+    "idiomaPt": "Português",
+    "idiomaEn": "English",
+    "salvar": "Save",
+    "salvo": "Settings saved.",
+    "erroNome": "Enter a name of 1 to 80 characters.",
+    "falha": "Could not save. Please try again."
+  },
+  "Perfil": {
+    "titulo": "Profile",
+    "nome": "Name",
+    "idioma": "Language",
+    "tema": "Theme",
+    "salvar": "Save",
+    "salvo": "Profile saved.",
+    "erroNome": "The name can have up to 80 characters.",
+    "falha": "Could not save. Please try again.",
+    "senha": {
+      "titulo": "Change password",
+      "nova": "New password",
+      "alterar": "Change password",
+      "ok": "Password changed.",
+      "curta": "The password must have at least 10 characters.",
+      "fraca": "Choose a stronger password.",
+      "falha": "Could not change the password. Sign in again and retry."
+    },
+    "perigo": {
+      "titulo": "Danger zone",
+      "texto": "Deleting your account permanently erases your organization, history, PDFs and API keys. This cannot be undone.",
+      "excluir": "Delete account",
+      "dialogoTitulo": "Delete account?",
+      "dialogoTexto": "To confirm, type your email: {email}",
+      "campo": "Confirmation email",
+      "confirmar": "Delete permanently",
+      "cancelar": "Cancel"
+    }
+  },
+  "Concluir": {
+    "titulo": "Finish deleting your account",
+    "texto": "The deletion of your account was interrupted and your data is already erased, but your sign-in still exists. To finish, type your email: {email}",
+    "campo": "Confirmation email",
+    "concluir": "Finish deletion",
+    "falha": "Could not complete. Please try again."
+  }
+}

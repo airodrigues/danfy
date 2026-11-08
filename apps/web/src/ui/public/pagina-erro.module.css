@@ -1,0 +1,22 @@
+/* Só tokens --dfy-*. Marca em texto, sem logotipo. */
+.pagina {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: var(--dfy-space-7) var(--dfy-space-4);
+  text-align: center;
+}
+.marca { font-size: 1.25rem; font-weight: 700; margin: 0 0 var(--dfy-space-4); }
+.codigo { font-size: 4rem; font-weight: 700; margin: 0; color: var(--dfy-primary); line-height: 1; }
+.titulo { font-size: 1.75rem; margin: var(--dfy-space-3) 0; }
+.texto { color: var(--dfy-muted); margin: 0 0 var(--dfy-space-4); }
+.referencia { color: var(--dfy-muted); font-size: 0.85rem; margin: 0 0 var(--dfy-space-4); }
+.acoes { display: flex; justify-content: center; gap: var(--dfy-space-4); flex-wrap: wrap; }
+.link {
+  font: inherit;
+  color: var(--dfy-primary);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}

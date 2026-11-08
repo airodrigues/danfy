@@ -1,0 +1,279 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-4);
+}
+
+.topo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--dfy-space-4);
+  align-items: start;
+}
+@media (max-width: 47.99rem) {
+  .topo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Área de envio */
+.envio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+}
+.envioRodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dfy-space-3);
+  flex-wrap: wrap;
+}
+.opcoes summary {
+  cursor: pointer;
+  color: var(--dfy-muted);
+  font-size: 0.875rem;
+}
+.opcoesCorpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+  margin-top: var(--dfy-space-3);
+}
+.campo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dfy-space-2);
+  font-size: 0.9rem;
+}
+.arquivo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dfy-space-3);
+  margin: 0;
+  font-size: 0.9rem;
+}
+.erro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dfy-space-2);
+  padding: var(--dfy-space-3);
+  border-radius: var(--dfy-radius-s);
+  background: var(--dfy-error-soft);
+  color: var(--dfy-text);
+}
+.erroMsg,
+.erroDica {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.erroDica {
+  color: var(--dfy-muted);
+}
+
+/* Botão com aparência de link */
+.linkBotao {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--dfy-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: start;
+}
+.linkPaginacao,
+.linkPaginacao:visited {
+  align-self: center;
+  color: var(--dfy-primary);
+  font-size: 0.9rem;
+}
+
+/* Uso do mês */
+.usoTexto {
+  margin: 0 0 var(--dfy-space-2);
+  font-size: 0.95rem;
+}
+.barra {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--dfy-border);
+  overflow: hidden;
+  margin-bottom: var(--dfy-space-3);
+}
+.barraPreench {
+  height: 100%;
+  background: var(--dfy-primary);
+}
+.barraPreench[data-alerta="true"] {
+  background: var(--dfy-error);
+}
+
+/* Estado vazio */
+.vazioTitulo {
+  margin: 0 0 var(--dfy-space-3);
+  font-size: 1.1rem;
+}
+.passos {
+  margin: 0;
+  padding-inline-start: var(--dfy-space-5);
+  display: grid;
+  gap: var(--dfy-space-2);
+  color: var(--dfy-muted);
+}
+
+/* Lista + painel lateral */
+.fcl {
+  height: min(44rem, 80dvh);
+}
+.listaColuna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+  padding: var(--dfy-space-3);
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dfy-space-2);
+  align-items: center;
+}
+.busca {
+  min-width: 14rem;
+  flex: 1 1 14rem;
+}
+.mudo {
+  color: var(--dfy-muted);
+  margin: 0;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+  padding: var(--dfy-space-3);
+  background: var(--dfy-surface);
+}
+.painelTopo {
+  display: flex;
+  align-items: center;
+  gap: var(--dfy-space-2);
+}
+.painelTitulo {
+  flex: 1;
+  margin: 0;
+  font-size: 1.1rem;
+}
+.iconeBotao,
+.iconeBotao:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--dfy-radius-s);
+  background: transparent;
+  color: var(--dfy-text);
+  cursor: pointer;
+}
+.iconeBotao:hover {
+  background: var(--dfy-primary-soft);
+}
+.detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+}
+.linhaTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dfy-space-2);
+}
+.meta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--dfy-space-1) var(--dfy-space-3);
+  margin: 0;
+  font-size: 0.9rem;
+}
+.meta dt {
+  color: var(--dfy-muted);
+}
+.meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+.acoesDetalhe {
+  display: flex;
+  gap: var(--dfy-space-2);
+}
+
+/* Celular: cards no lugar da tabela; o painel vira a tela inteira (o FCL já mostra uma coluna só) */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--dfy-space-2);
+}
+.cardLinha {
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-3);
+  background: var(--dfy-surface);
+}
+.cardLinha[data-selecionado="true"] {
+  border-color: var(--dfy-primary);
+}
+.cardTopo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--dfy-space-2);
+}
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dfy-space-1) var(--dfy-space-3);
+  margin-top: var(--dfy-space-2);
+  color: var(--dfy-muted);
+  font-size: 0.85rem;
+}
+
+/* Página de detalhe em tela cheia */
+.paginaDetalhe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+}
+.voltar,
+.voltar:visited {
+  color: var(--dfy-primary);
+  font-size: 0.9rem;
+}
+
+.discreto {
+  font-size: 0.75rem;
+}
+
+/* Diálogo "Preciso de mais" */
+.formPedido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: min(28rem, 80vw);
+}
+.campoPedido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.pedidoEnviado {
+  color: var(--dfy-text-muted, inherit);
+}

@@ -1,0 +1,50 @@
+/* Só tokens --dfy-*. */
+.caixa {
+  max-width: 26rem;
+  margin: var(--dfy-space-6) auto;
+}
+.h1 { margin: 0 0 var(--dfy-space-2); font-size: 1.5rem; color: var(--dfy-text); }
+.sub { margin: 0 0 var(--dfy-space-5); color: var(--dfy-muted); font-size: 0.95rem; }
+.form { display: grid; gap: var(--dfy-space-4); }
+.campo { display: grid; gap: var(--dfy-space-1); }
+.rotulo { font-size: 0.875rem; font-weight: 600; color: var(--dfy-text); }
+.entrada {
+  font: inherit;
+  color: var(--dfy-text);
+  background: var(--dfy-bg);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  min-height: 2.5rem;
+}
+.entrada:focus-visible { outline: 2px solid var(--dfy-primary); outline-offset: 1px; }
+.dica { font-size: 0.8rem; color: var(--dfy-muted); }
+.erro {
+  margin: 0;
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  background: var(--dfy-error-soft);
+  color: var(--dfy-error);
+  border-radius: var(--dfy-radius-s);
+  font-size: 0.9rem;
+}
+.ok {
+  margin: 0;
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  background: var(--dfy-success-soft);
+  color: var(--dfy-success);
+  border-radius: var(--dfy-radius-s);
+  font-size: 0.9rem;
+}
+.form button, .social button { width: 100%; }
+.separador {
+  display: flex;
+  align-items: center;
+  gap: var(--dfy-space-3);
+  color: var(--dfy-muted);
+  font-size: 0.85rem;
+  margin: var(--dfy-space-4) 0;
+}
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--dfy-border); }
+.social { display: grid; gap: var(--dfy-space-2); }
+.links { display: grid; gap: var(--dfy-space-2); margin-top: var(--dfy-space-5); font-size: 0.9rem; color: var(--dfy-muted); }
+.links a { color: var(--dfy-primary); }

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { GERADOS_DIR, gerarEmbutidos } from "../scripts/gen-embedded.js";
 import { XSD_SETS } from "../src/reference/generated/xsd-sets.js";
 import { ICP_BRASIL_INTERMEDIATES, ICP_BRASIL_ROOTS } from "../src/reference/generated/icp-brasil.js";
+import { ARIMO_BOLD, ARIMO_REGULAR, LOGO_NFSE_PNG } from "../src/reference/assets.js";
 import { CONJUNTOS_XSD } from "../src/validation/xsd.js";
 
 // O checkout pode trocar LF por CRLF (core.autocrlf); o conteúdo gerado é sempre LF.
@@ -37,10 +38,17 @@ describe("recursos embutidos gerados (scripts/gen-embedded.ts)", () => {
     expect(ICP_BRASIL_INTERMEDIATES).toHaveLength(176);
   });
 
-  it("xsd.ts e trust-store.ts não leem disco nem montam URL em tempo de execução", () => {
-    for (const f of ["../src/validation/xsd.ts", "../src/validation/trust-store.ts"]) {
+  it("xsd.ts, trust-store.ts e assets.ts não leem disco nem montam URL em tempo de execução", () => {
+    for (const f of ["../src/validation/xsd.ts", "../src/validation/trust-store.ts", "../src/reference/assets.ts"]) {
       const src = readFileSync(new URL(f, import.meta.url), "utf8");
       expect(src, f).not.toMatch(/node:fs|readFileSync|readdirSync|readFile\(|new URL\(|import\.meta\.url/);
     }
+  });
+
+  it("assets embutidos são idênticos, byte a byte, aos arquivos de origem", () => {
+    const ref = (f: string): Buffer => readFileSync(new URL("../src/reference/" + f, import.meta.url));
+    expect(Buffer.from(LOGO_NFSE_PNG).equals(ref("logo-nfse.png"))).toBe(true);
+    expect(Buffer.from(ARIMO_REGULAR).equals(ref("fonts/Arimo-Regular.ttf"))).toBe(true);
+    expect(Buffer.from(ARIMO_BOLD).equals(ref("fonts/Arimo-Bold.ttf"))).toBe(true);
   });
 });

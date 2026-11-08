@@ -1,0 +1,157 @@
+/* Só tokens --dfy-*; única exceção: o fundo branco do canvas do DANFSe (sempre branco, em qualquer tema). */
+.shell {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--dfy-surface);
+  border-bottom: 1px solid var(--dfy-border);
+}
+.shellInner {
+  display: flex;
+  align-items: center;
+  gap: var(--dfy-space-4);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--dfy-space-3) var(--dfy-space-4);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dfy-space-2);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--dfy-text);
+  text-decoration: none;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--dfy-space-4);
+  margin-left: auto;
+}
+.navLinks { display: flex; gap: var(--dfy-space-4); }
+.navLink { color: var(--dfy-muted); text-decoration: none; font-size: 0.9rem; }
+.navLink:hover { color: var(--dfy-text); }
+.navActions { display: flex; align-items: center; gap: var(--dfy-space-2); }
+.menuBtn {
+  display: none;
+  margin-left: auto;
+  background: transparent;
+  color: var(--dfy-text);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-2);
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .menuBtn { display: inline-flex; }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--dfy-space-3);
+    padding: var(--dfy-space-4);
+    background: var(--dfy-surface);
+    border-bottom: 1px solid var(--dfy-border);
+  }
+  .nav[data-aberto="true"] { display: flex; }
+  .navLinks, .navActions { flex-direction: column; align-items: stretch; }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dfy-space-2);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-2) var(--dfy-space-4);
+  border: 1px solid var(--dfy-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btnPrimary { background: var(--dfy-primary); color: var(--dfy-on-primary); }
+.btnSecondary { background: transparent; color: var(--dfy-primary); }
+.btnGhost { background: transparent; color: var(--dfy-text); border-color: var(--dfy-border); }
+.btn[aria-disabled="true"], .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.card {
+  background: var(--dfy-surface);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-m);
+  box-shadow: var(--dfy-shadow-1);
+  padding: var(--dfy-space-5);
+}
+.cardTitle { margin: 0 0 var(--dfy-space-3); font-size: 1.05rem; color: var(--dfy-text); }
+
+.tag {
+  display: inline-block;
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-1) var(--dfy-space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.tagSuccess { background: var(--dfy-success-soft); color: var(--dfy-success); }
+.tagError { background: var(--dfy-error-soft); color: var(--dfy-error); }
+.tagInfo { background: var(--dfy-primary-soft); color: var(--dfy-primary); }
+.tagNeutral { background: var(--dfy-bg); color: var(--dfy-muted); border: 1px solid var(--dfy-border); }
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dfy-space-2);
+  text-align: center;
+  padding: var(--dfy-space-6) var(--dfy-space-5);
+  border: 2px dashed var(--dfy-primary);
+  background: var(--dfy-primary-soft);
+  color: var(--dfy-text);
+  border-radius: var(--dfy-radius-m);
+  cursor: pointer;
+}
+.drop[data-ativo="true"] { background: var(--dfy-surface); border-style: solid; }
+.drop[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.dropCompacta { flex-direction: row; justify-content: center; padding: var(--dfy-space-2) var(--dfy-space-3); border-width: 1px; font-size: 0.9rem; }
+.dropCompacta .dropIcon { width: 1rem; height: 1rem; }
+.dropIcon { color: var(--dfy-primary); }
+.dropDica { color: var(--dfy-muted); font-size: 0.85rem; }
+.dropErro { color: var(--dfy-error); font-size: 0.9rem; margin: var(--dfy-space-2) 0 0; }
+.inputOculto { display: none; }
+
+.preview {
+  background: var(--dfy-surface);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-2);
+  box-shadow: var(--dfy-shadow-1);
+}
+/* O DANFSe é sempre exibido em fundo branco, em qualquer tema. */
+.previewCanvas { display: block; width: 100%; height: auto; background: #fff; }
+.previewEstado { color: var(--dfy-muted); padding: var(--dfy-space-5); text-align: center; }
+.previewErro { color: var(--dfy-error); }
+
+.locale {
+  color: var(--dfy-text);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  font-size: 0.85rem;
+  text-decoration: none;
+  background: var(--dfy-surface);
+}
+
+.faq { display: flex; flex-direction: column; gap: var(--dfy-space-2); }
+.faqItem {
+  background: var(--dfy-surface);
+  border: 1px solid var(--dfy-border);
+  border-radius: var(--dfy-radius-s);
+  padding: var(--dfy-space-3) var(--dfy-space-4);
+}
+.faqItem summary { cursor: pointer; font-weight: 600; color: var(--dfy-text); }
+.faqItem p { color: var(--dfy-muted); margin: var(--dfy-space-2) 0 0; }
