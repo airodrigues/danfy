@@ -20,6 +20,8 @@ describe("codificação dos fontes", () => {
   it("todo .ts/.tsx/.json/.md de src, test e messages é UTF-8 válido", () => {
     const decoder = new TextDecoder("utf-8", { fatal: true });
     const invalidos: string[] = [];
+    // Sequências típicas de UTF-8 interpretado como Latin-1 e regravado (mojibake).
+    const mojibake = /Ã[\u0080-¿]|â€|â†/;
     for (const pasta of ["src", "test", "messages"]) {
       let lista: string[] = [];
       try {
@@ -29,7 +31,9 @@ describe("codificação dos fontes", () => {
       }
       for (const f of lista) {
         try {
-          decoder.decode(readFileSync(f));
+          const texto = decoder.decode(readFileSync(f));
+          if (f.endsWith("encoding.test.ts")) continue; // contém o próprio padrão
+          if (mojibake.test(texto)) invalidos.push(f);
         } catch {
           invalidos.push(f);
         }
