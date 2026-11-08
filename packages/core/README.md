@@ -24,3 +24,92 @@ Onde o leiaute novo mudou o caminho (`finNFSe`, `CST`/`cClassTrib` sem `gIBSCBS`
 `vCalcAjusteBCIBSCBS` + `vCalcAjusteBCLocImoveis`, `vAjusteBC/vAjusteBCISSQN` ou `vCalcAjusteBCISSQN` para Total
 Deduções/Reduções), o mapeamento lê o caminho da NT e, na falta dele, o do leiaute novo (caminhos exatos em
 `src/documents/danfse/map-taxes.ts`).
+
+## Uso da biblioteca
+
+```ts
+import { render, mensagem, DanfyError } from "@danfy/core";
+
+try {
+  const r = await render({
+    xml, // string ou Uint8Array (UTF-8) da NFS-e autorizada (com assinatura do Sistema Nacional)
+    eventoXml, // opcional: evento de cancelamento (e101101) ou cancelamento por substituição (e105102)
+    options: { situacao: "normal", canhoto: false, maxBytes: 1_048_576 },
+  });
+  r.pdf; // Uint8Array com o DANFSe (1 página A4)
+  r.metadados; r.situacao; r.situacaoOrigem; r.xmlSha256; r.layoutVersao; r.motorVersao; r.avisos;
+} catch (e) {
+  if (e instanceof DanfyError) console.error(`${e.codigo}: ${mensagem(e.codigo, "pt-BR")}`);
+}
+```
+
+A ordem das etapas é carga → tipo → XSD → assinatura → evento → mapeamento → layout → desenho. Com `eventoXml`, a
+situação vem do evento (e a `situacao` manual divergente é ignorada com o aviso `SITUACAO_MANUAL_IGNORADA`).
+
+### Subcaminho de teste `@danfy/core/testing`
+
+`renderSemAssinatura(input, deps?)` é igual a `render`, mas **não** verifica a assinatura da NFS-e (a do evento
+continua verificada). Existe só para as fixtures anonimizadas, cuja assinatura deixou de valer; nunca use em produção.
+
+## CLI
+
+```
+danfy render <xml> [--evento <xml>] [--situacao normal|cancelada|substituida] [--canhoto] [-o saida.pdf]
+```
+
+- Sem `-o`, grava `<nome-da-entrada>.pdf` ao lado do XML.
+- Sucesso: imprime o caminho do PDF e sai com 0. Erro: imprime `codigo: mensagem` (pt-BR) e sai com 1. Argumentos
+  inválidos: mostra o uso e sai com 1. O conteúdo do XML nunca é impresso.
+- Em desenvolvimento o CLI roda via `tsx` (o pacote ainda não tem build):
+  `pnpm --filter @danfy/core danfy render /caminho/absoluto/nota.xml` (o script roda com o diretório do pacote como
+  diretório atual: use caminhos absolutos) ou, de qualquer lugar, `node --import tsx packages/core/src/cli.ts render nota.xml`
+  com o `tsx` resolvível. O `bin` `danfy` aponta para `src/cli.ts` (shebang `node --import tsx`).
+
+## Fixtures anonimizadas, golden e relatório visual
+
+`test/fixtures/anon/` é gerado a partir de `fixtures-private/` (fora do git) por `scripts/anonymize-fixture.ts`:
+
+```
+pnpm --filter @danfy/core anonymize-fixtures          # = tsx scripts/anonymize-fixture.ts --todas
+tsx scripts/anonymize-fixture.ts <entrada.xml> <saida.xml> [<entrada2.xml> <saida2.xml> ...]
+```
+
+- Troca CNPJ/CPF/NIF/CNPJAutor por documentos fictícios com DV válido (mapeamento consistente na execução: a nota e o
+  seu evento, processados juntos, recebem a mesma chave fictícia); `xNome`, `xFant`, endereço (`xLgr`, `nro`, `xCpl`,
+  `xBairro`, `CEP`, `xCidade`, `cEndPost`), `fone`, `email`, `IM`; texto livre (`xDescServ`, `xInfComp`, `xPed`,
+  `xItemPed`, `xOutInf`, `docRef`, `idDocTec`, `cObra`, `inscImobFisc`, `xMotivo`) por texto genérico do mesmo
+  tamanho; `nDFSe`, `verAplic`; a chave de 50 dígitos (mantidos município, ambiente, tipo de inscrição, nNFSe e AAMM;
+  CNPJ, código numérico e DV fictícios) e todo `Id`/`URI` que a contém; dentro de `<Signature>`, `X509Certificate`,
+  `SignatureValue` e `DigestValue` por base64 fictício. Estrutura, valores, códigos e datas são mantidos (o XSD
+  continua válido; a assinatura não).
+- Verificação de vazamento automática: todo valor original não estrutural com 4+ caracteres é procurado na saída; se
+  algum aparecer, o script sai com 1 e lista só os nomes dos elementos. `test/anonymize.test.ts` repete a verificação
+  contra `fixtures-private/` (quando presente).
+- Os nomes são fixos: `anon-prod-1`, `anon-prod-2`, `anon-homolog-1`, `anon-homolog-2-cancelada` e
+  `anon-evento-cancelamento`.
+
+Regressão visual (`test/visual.test.ts`): cada fixture anonimizada é renderizada com `renderSemAssinatura`
+(`anon-homolog-2-cancelada` com o evento, reassinado no teste por uma CA de teste) e rasterizada a 150 dpi; a diferença
+para `test/golden/<nome>.png` deve ser ≤ 0,1% dos pixels (pixelmatch). Para regravar após uma mudança intencional de
+layout — e revisar as imagens antes do commit:
+
+```
+UPDATE_GOLDEN=1 pnpm --filter @danfy/core test visual
+```
+
+Relatório visual (inspeção humana, não é teste): `pnpm visual-report` (na raiz) renderiza cada NFS-e de
+`fixtures-private/` com `render` (assinatura real, evento quando houver, com canhoto) e o PDF oficial, ambos a 150 dpi,
+e grava lado a lado, com o diff e o percentual de pixels diferentes, em `.superpowers/visual-report/index.html`
+(fora do git: contém dados reais).
+
+## Diferenças aceitas em relação aos PDFs oficiais
+
+- Fonte: Arimo (SIL OFL, métrica compatível com Arial/Helvetica) em vez da fonte dos geradores oficiais; o desenho
+  dos glifos e as larguras diferem levemente.
+- Formatação conforme a NT-008 onde os geradores oficiais divergem (tabela acima): `%` sem espaço, país `BR` para
+  localidade nacional, descrição em vez de código em `ambGer`/`tpAmb`, máscaras de IBGE/CEP e telefone.
+- A revisão humana do relatório visual ainda está pendente; diferenças de leiaute observadas (ex.: rótulos `NFS-E` em
+  caixa alta onde os oficiais usam `NFS-e`, linhas vazias do ISSQN suprimidas pelo oficial, altura reservada à
+  descrição do serviço) estão listadas no relatório da Tarefa 15 e ainda não foram aceitas nem corrigidas.
+- O gerador oficial de homologação usa um leiaute próprio (rótulos e posições diferentes, marca d'água "CANCELADA"
+  maior e em outra posição); a comparação com ele é só indicativa.
