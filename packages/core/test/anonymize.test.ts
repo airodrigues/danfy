@@ -60,6 +60,7 @@ describe("anonimizador (sintético)", () => {
 
   it("verificação de vazamento: nada na saída; no original, aponta só nomes de elementos", () => {
     const sensiveis = valoresSensiveis(original);
+    expect(sensiveis.length).toBeGreaterThan(0);
     expect(vazamentos(sensiveis, saida)).toEqual([]);
     const nomes = vazamentos(sensiveis, original);
     expect(nomes).toEqual(expect.arrayContaining(["CNPJ", "CPF", "xNome", "email", "fone", "infNFSe@Id"]));
@@ -98,8 +99,10 @@ describe.skipIf(!hasPrivateFixtures)("fixtures anonimizadas × originais privada
     const plano = planoFixtures(listPrivateNfse());
     expect(plano.map((p) => p.nome)).toEqual([...NOTAS, EVENTO]);
     for (const { nome, xml } of plano) {
+      const sensiveis = valoresSensiveis(xml);
+      expect(sensiveis.length, nome).toBeGreaterThan(0);
       // Em falha, a mensagem cita só o arquivo e os nomes dos elementos.
-      expect({ nome, vazamentos: vazamentos(valoresSensiveis(xml), anonFixture(nome)) }).toEqual({ nome, vazamentos: [] });
+      expect({ nome, vazamentos: vazamentos(sensiveis, anonFixture(nome)) }).toEqual({ nome, vazamentos: [] });
     }
   });
 

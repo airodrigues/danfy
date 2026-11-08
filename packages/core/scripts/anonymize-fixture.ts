@@ -31,9 +31,16 @@ function main(args: string[]): number {
   const anon = new Anonimizador();
   let falhou = false;
   for (const { xml, saida, rotulo } of pares) {
+    const sensiveis = valoresSensiveis(xml);
+    if (sensiveis.length === 0) {
+      // Verificação vazia não prova nada: entrada sem nenhum valor a proteger é suspeita.
+      console.error(`nenhum valor sensível coletado em ${rotulo}: verificação de vazamento seria vazia`);
+      falhou = true;
+      continue;
+    }
     writeFileSync(saida, anon.anonimizar(xml), "utf8");
     const gravado = readFileSync(saida, "utf8");
-    const nomes = vazamentos(valoresSensiveis(xml), gravado);
+    const nomes = vazamentos(sensiveis, gravado);
     if (nomes.length > 0) {
       console.error(`VAZAMENTO em ${rotulo}: ${nomes.join(", ")}`);
       falhou = true;

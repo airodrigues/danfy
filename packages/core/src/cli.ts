@@ -1,10 +1,10 @@
-#!/usr/bin/env -S node --import tsx
 // CLI: danfy render <xml> [--evento <xml>] [--situacao normal|cancelada|substituida] [--canhoto] [-o saida.pdf]
 // Sucesso: grava o PDF, imprime o caminho e sai com 0. Erro: imprime `codigo: mensagem` (pt-BR) e sai com 1.
 // Nunca imprime conteúdo do XML.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { DanfyError, mensagem } from "./errors.js";
 import type { Situacao } from "./pdf/draw.js";
@@ -57,7 +57,15 @@ function ler(caminho: string): Uint8Array {
   }
 }
 
-export async function main(argv: string[]): Promise<number> {
+/** Saídas do CLI (injetáveis nos testes). */
+export interface CliIo {
+  out: (linha: string) => void;
+  err: (linha: string) => void;
+}
+
+const IO_PADRAO: CliIo = { out: (l) => console.log(l), err: (l) => console.error(l) };
+
+export async function main(argv: string[], io: CliIo = IO_PADRAO): Promise<number> {
   try {
     const a = lerArgumentos(argv);
     const r = await render({
@@ -65,18 +73,31 @@ export async function main(argv: string[]): Promise<number> {
       eventoXml: a.evento !== undefined ? ler(a.evento) : undefined,
       options: { situacao: a.situacao, canhoto: a.canhoto },
     });
-    writeFileSync(a.saida, r.pdf);
-    console.log(a.saida);
+    try {
+      writeFileSync(a.saida, r.pdf);
+    } catch {
+      io.out(`ERRO_INTERNO: ${mensagem("ERRO_INTERNO", "pt-BR")} Não foi possível gravar o arquivo de saída: ${a.saida}`);
+      return 1;
+    }
+    io.out(a.saida);
     return 0;
   } catch (e) {
     if (e instanceof ErroUso) {
-      console.error(e.message || USO);
+      io.err(e.message || USO);
       return 1;
     }
     const codigo = e instanceof DanfyError ? e.codigo : "ERRO_INTERNO";
-    console.log(`${codigo}: ${mensagem(codigo, "pt-BR")}`);
+    io.out(`${codigo}: ${mensagem(codigo, "pt-BR")}`);
     return 1;
   }
 }
 
-process.exitCode = await main(process.argv.slice(2));
+/** Executado diretamente (`tsx src/cli.ts ...`)? O launcher `bin/danfy.mjs` importa e chama `main` ele mesmo. */
+function executadoDiretamente(): boolean {
+  const entrada = process.argv[1];
+  if (!entrada) return false;
+  const norm = (p: string): string => (process.platform === "win32" ? p.toLowerCase() : p);
+  return norm(resolve(entrada)) === norm(fileURLToPath(import.meta.url));
+}
+
+if (executadoDiretamente()) process.exitCode = await main(process.argv.slice(2));

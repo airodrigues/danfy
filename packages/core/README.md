@@ -60,10 +60,13 @@ danfy render <xml> [--evento <xml>] [--situacao normal|cancelada|substituida] [-
 - Sem `-o`, grava `<nome-da-entrada>.pdf` ao lado do XML.
 - Sucesso: imprime o caminho do PDF e sai com 0. Erro: imprime `codigo: mensagem` (pt-BR) e sai com 1. Argumentos
   inválidos: mostra o uso e sai com 1. O conteúdo do XML nunca é impresso.
-- Em desenvolvimento o CLI roda via `tsx` (o pacote ainda não tem build):
-  `pnpm --filter @danfy/core danfy render /caminho/absoluto/nota.xml` (o script roda com o diretório do pacote como
-  diretório atual: use caminhos absolutos) ou, de qualquer lugar, `node --import tsx packages/core/src/cli.ts render nota.xml`
-  com o `tsx` resolvível. O `bin` `danfy` aponta para `src/cli.ts` (shebang `node --import tsx`).
+- Falha ao gravar o PDF: `ERRO_INTERNO: ... Não foi possível gravar o arquivo de saída: <caminho>`, sai com 1.
+- Launcher: o `bin` `danfy` é `bin/danfy.mjs`, que registra o `tsx` resolvido a partir do próprio pacote (não do
+  diretório atual) e chama `main()` de `src/cli.ts` — funciona de qualquer pasta, com caminhos relativos ao diretório
+  atual: `node <repo>/packages/core/bin/danfy.mjs render nota.xml` (ou `danfy render nota.xml` quando o pacote estiver
+  linkado/instalado). O `tsx` é necessário enquanto o pacote não tem build.
+- Também: `pnpm --filter @danfy/core danfy render /caminho/absoluto/nota.xml` (o pnpm roda o script na pasta do
+  pacote; use caminhos absolutos) ou `tsx src/cli.ts render ...` (o módulo só executa `main` quando é a entrada).
 
 ## Fixtures anonimizadas, golden e relatório visual
 

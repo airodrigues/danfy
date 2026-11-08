@@ -68,4 +68,11 @@ describe("regressão visual (golden 150 dpi)", () => {
     expect(existsSync(arquivo), `golden ausente: rode UPDATE_GOLDEN=1 (${nome}.png)`).toBe(true);
     expect(diferenca(png, readFileSync(arquivo))).toBeLessThanOrEqual(LIMITE);
   }, 30_000);
+
+  // Controle negativo: prova que a comparação detecta mudança real (o canhoto acrescenta um bloco no rodapé).
+  it.skipIf(UPDATE)("controle negativo: anon-prod-1 com canhoto difere do golden acima do limite", async () => {
+    const r = await renderSemAssinatura({ xml: anonFixture("anon-prod-1.xml"), options: { canhoto: true } });
+    const png = await renderPdfToPng(r.pdf, 150);
+    expect(diferenca(png, readFileSync(join(GOLDEN_DIR, "anon-prod-1.png")))).toBeGreaterThan(LIMITE);
+  }, 30_000);
 });
