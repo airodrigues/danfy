@@ -12,7 +12,6 @@ const config: NextConfig = {
   agentRules: false,
   webpack(cfg) {
     cfg.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };
-    cfg.module.rules.push({ test: /reference[\\/]assets\.ts$/, parser: { url: false } });
     return cfg;
   },
 };

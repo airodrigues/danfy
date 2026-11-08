@@ -42,7 +42,11 @@ function criarPoolNoMesmoThread(timeoutMs: number): RenderPool {
   let trustStore: ReturnType<typeof loadIcpBrasilTrustStore> | undefined;
   return {
     executar(input) {
-      trustStore ??= loadIcpBrasilTrustStore();
+      try {
+        trustStore ??= loadIcpBrasilTrustStore();
+      } catch {
+        return Promise.reject(new DanfyError("ERRO_INTERNO", { motivo: "TRUST_STORE" }));
+      }
       let timer: NodeJS.Timeout | undefined;
       const prazo = new Promise<never>((_, reject) => {
         timer = setTimeout(
@@ -50,7 +54,7 @@ function criarPoolNoMesmoThread(timeoutMs: number): RenderPool {
           timeoutMs,
         );
       });
-      const trabalho = render(input, { trustStore });
+      const trabalho = Promise.resolve().then(() => render(input, { trustStore }));
       trabalho.catch(() => {}); // evita rejeição não tratada se perder a corrida
       return Promise.race([trabalho, prazo]).finally(() => clearTimeout(timer));
     },

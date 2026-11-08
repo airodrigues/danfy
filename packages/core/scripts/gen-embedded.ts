@@ -77,9 +77,23 @@ function gerarIcp(): string {
   return out.replace(/\n\n$/, "\n");
 }
 
+function gerarAssetsBin(): string {
+  const b64 = (p: string): string => readFileSync(join(REFERENCIA, p)).toString("base64");
+  let out = CABECALHO("src/reference/{logo-nfse.png,fonts/Arimo-*.ttf}");
+  out += "const decodificar = (b64: string): Uint8Array => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));\n\n";
+  for (const [nome, arq] of [
+    ["LOGO_NFSE_PNG", "logo-nfse.png"],
+    ["ARIMO_REGULAR", "fonts/Arimo-Regular.ttf"],
+    ["ARIMO_BOLD", "fonts/Arimo-Bold.ttf"],
+  ] as const) {
+    out += `export const ${nome}: Uint8Array = decodificar(\n  ${str(b64(arq))},\n);\n\n`;
+  }
+  return out.replace(/\n\n$/, "\n");
+}
+
 /** Caminho (relativo a src/reference/generated) → conteúdo esperado. */
 export function gerarEmbutidos(): Record<string, string> {
-  return { "xsd-sets.ts": gerarXsd(), "icp-brasil.ts": gerarIcp() };
+  return { "xsd-sets.ts": gerarXsd(), "icp-brasil.ts": gerarIcp(), "assets-bin.ts": gerarAssetsBin() };
 }
 
 function main(): void {
