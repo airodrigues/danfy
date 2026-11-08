@@ -5,16 +5,8 @@ const DTD_RE = /<!\s*(DOCTYPE|ENTITY)/i;
 const DECL_RE = /^<\?xml\s[^>]*?\?>/;
 const ENCODING_RE = /\bencoding\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
 
-/**
- * Carrega o XML com segurança. Nunca inclui trechos do XML em mensagens/detalhes.
- * O tamanho é verificado em bytes antes de qualquer outra coisa.
- */
-export function loadXml(xml: string | Uint8Array, opts: { maxBytes: number }): Document {
-  const bytes = typeof xml === "string" ? Buffer.byteLength(xml, "utf8") : xml.byteLength;
-  if (bytes > opts.maxBytes) {
-    throw new DanfyError("ARQUIVO_GRANDE", { bytes, maxBytes: opts.maxBytes });
-  }
-
+/** Decodifica a entrada como UTF-8 (estrito) e remove BOM/espaços iniciais. Única fonte de decodificação. */
+export function decodeXml(xml: string | Uint8Array): string {
   let str: string;
   if (typeof xml === "string") {
     str = xml;
@@ -25,8 +17,20 @@ export function loadXml(xml: string | Uint8Array, opts: { maxBytes: number }): D
       throw new DanfyError("XML_MALFORMADO", { motivo: "ENCODING" }, { cause });
     }
   }
+  return str.replace(/^\s+/, ""); // \s inclui U+FEFF (BOM)
+}
 
-  str = str.replace(/^[\uFEFF\s]+/, "");
+/**
+ * Carrega o XML com segurança. Nunca inclui trechos do XML em mensagens/detalhes.
+ * O tamanho é verificado em bytes antes de qualquer outra coisa.
+ */
+export function loadXml(xml: string | Uint8Array, opts: { maxBytes: number }): Document {
+  const bytes = typeof xml === "string" ? Buffer.byteLength(xml, "utf8") : xml.byteLength;
+  if (bytes > opts.maxBytes) {
+    throw new DanfyError("ARQUIVO_GRANDE", { bytes, maxBytes: opts.maxBytes });
+  }
+
+  const str = decodeXml(xml);
 
   if (DTD_RE.test(str)) {
     throw new DanfyError("XML_MALFORMADO", { motivo: "DTD" });
