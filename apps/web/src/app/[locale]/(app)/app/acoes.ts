@@ -1,5 +1,6 @@
 "use server";
 
+import { lerEmailAviso } from "../../../../server/settings";
 import { obterAdminNotifyEmail, obterDb, obterEnviadorEmail, obterResolverSessao, obterSiteUrl } from "../../../../server/deps";
 import { ErroApp } from "../../../../server/erros-app";
 import { criarPedido, type UsoPedido } from "../../../../server/quota-requests";
@@ -30,7 +31,7 @@ export async function enviarPedidoLimite(entrada: {
         telefone: typeof entrada.telefone === "string" ? entrada.telefone : undefined,
         mensagem: typeof entrada.mensagem === "string" ? entrada.mensagem : undefined,
       },
-      obterAdminNotifyEmail(),
+      await lerEmailAviso(obterDb(), obterAdminNotifyEmail()),
       obterSiteUrl(),
     );
     return { ok: true };

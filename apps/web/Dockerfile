@@ -1,7 +1,7 @@
 # Imagem OPCIONAL do app web (o deploy oficial é na Vercel). Contexto de build: a RAIZ do repositório.
 #   docker build -f apps/web/Dockerfile -t danfy-web .
 #   docker run -p 3000:3000 --env-file apps/web/.env.local danfy-web
-# Variáveis NEXT_PUBLIC_* são embutidas no build: passe-as com --build-arg se precisar de valores reais.
+# Variáveis NEXT_PUBLIC_* são embutidas no build: passe-as com --build-arg (NEXT_PUBLIC_SITE_URL é a principal).
 
 FROM node:22-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
@@ -19,8 +19,11 @@ FROM deps AS build
 COPY tsconfig.base.json ./
 COPY packages/core packages/core
 COPY apps/web apps/web
-# Valores falsos de build: deps.ts é preguiçoso, nada é lido de verdade aqui.
-ENV NEXT_PUBLIC_SITE_URL=https://build.invalid \
+# NEXT_PUBLIC_SITE_URL é obrigatória no build de produção (obterSiteUrl lança sem ela) e fica embutida no
+# bundle: passe a URL pública real com --build-arg NEXT_PUBLIC_SITE_URL=https://seu-dominio.
+# Os demais valores são falsos: deps.ts é preguiçoso, nada é lido de verdade aqui.
+ARG NEXT_PUBLIC_SITE_URL=https://build.invalid
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_SUPABASE_URL=https://build.invalid \
     NEXT_PUBLIC_SUPABASE_ANON_KEY=build-falso \
     NEXT_PUBLIC_TURNSTILE_SITE_KEY=build-falso

@@ -4,7 +4,7 @@ import type { Db } from "../db/client";
 import { organizations, settings } from "../db/schema";
 import { ErroApp } from "../erros-app";
 
-export type Settings = {
+export type SettingsNumericas = {
   anon_limite_diario: number;
   gratis_limite_mensal: number;
   retencao_dias: number;
@@ -12,15 +12,34 @@ export type Settings = {
   api_rajada_por_minuto: number;
 };
 
+export type SettingsTexto = {
+  /** E-mail público de contato (Privacidade e Termos). Obrigatório. */
+  contato_email: string;
+  /** Destino dos avisos de "Preciso de mais". Vazio = usa a variável de ambiente ADMIN_NOTIFY_EMAIL. Nunca público. */
+  aviso_email: string;
+};
+
+export type Settings = SettingsNumericas & SettingsTexto;
+
+/** O que as páginas públicas podem receber: nunca inclui `aviso_email`. */
+export type SettingsPublicas = Omit<Settings, "aviso_email">;
+
+/** Valor inicial do contato público, até o administrador definir o real em Admin → Limites. */
+export const CONTATO_PADRAO = "contato@danfy.app.br";
+
 export const PADROES: Settings = {
   anon_limite_diario: 10,
   gratis_limite_mensal: 100,
   retencao_dias: 90,
   xml_tamanho_max: 1_048_576,
   api_rajada_por_minuto: 60,
+  contato_email: CONTATO_PADRAO,
+  aviso_email: "",
 };
 
-export const FAIXAS: Record<keyof Settings, readonly [number, number]> = {
+export const CHAVES_TEXTO = ["contato_email", "aviso_email"] as const satisfies readonly (keyof SettingsTexto)[];
+
+export const FAIXAS: Record<keyof SettingsNumericas, readonly [number, number]> = {
   anon_limite_diario: [0, 10_000],
   gratis_limite_mensal: [0, 1_000_000],
   retencao_dias: [1, 3650],
@@ -44,7 +63,12 @@ async function lerDoBanco(db: Db): Promise<Settings> {
   const rows = await db.select().from(settings);
   const r: Settings = { ...PADROES };
   for (const row of rows) {
-    if (row.chave in FAIXAS && typeof row.valor === "number") r[row.chave as keyof Settings] = row.valor;
+    if (Object.hasOwn(FAIXAS, row.chave) && typeof row.valor === "number") {
+      r[row.chave as keyof SettingsNumericas] = row.valor;
+    } else if (ehChaveTexto(row.chave) && typeof row.valor === "string") {
+      // E-mail corrompido no banco não pode quebrar a leitura: fica o padrão.
+      if (normalizarEmail(row.chave, row.valor) !== null) r[row.chave] = row.valor;
+    }
   }
   return r;
 }
@@ -58,18 +82,39 @@ export async function lerSettings(db: Db, agora: number = Date.now()): Promise<S
   return valor;
 }
 
-function validarSetting(chave: string, valor: unknown): asserts valor is number {
+const EMAIL_RE =
+  /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+
+function ehChaveTexto(chave: string): chave is keyof SettingsTexto {
+  return (CHAVES_TEXTO as readonly string[]).includes(chave);
+}
+
+/** E-mail aparado, até 254 caracteres. `aviso_email` aceita vazio; `contato_email` não. `null` = inválido. */
+function normalizarEmail(chave: keyof SettingsTexto, valor: string): string | null {
+  const v = valor.trim();
+  if (v === "") return chave === "aviso_email" ? "" : null;
+  return v.length <= 254 && EMAIL_RE.test(v) ? v : null;
+}
+
+/** Valida e devolve o valor normalizado (e-mails aparados). Lança ErroApp VALIDACAO com o nome da chave. */
+function validarSetting(chave: string, valor: unknown): number | string {
+  if (ehChaveTexto(chave)) {
+    const e = typeof valor === "string" ? normalizarEmail(chave, valor) : null;
+    if (e === null) throw new ErroApp("VALIDACAO", chave);
+    return e;
+  }
   // hasOwn: chaves herdadas (constructor, toString, __proto__) não são settings.
-  const faixa = Object.hasOwn(FAIXAS, chave) ? FAIXAS[chave as keyof Settings] : undefined;
+  const faixa = Object.hasOwn(FAIXAS, chave) ? FAIXAS[chave as keyof SettingsNumericas] : undefined;
   if (!faixa || typeof valor !== "number" || !Number.isInteger(valor) || valor < faixa[0] || valor > faixa[1]) {
     throw new ErroApp("VALIDACAO", chave);
   }
+  return valor;
 }
 
 /** Corpo de `alterarSetting`, para rodar dentro de uma transação já aberta pelo chamador. */
 async function aplicarSetting(
   tx: Pick<Db, "insert" | "select" | "update">,
-  p: { chave: keyof Settings; valor: number; por: string },
+  p: { chave: keyof Settings; valor: number | string; por: string },
 ): Promise<void> {
   const [atual] = await tx.select().from(settings).where(eq(settings.chave, p.chave));
   const de = atual?.valor ?? PADROES[p.chave];
@@ -85,10 +130,10 @@ async function aplicarSetting(
 
 export async function alterarSetting(
   db: Db,
-  p: { chave: keyof Settings; valor: number; por: string },
+  p: { chave: keyof Settings; valor: number | string; por: string },
 ): Promise<void> {
-  validarSetting(p.chave, p.valor);
-  await db.transaction((tx) => aplicarSetting(tx, p));
+  const valor = validarSetting(p.chave, p.valor);
+  await db.transaction((tx) => aplicarSetting(tx, { ...p, valor }));
   limparCacheSettings();
 }
 
@@ -97,12 +142,16 @@ export async function alterarSettings(db: Db, valores: unknown, por: string): Pr
   if (typeof valores !== "object" || valores === null || Array.isArray(valores)) {
     throw new ErroApp("VALIDACAO", "valores");
   }
-  const pares = Object.entries(valores);
-  for (const [chave, valor] of pares) validarSetting(chave, valor);
+  const pares = Object.entries(valores).map(([chave, valor]) => [chave, validarSetting(chave, valor)] as const);
   await db.transaction(async (tx) => {
-    for (const [chave, valor] of pares) await aplicarSetting(tx, { chave: chave as keyof Settings, valor: valor as number, por });
+    for (const [chave, valor] of pares) await aplicarSetting(tx, { chave: chave as keyof Settings, valor, por });
   });
   limparCacheSettings();
+}
+
+/** Destino dos avisos de pedido de limite: o da tela de Limites; vazio = `fallback` (variável de ambiente). */
+export async function lerEmailAviso(db: Db, fallback: string): Promise<string> {
+  return (await lerSettings(db)).aviso_email || fallback;
 }
 
 /** Corpo de `definirLimiteOrg`, para rodar dentro de uma transação já aberta pelo chamador. */

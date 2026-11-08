@@ -367,8 +367,18 @@
         "gratis_limite_mensal": "Generations per month on the free plan",
         "retencao_dias": "PDF retention (days)",
         "xml_tamanho_max": "Maximum XML size (bytes)",
-        "api_rajada_por_minuto": "Requests per minute per API key"
-      }
+        "api_rajada_por_minuto": "Requests per minute per API key",
+        "contato_email": "Public contact e-mail",
+        "aviso_email": "E-mail for limit request notices"
+      },
+      "grupoLimites": "Limits and retention",
+      "grupoEmails": "E-mails",
+      "ajuda": {
+        "contato_email": "Shown on the Privacy and Terms pages. Required.",
+        "aviso_email": "Receives the notice when someone asks for a higher limit. If empty, the ADMIN_NOTIFY_EMAIL environment variable is used."
+      },
+      "erroEmail": "Enter a valid e-mail (up to 254 characters).",
+      "vazioAmbiente": "empty (uses ADMIN_NOTIFY_EMAIL)"
     },
     "auditoria": {
       "titulo": "Limits audit log",

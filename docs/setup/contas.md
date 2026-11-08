@@ -106,7 +106,7 @@ Atenção: o plano Hobby **proíbe uso comercial** e não registra eventos perso
 1. Acesse <https://resend.com> e crie uma conta gratuita.
 2. Menu **API Keys**, depois **Create API Key** (permissão **Sending access**). Copie a chave para `RESEND_API_KEY`.
 3. `EMAIL_FROM`: no início, use o remetente de teste do Resend, por exemplo `Danfy <onboarding@resend.dev>`. Com o domínio verificado (seção 9), troque por `Danfy <nao-responda@SEU-DOMINIO>`.
-4. `ADMIN_NOTIFY_EMAIL`: o seu e-mail, que receberá os avisos de pedidos de limite maior.
+4. `ADMIN_NOTIFY_EMAIL`: o e-mail que receberá os avisos de pedidos de limite maior. É só o valor de reserva: depois do deploy, o destino definitivo é definido em **Admin, Limites** (campo de e-mail dos avisos), e a variável só é usada se esse campo ficar vazio.
 5. E-mails de login (confirmação e recuperação de senha): o Supabase Auth envia com o próprio servidor de teste, que tem limite baixo. Configure o Resend como SMTP: no Supabase, **Authentication**, **Emails**, **SMTP Settings**, ative **Custom SMTP** com host `smtp.resend.com`, porta `465`, usuário `resend` e, como senha, a mesma chave `RESEND_API_KEY`; remetente igual ao `EMAIL_FROM`. Faça isso nos dois projetos. Esses valores ficam só no Supabase.
 
 Atenção: o remetente de teste só entrega para o e-mail dono da conta. Para clientes, é preciso **verificar o domínio** no Resend (menu **Domains**).
@@ -166,5 +166,6 @@ Marque cada item:
 - [ ] Comprar o domínio e verificá-lo no Resend (seções 5 e 9).
 - [ ] Mudar a Vercel para o plano **Pro** e o Supabase `danfy-prod` para o plano **Pro**.
 - [ ] Revisar as páginas de Privacidade e Termos de uso.
+- [ ] Depois do deploy, em **Admin, Limites, E-mails**, definir o **e-mail de contato público** (exibido em Privacidade e Termos; o padrão `contato@danfy.app.br` é provisório) e o **e-mail dos avisos** de pedidos de limite. Ambos podem ser alterados a qualquer momento, sem novo deploy, e cada mudança fica na auditoria.
 - [ ] Configurar o primeiro administrador da plataforma (`is_platform_admin`) e ativar a verificação em dois passos (MFA) nessa conta. Crie a conta normalmente pelo cadastro e confirme o e-mail; depois, com `DATABASE_URL` apontando para o banco certo (`.env.local`), rode `pnpm --filter @danfy/web admin:promover seu@email.com` (em produção, acrescente `--prod` com `DANFY_ENV=prod`). Ao abrir `/pt/admin`, o app leva a conta à tela de MFA: escaneie o QR code no aplicativo autenticador e digite o código de 6 dígitos. Sem MFA verificado a área não abre; para quem não é administrador ela responde como página inexistente.
 - [ ] Conferir que a produção usa valores próprios (projeto `danfy-prod`, segredos diferentes dos da dev) e que nenhuma chave foi parar em chat, e-mail ou repositório.

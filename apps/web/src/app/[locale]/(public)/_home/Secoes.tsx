@@ -1,6 +1,6 @@
 import { Check, FileCheck2, ShieldCheck, Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import type { Settings } from "../../../../server/settings";
+import type { SettingsPublicas } from "../../../../server/settings";
 import { ButtonLink } from "../../../../ui/public/Button";
 import { Card } from "../../../../ui/public/Card";
 import { Faq } from "../../../../ui/public/Faq";
@@ -12,7 +12,7 @@ export async function Secoes({
   faq,
 }: {
   siteUrl: string;
-  settings: Settings;
+  settings: SettingsPublicas;
   faq: { pergunta: string; resposta: string }[];
 }) {
   const t = await getTranslations("Secoes");

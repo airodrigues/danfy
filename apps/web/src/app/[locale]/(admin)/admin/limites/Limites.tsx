@@ -5,41 +5,46 @@ import { Input } from "@ui5/webcomponents-react/Input";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Card } from "../../../../../ui/public/Card";
-import type { Settings } from "../../../../../server/settings";
+import type { Settings, SettingsNumericas } from "../../../../../server/settings";
 import s from "../admin.module.css";
 import type { ResultadoLimites } from "./acoes";
 
-export type Faixas = Record<keyof Settings, readonly [number, number]>;
+export type Faixas = Record<keyof SettingsNumericas, readonly [number, number]>;
 
-const CHAVES: (keyof Settings)[] = [
+const CHAVES: (keyof SettingsNumericas)[] = [
   "anon_limite_diario",
   "gratis_limite_mensal",
   "retencao_dias",
   "xml_tamanho_max",
   "api_rajada_por_minuto",
 ];
+const CHAVES_EMAIL = ["contato_email", "aviso_email"] as const;
+type ChaveEmail = (typeof CHAVES_EMAIL)[number];
+type Valor = number | string;
+// Mesma regra do servidor (a validação definitiva é lá); aqui só dá retorno imediato.
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const valorDe = (e: unknown) => (e as { target: { value: string } }).target.value;
 
 export interface LimitesProps {
   atuais: Settings;
   faixas: Faixas;
-  salvar: (valores: Partial<Record<string, number>>) => Promise<ResultadoLimites>;
+  salvar: (valores: Partial<Record<string, Valor>>) => Promise<ResultadoLimites>;
 }
 
 export function Limites({ atuais, faixas, salvar }: LimitesProps) {
   const t = useTranslations("Admin.limites");
   const [campos, setCampos] = useState<Record<string, string>>(() =>
-    Object.fromEntries(CHAVES.map((k) => [k, String(atuais[k])])),
+    Object.fromEntries([...CHAVES, ...CHAVES_EMAIL].map((k) => [k, String(atuais[k])])),
   );
   const [vigentes, setVigentes] = useState<Settings>(atuais);
   const [erros, setErros] = useState<Record<string, true>>({});
-  const [revisando, setRevisando] = useState<Partial<Record<string, number>> | null>(null);
+  const [revisando, setRevisando] = useState<Partial<Record<string, Valor>> | null>(null);
   const [msg, setMsg] = useState<"ok" | "nada" | "falha" | null>(null);
   const [salvando, setSalvando] = useState(false);
 
   function revisar() {
     setMsg(null);
-    const novos: Partial<Record<string, number>> = {};
+    const novos: Partial<Record<string, Valor>> = {};
     const e: Record<string, true> = {};
     for (const k of CHAVES) {
       const texto = campos[k]!.trim();
@@ -47,6 +52,13 @@ export function Limites({ atuais, faixas, salvar }: LimitesProps) {
       const [min, max] = faixas[k];
       if (texto === "" || !Number.isInteger(n) || n < min || n > max) e[k] = true;
       else if (n !== vigentes[k]) novos[k] = n;
+    }
+    for (const k of CHAVES_EMAIL) {
+      const texto = campos[k]!.trim();
+      const invalido =
+        (texto === "" && k === "contato_email") || (texto !== "" && (texto.length > 254 || !EMAIL_RE.test(texto)));
+      if (invalido) e[k] = true;
+      else if (texto !== vigentes[k]) novos[k] = texto;
     }
     setErros(e);
     if (Object.keys(e).length > 0) return;
@@ -61,6 +73,7 @@ export function Limites({ atuais, faixas, salvar }: LimitesProps) {
       const r = await salvar(revisando);
       if (r.ok) {
         setVigentes((v) => ({ ...v, ...revisando }) as Settings);
+        setCampos((c) => ({ ...c, ...Object.fromEntries(Object.entries(revisando).map(([k, v]) => [k, String(v)])) }));
         setMsg("ok");
       } else if (r.codigo === "VALIDACAO" && r.campo) {
         setErros({ [r.campo]: true });
@@ -72,6 +85,8 @@ export function Limites({ atuais, faixas, salvar }: LimitesProps) {
       setSalvando(false);
     }
   }
+
+  const mostrar = (v: Valor | undefined) => (v === "" ? t("vazioAmbiente") : String(v));
 
   return (
     <>
@@ -86,6 +101,7 @@ export function Limites({ atuais, faixas, salvar }: LimitesProps) {
             revisar();
           }}
         >
+          <h2 className={s.subtitulo}>{t("grupoLimites")}</h2>
           {CHAVES.map((k) => (
             <label key={k} className={s.campo}>
               <span>{t(`campos.${k}`)}</span>
@@ -104,6 +120,27 @@ export function Limites({ atuais, faixas, salvar }: LimitesProps) {
               ) : null}
             </label>
           ))}
+          <h2 className={s.subtitulo}>{t("grupoEmails")}</h2>
+          {CHAVES_EMAIL.map((k: ChaveEmail) => (
+            <label key={k} className={s.campo}>
+              <span>{t(`campos.${k}`)}</span>
+              <Input
+                accessibleName={t(`campos.${k}`)}
+                type="Email"
+                value={campos[k]!}
+                maxlength={254}
+                disabled={revisando !== null}
+                valueState={erros[k] ? "Negative" : "None"}
+                onInput={(e) => setCampos((c) => ({ ...c, [k]: valorDe(e) }))}
+              />
+              <span className={s.mudo}>{t(`ajuda.${k}`)}</span>
+              {erros[k] ? (
+                <span role="alert" className={s.erro}>
+                  {t("erroEmail")}
+                </span>
+              ) : null}
+            </label>
+          ))}
           {revisando ? (
             <section className={s.form} aria-label={t("confirmarTitulo")}>
               <h2 className={s.subtitulo}>{t("confirmarTitulo")}</h2>
@@ -111,7 +148,7 @@ export function Limites({ atuais, faixas, salvar }: LimitesProps) {
               <ul>
                 {Object.entries(revisando).map(([k, v]) => (
                   <li key={k}>
-                    {t(`campos.${k as keyof Settings}`)}: {t("de", { de: vigentes[k as keyof Settings], para: v as number })}
+                    {t(`campos.${k as keyof Settings}`)}: {t("de", { de: mostrar(vigentes[k as keyof Settings]), para: mostrar(v) })}
                   </li>
                 ))}
               </ul>

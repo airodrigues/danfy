@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "../../src/server/db/schema";
 import { ErroApp } from "../../src/server/erros-app";
-import { alterarSetting, alterarSettings, definirLimiteOrg, lerSettings, limparCacheSettings } from "../../src/server/settings";
+import { alterarSetting, alterarSettings, definirLimiteOrg, lerEmailAviso, lerSettings, limparCacheSettings } from "../../src/server/settings";
 import { criarBancoDeTeste, type BancoDeTeste } from "../db/pglite";
 
 let t: BancoDeTeste;
@@ -27,6 +27,8 @@ describe("settings", () => {
       retencao_dias: 90,
       xml_tamanho_max: 1048576,
       api_rajada_por_minuto: 60,
+      contato_email: "contato@danfy.app.br",
+      aviso_email: "",
     });
   });
 
@@ -86,6 +88,63 @@ describe("settings", () => {
     await expect(
       definirLimiteOrg(svc, { orgId: "99999999-9999-4999-8999-999999999999", limite: 5, por: U }),
     ).rejects.toMatchObject({ codigo: "VALIDACAO" });
+  });
+
+  describe("e-mails", () => {
+    it("grava com trim, audita de/para como texto e padrões voltam do cache invalidado", async () => {
+      limparCacheSettings();
+      const svc = t.comoServico();
+      await alterarSetting(svc, { chave: "contato_email", valor: "  ajuda@exemplo.com ", por: U });
+      expect((await lerSettings(svc)).contato_email).toBe("ajuda@exemplo.com");
+      const a = (await t.db.select().from(s.settingsAudit)).filter((x) => x.chave === "contato_email");
+      expect(a).toHaveLength(1);
+      expect(a[0]).toMatchObject({ valorDe: "contato@danfy.app.br", valorPara: "ajuda@exemplo.com", alteradoPor: U });
+    });
+
+    it("aviso_email aceita vazio; contato_email não", async () => {
+      const svc = t.comoServico();
+      await alterarSettings(svc, { aviso_email: "avisos@exemplo.com" }, U);
+      await alterarSettings(svc, { aviso_email: "   " }, U);
+      expect((await lerSettings(svc)).aviso_email).toBe("");
+      await expect(alterarSettings(svc, { contato_email: "  " }, U)).rejects.toMatchObject({
+        codigo: "VALIDACAO",
+        campo: "contato_email",
+      });
+    });
+
+    it.each(["sem-arroba", "a@b", "a b@exemplo.com", "@exemplo.com", "a@@exemplo.com", "a@exemplo..com", `${"x".repeat(250)}@e.com`])(
+      "e-mail inválido %s é VALIDACAO sem gravar nada",
+      async (v) => {
+        const antes = (await t.db.select().from(s.settingsAudit)).length;
+        await expect(
+          alterarSettings(t.comoServico(), { retencao_dias: 45, contato_email: v }, U),
+        ).rejects.toMatchObject({ codigo: "VALIDACAO", campo: "contato_email" });
+        expect((await t.db.select().from(s.settingsAudit)).length).toBe(antes);
+      },
+    );
+
+    it("tipo errado: número em e-mail e texto em número", async () => {
+      const svc = t.comoServico();
+      await expect(alterarSettings(svc, { contato_email: 5 }, U)).rejects.toMatchObject({ codigo: "VALIDACAO" });
+      await expect(alterarSettings(svc, { retencao_dias: "30" }, U)).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    });
+
+    it("lerEmailAviso: vazio cai no valor de ambiente; preenchido tem prioridade", async () => {
+      limparCacheSettings();
+      const svc = t.comoServico();
+      await alterarSettings(svc, { aviso_email: "" }, U);
+      expect(await lerEmailAviso(svc, "env@exemplo.com")).toBe("env@exemplo.com");
+      expect(await lerEmailAviso(svc, "")).toBe("");
+      await alterarSettings(svc, { aviso_email: "tela@exemplo.com" }, U);
+      expect(await lerEmailAviso(svc, "env@exemplo.com")).toBe("tela@exemplo.com");
+      await alterarSettings(svc, { aviso_email: "" }, U);
+    });
+
+    it("valor de e-mail corrompido no banco cai no padrão", async () => {
+      limparCacheSettings();
+      await t.db.execute(sql`update settings set valor = '"lixo"'::jsonb where chave = 'contato_email'`);
+      expect((await lerSettings(t.comoServico())).contato_email).toBe("contato@danfy.app.br");
+    });
   });
 
   describe("alterarSettings (lote)", () => {

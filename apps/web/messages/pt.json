@@ -367,8 +367,18 @@
         "gratis_limite_mensal": "Gerações por mês no plano gratuito",
         "retencao_dias": "Retenção dos PDFs (dias)",
         "xml_tamanho_max": "Tamanho máximo do XML (bytes)",
-        "api_rajada_por_minuto": "Requisições por minuto por chave de API"
-      }
+        "api_rajada_por_minuto": "Requisições por minuto por chave de API",
+        "contato_email": "E-mail de contato público",
+        "aviso_email": "E-mail dos avisos de pedidos de limite"
+      },
+      "grupoLimites": "Limites e retenção",
+      "grupoEmails": "E-mails",
+      "ajuda": {
+        "contato_email": "Aparece nas páginas de Privacidade e Termos de uso. Obrigatório.",
+        "aviso_email": "Recebe o aviso quando alguém pede mais limite. Se ficar vazio, usa a variável de ambiente ADMIN_NOTIFY_EMAIL."
+      },
+      "erroEmail": "Informe um e-mail válido (até 254 caracteres).",
+      "vazioAmbiente": "vazio (usa ADMIN_NOTIFY_EMAIL)"
     },
     "auditoria": {
       "titulo": "Auditoria de limites",

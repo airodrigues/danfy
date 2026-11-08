@@ -54,6 +54,31 @@ describe("Limites", () => {
   });
 });
 
+describe("Limites (e-mails)", () => {
+  it("mostra o grupo E-mails com a ajuda do fallback e confirma de -> para com texto", async () => {
+    const salvar = vi.fn(async () => ({ ok: true as const }));
+    com(<Limites atuais={PADROES} faixas={FAIXAS} salvar={salvar} />);
+    expect(screen.getByText(pt.Admin.limites.grupoEmails)).toBeInTheDocument();
+    expect(screen.getByText(pt.Admin.limites.ajuda.aviso_email)).toBeInTheDocument();
+    digitar(pt.Admin.limites.campos.aviso_email, " avisos@exemplo.com ");
+    fireEvent.click(screen.getByText(pt.Admin.limites.revisar));
+    expect(await screen.findByText((c) => c.includes("de vazio (usa ADMIN_NOTIFY_EMAIL) para avisos@exemplo.com"))).toBeInTheDocument();
+    expect(salvar).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(pt.Admin.limites.confirmar));
+    await waitFor(() => expect(salvar).toHaveBeenCalledWith({ aviso_email: "avisos@exemplo.com" }));
+  });
+
+  it("e-mail inválido, ou contato vazio, mostra erro e não chama o servidor", async () => {
+    const salvar = vi.fn(async () => ({ ok: true as const }));
+    com(<Limites atuais={PADROES} faixas={FAIXAS} salvar={salvar} />);
+    digitar(pt.Admin.limites.campos.contato_email, "");
+    digitar(pt.Admin.limites.campos.aviso_email, "nao-e-email");
+    fireEvent.click(screen.getByText(pt.Admin.limites.revisar));
+    expect(await screen.findAllByText(pt.Admin.limites.erroEmail)).toHaveLength(2);
+    expect(salvar).not.toHaveBeenCalled();
+  });
+});
+
 describe("Mfa", () => {
   it("sem fator: configura, mostra o QR como imagem e verifica o código", async () => {
     const iniciar = vi.fn(async () => ({ ok: true as const, fatorId: "f1", qr: "data:image/svg+xml;utf8,<svg/>", segredo: "ABC" }));
