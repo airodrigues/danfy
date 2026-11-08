@@ -1,5 +1,5 @@
 import { DanfyError } from "../../errors.js";
-import { loadXml } from "../../xml/load.js";
+import { decodeXml, loadXml } from "../../xml/load.js";
 import { NFSE_NS, q, text } from "../../xml/query.js";
 import { validateXsd } from "../../validation/xsd.js";
 import { SIGNATARIO_SISTEMA_NACIONAL_NFSE, verifySignature, type SignerPolicy } from "../../validation/signature.js";
@@ -40,7 +40,7 @@ export async function parseEvento(
   if (!root || root.localName !== "evento" || root.namespaceURI !== NFSE_NS) throw invalido("MALFORMADO");
 
   try {
-    await validateXsd(typeof xml === "string" ? xml : new TextDecoder("utf-8").decode(xml), "evento-1.01");
+    await validateXsd(decodeXml(xml), "evento-1.01");
   } catch (e) {
     if (e instanceof DanfyError && e.codigo === "XSD_INVALIDO") throw invalido("XSD", {}, e);
     throw e;

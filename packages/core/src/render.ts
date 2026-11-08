@@ -15,22 +15,25 @@ import { text } from "./xml/query.js";
 
 const MAX_BYTES_PADRAO = 1_048_576;
 
+export interface RenderOptions {
+  situacao?: Situacao;
+  /** Padrão `false`. */
+  canhoto?: boolean;
+  /** Padrão 1_048_576 bytes (vale para o XML da nota e para o do evento). */
+  maxBytes?: number;
+  /** Aceito por simetria da API; `render` não localiza nada (os erros carregam códigos; use `mensagem`). */
+  locale?: Locale;
+}
+
 export interface RenderInput {
   xml: string | Uint8Array;
   eventoXml?: string | Uint8Array;
-  options?: {
-    situacao?: Situacao;
-    /** Padrão `false`. */
-    canhoto?: boolean;
-    /** Padrão 1_048_576 bytes (vale para o XML da nota e para o do evento). */
-    maxBytes?: number;
-    /** Aceito por simetria da API; `render` não localiza nada (os erros carregam códigos; use `mensagem`). */
-    locale?: Locale;
-  };
+  options?: RenderOptions;
 }
 
 export interface RenderDeps {
   trustStore?: TrustStore;
+  /** Reservado e sem efeito: a data de verificação da assinatura vem do `dhProc` da própria nota. */
   now?: () => Date;
   /** Política de signatário (padrão: Sistema Nacional NFS-e); usada na NFS-e e no evento. */
   signer?: SignerPolicy;
@@ -72,6 +75,8 @@ export async function renderInterno(
   const maxBytes = opts.maxBytes ?? MAX_BYTES_PADRAO;
   const signer = deps.signer ?? SIGNATARIO_SISTEMA_NACIONAL_NFSE;
   const avisos: string[] = [];
+  let store: TrustStore | undefined = deps.trustStore;
+  const trustStore = (): TrustStore => (store ??= loadIcpBrasilTrustStore());
 
   const { model, situacao, situacaoOrigem, xmlSha256 } = await etapa("carga", async () => {
     const doc = loadXml(input.xml, { maxBytes });
@@ -80,14 +85,14 @@ export async function renderInterno(
 
     if (verificarAssinatura) {
       const at = new Date(text(detectado.infNFSe, "dhProc") ?? "invalido");
-      verifySignature(doc, detectado.infNFSe, deps.trustStore ?? loadIcpBrasilTrustStore(), { at, signer });
+      verifySignature(doc, detectado.infNFSe, trustStore(), { at, signer });
     }
 
     let sit: Situacao = "normal";
     let origem: "evento" | "manual" | null = null;
     const manual = opts.situacao ?? "normal";
     if (input.eventoXml !== undefined) {
-      sit = await parseEvento(input.eventoXml, detectado.chave, deps.trustStore ?? loadIcpBrasilTrustStore(), {
+      sit = await parseEvento(input.eventoXml, detectado.chave, trustStore(), {
         maxBytes,
         signer,
       });
@@ -110,7 +115,6 @@ export async function renderInterno(
   const layout = await etapa("layout", () => computeLayout(model, { canhoto: opts.canhoto ?? false }));
   const pdf = await etapa("desenho", () => drawDanfse(layout, model, situacao));
 
-  void deps.now; // reservado: a data de verificação vem do dhProc da própria nota
   return {
     pdf,
     metadados: model.metadados,

@@ -47,6 +47,12 @@ describe("parseEvento (sintético)", () => {
   it("aceita Uint8Array", async () => {
     await expect(parseEvento(new TextEncoder().encode(evento(E101101)), CHAVE, ca.store, opts)).resolves.toBe("cancelada");
   });
+  it("BOM e espaços iniciais: decodificação única, parseia normalmente (Uint8Array e string)", async () => {
+    const xml = String.fromCharCode(10, 32, 32) + evento(E101101);
+    const comBom = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(xml)]);
+    await expect(parseEvento(comBom, CHAVE, ca.store, opts)).resolves.toBe("cancelada");
+    await expect(parseEvento(String.fromCharCode(0xfeff) + xml, CHAVE, ca.store, opts)).resolves.toBe("cancelada");
+  });
   it("substituição -> substituida", async () => {
     await expect(parseEvento(evento(E105102), CHAVE, ca.store, opts)).resolves.toBe("substituida");
   });

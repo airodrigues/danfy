@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { render } from "../src/render.js";
 import * as publico from "../src/index.js";
 import { renderSemAssinatura } from "../src/testing.js";
@@ -117,6 +117,27 @@ describe("render (sintético)", () => {
   });
 });
 
+describe("adulteração e eventos", () => {
+  it("NFS-e sintética adulterada -> ASSINATURA_INVALIDA", async () => {
+    const xml = nfseAssinada();
+    const adulterado = xml.replace(/<vServ>(\d)/, (_m, d: string) => `<vServ>${d === "9" ? "8" : "9"}`);
+    expect(adulterado).not.toBe(xml);
+    const e = await erro(render({ xml: adulterado }, deps));
+    expect(e.codigo).toBe("ASSINATURA_INVALIDA");
+  });
+  it("evento com BOM e espaços iniciais passa pelo render", async () => {
+    const ev = String.fromCharCode(0xfeff, 32, 10) + evento(CANCELAMENTO);
+    const r = await render({ xml: nfseAssinada(), eventoXml: ev }, deps);
+    expect(r.situacao).toBe("cancelada");
+  });
+  it("renderSemAssinatura ainda verifica o evento (adulterado -> EVENTO_INVALIDO)", async () => {
+    const ev = evento(CANCELAMENTO).replace("Erro na emissao", "Erro na emissaX");
+    const e = await erro(renderSemAssinatura({ xml: buildNfseXml(), eventoXml: ev }, deps));
+    expect(e.codigo).toBe("EVENTO_INVALIDO");
+    expect(e.detalhes.motivo).toBe("ASSINATURA");
+  });
+});
+
 describe("renderSemAssinatura", () => {
   it("renderiza fixture sem assinatura válida", async () => {
     const r = await renderSemAssinatura({ xml: buildNfseXml() });
@@ -129,6 +150,18 @@ describe("renderSemAssinatura", () => {
 });
 
 describe("API pública", () => {
+  it("tipos exportados", () => {
+    expectTypeOf<publico.RenderOptions>().toEqualTypeOf<NonNullable<publico.RenderInput["options"]>>();
+    expectTypeOf<publico.RenderOptions>().toHaveProperty("canhoto");
+    expectTypeOf<publico.RenderDeps>().toHaveProperty("trustStore");
+    expectTypeOf<publico.RenderDeps>().toHaveProperty("signer");
+    expectTypeOf<publico.RenderResult>().toHaveProperty("avisos");
+    expectTypeOf<publico.DocumentoMetadados>().toHaveProperty("chave");
+    expectTypeOf<publico.SignerPolicy>().toHaveProperty("cnpjs");
+    expectTypeOf<publico.TrustStore>().not.toBeAny();
+    expectTypeOf<publico.ErrorCode>().toEqualTypeOf<"ERRO_INTERNO" | Exclude<publico.ErrorCode, "ERRO_INTERNO">>();
+    expectTypeOf<publico.Locale>().toEqualTypeOf<"pt-BR" | "en">();
+  });
   it("index.ts não exporta renderSemAssinatura", () => {
     expect("renderSemAssinatura" in publico).toBe(false);
     expect(Object.keys(publico).sort()).toEqual(
