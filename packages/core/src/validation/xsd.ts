@@ -1,17 +1,18 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { validateXML, type XMLFileInfo, type XMLValidationError } from "xmllint-wasm";
 import { DanfyError } from "../errors.js";
+import { XSD_SETS } from "../reference/generated/xsd-sets.js";
 
 export type XsdSchema = "nfse-1.01" | "evento-1.01";
 
 const MAX_ERROS = 10;
-const XSD_ROOT = new URL("../reference/xsd/", import.meta.url);
 
-/** Conjuntos de esquemas embutidos, do mais novo para o mais antigo. Novo conjunto = uma linha. */
+/**
+ * Conjuntos de esquemas embutidos, do mais novo para o mais antigo. Novo conjunto = pasta em reference/xsd,
+ * `pnpm --filter @danfy/core gen-embedded` e uma linha aqui. `dir` = chave em XSD_SETS (nome da pasta).
+ */
 export const CONJUNTOS_XSD = [
-  { nome: "pr-20261020", dir: "nfse-1.01-pr-20261020/" },
-  { nome: "20260209", dir: "nfse-1.01-20260209/" },
+  { nome: "pr-20261020", dir: "nfse-1.01-pr-20261020" },
+  { nome: "20260209", dir: "nfse-1.01-20260209" },
 ] as const;
 type Conjunto = (typeof CONJUNTOS_XSD)[number];
 
@@ -31,19 +32,11 @@ const INCLUIDOS: Record<XsdSchema, string[]> = {
   ],
 };
 
-const cache = new Map<string, Promise<XMLFileInfo>>();
-
-function carregar(c: Conjunto, fileName: string): Promise<XMLFileInfo> {
-  const chave = c.dir + fileName;
-  let p = cache.get(chave);
-  if (!p) {
-    p = readFile(fileURLToPath(new URL(chave, XSD_ROOT)), "utf8").then((contents) => ({
-      fileName,
-      contents,
-    }));
-    cache.set(chave, p);
-  }
-  return p;
+/** Esquemas vêm do módulo gerado (sem leitura de disco em tempo de execução; seguro para bundlers). */
+function carregar(c: Conjunto, fileName: string): XMLFileInfo {
+  const contents = XSD_SETS[c.dir]?.[fileName];
+  if (contents === undefined) throw new Error(`esquema embutido ausente: ${c.dir}/${fileName}`);
+  return { fileName, contents };
 }
 
 function nomeLocal(token: string): string {
@@ -89,8 +82,8 @@ export async function validarEm(
   schema: XsdSchema,
   c: Conjunto,
 ): Promise<XMLValidationError[]> {
-  const principal = await carregar(c, PRINCIPAL[schema]);
-  const preload = await Promise.all(INCLUIDOS[schema].map((f) => carregar(c, f)));
+  const principal = carregar(c, PRINCIPAL[schema]);
+  const preload = INCLUIDOS[schema].map((f) => carregar(c, f));
   const r = await validateXML({
     xml: [{ fileName: "documento.xml", contents: xml }],
     schema: [principal],

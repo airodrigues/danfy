@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "danfy": "node bin/danfy.mjs",
     "visual-report": "tsx scripts/visual-report.ts",
-    "anonymize-fixtures": "tsx scripts/anonymize-fixture.ts --todas"
+    "anonymize-fixtures": "tsx scripts/anonymize-fixture.ts --todas",
+    "gen-embedded": "tsx scripts/gen-embedded.ts"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",

@@ -10,7 +10,7 @@ const nomes = Object.keys(DOMAIN_XSD_TYPE) as DomainName[];
 
 // Texto do tiposSimples de cada conjunto (do mais novo para o mais antigo; ver teste de ordem).
 const simples = CONJUNTOS_XSD.map((c) =>
-  readFileSync(new URL(`${c.dir}tiposSimples_v1.01.xsd`, XSD_ROOT), "utf8"),
+  readFileSync(new URL(`${c.dir}/tiposSimples_v1.01.xsd`, XSD_ROOT), "utf8"),
 );
 
 function corpoDoTipo(xsd: string, tipo: string): string | undefined {

@@ -69,6 +69,24 @@ situação vem do evento (e a `situacao` manual divergente é ignorada com o avi
 `renderSemAssinatura(input, deps?)` é igual a `render`, mas **não** verifica a assinatura da NFS-e (a do evento
 continua verificada). Existe só para as fixtures anonimizadas, cuja assinatura deixou de valer; nunca use em produção.
 
+## Recursos embutidos e bundlers
+
+Nenhum recurso é baixado em tempo de execução. Os XSD (`src/reference/xsd/`) e os certificados ICP-Brasil
+(`src/reference/icp-brasil/`) **não** são lidos do disco em tempo de execução: `scripts/gen-embedded.ts` os converte em
+módulos TypeScript versionados (`src/reference/generated/xsd-sets.ts` e `src/reference/generated/icp-brasil.ts`,
+cabeçalho "gerado — não editar"), importados por `src/validation/xsd.ts` e `src/validation/trust-store.ts`. Depois de
+alterar um XSD ou PEM:
+
+```
+pnpm --filter @danfy/core gen-embedded
+```
+
+`test/embedded.test.ts` regenera em memória e falha se os arquivos versionados divergirem das fontes. Fontes Arimo e
+logomarca continuam lidas com `new URL("./arquivo", import.meta.url)` literal (padrão que os bundlers copiam).
+
+**Plano 2 (Next.js):** adicionar `xmllint-wasm` a `serverExternalPackages` no `next.config` — o pacote carrega o seu
+`.wasm` do próprio diretório e não pode ser empacotado pelo webpack.
+
 ## CLI
 
 ```
