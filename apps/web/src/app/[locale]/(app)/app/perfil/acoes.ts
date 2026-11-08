@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { atualizarPerfil, excluirConta, exigirOwner } from "../../../../../server/account";
+import { atualizarPerfil, concluirExclusao, excluirConta, exigirOwner } from "../../../../../server/account";
 import { definirNovaSenha, type ErroAuth } from "../../../../../server/auth/fluxos";
 import {
   encerrarSessao,
@@ -10,6 +10,7 @@ import {
   obterDepsAuth,
   obterResolverSessao,
   obterStorage,
+  obterUsuarioAuth,
   temIdentidadeDeEmail,
 } from "../../../../../server/deps";
 import { ErroApp } from "../../../../../server/erros-app";
@@ -52,22 +53,30 @@ export async function alterarSenha(entrada: { senha: string }): Promise<Resultad
   }
 }
 
-/** Exclusão de conta (LGPD). Em sucesso encerra a sessão e redireciona para a home (não retorna). */
+/**
+ * Exclusão de conta (LGPD). Em sucesso encerra a sessão e redireciona para a home (não retorna).
+ * Sem sessão de app mas com usuário no Auth sem vínculo (exclusão interrompida), conclui só o que falta
+ * (perfil + usuário do Auth), ainda exigindo o e-mail digitado igual ao do usuário autenticado.
+ */
 export async function excluirMinhaConta(localeAtual: string, confirmacaoEmail: string): Promise<ResultadoExclusao> {
+  const confirmacao = typeof confirmacaoEmail === "string" ? confirmacaoEmail : "";
   const sessao = await obterResolverSessao()();
-  if (!sessao) return { ok: false, codigo: "PROIBIDO" };
   try {
     const db = obterDb();
-    await exigirOwner(db, { orgId: sessao.orgId, userId: sessao.userId });
-    await excluirConta(
-      { db, storage: obterStorage(), authAdmin: obterAuthAdmin() },
-      {
-        userId: sessao.userId,
-        orgId: sessao.orgId,
-        confirmacaoEmail: typeof confirmacaoEmail === "string" ? confirmacaoEmail : "",
-        emailDaSessao: sessao.email,
-      },
-    );
+    if (sessao) {
+      await exigirOwner(db, { orgId: sessao.orgId, userId: sessao.userId });
+      await excluirConta(
+        { db, storage: obterStorage(), authAdmin: obterAuthAdmin() },
+        { userId: sessao.userId, orgId: sessao.orgId, confirmacaoEmail: confirmacao, emailDaSessao: sessao.email },
+      );
+    } else {
+      const usuario = await obterUsuarioAuth();
+      if (!usuario) return { ok: false, codigo: "PROIBIDO" };
+      await concluirExclusao(
+        { db, authAdmin: obterAuthAdmin() },
+        { userId: usuario.id, confirmacaoEmail: confirmacao, emailDoUsuario: usuario.email },
+      );
+    }
   } catch (e) {
     if (e instanceof ErroApp && (e.codigo === "CONFIRMACAO_INVALIDA" || e.codigo === "PROIBIDO")) {
       return { ok: false, codigo: e.codigo };

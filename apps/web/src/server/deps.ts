@@ -1,6 +1,6 @@
 import type { TipoOtp } from "./auth/callback";
 import type { AuthFluxoDeps } from "./auth/fluxos";
-import type { AuthAdmin } from "./account";
+import { usuarioSemVinculo, type AuthAdmin } from "./account";
 import { createDb, type Db } from "./db/client";
 import { criarEnviadorResend, criarEnviadorSemEnvio, type EnviadorEmail } from "./email";
 import type { GerarDeps } from "./generation";
@@ -121,6 +121,26 @@ export async function encerrarSessao(): Promise<void> {
   if (!config) return;
   const supabase = await criarSupabaseDoRequest(config);
   await supabase.auth.signOut();
+}
+
+/** Usuário validado pelo Auth (`getUser()`), independentemente de ter organização. */
+export async function obterUsuarioAuth(): Promise<{ id: string; email: string } | null> {
+  const config = obterSupabasePublico();
+  if (!config) return null;
+  const supabase = await criarSupabaseDoRequest(config);
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  return { id: data.user.id, email: data.user.email ?? "" };
+}
+
+/** Autenticado no Auth mas sem nenhum vínculo: sobrou de uma exclusão de conta interrompida. */
+export async function usuarioAutenticadoSemOrganizacao(): Promise<boolean> {
+  try {
+    const u = await obterUsuarioAuth();
+    return u !== null && (await usuarioSemVinculo(obterDb(), u.id));
+  } catch {
+    return false;
+  }
 }
 
 /** A pessoa entra com e-mail e senha? Só então faz sentido oferecer "alterar senha". */

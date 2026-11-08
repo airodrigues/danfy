@@ -8,6 +8,7 @@ import { Select } from "@ui5/webcomponents-react/Select";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Card } from "../../../../../ui/public/Card";
+import { rethrowRedirect } from "../../../../../ui/app/redirect";
 import { ThemeToggle } from "../../../../../ui/public/ThemeToggle";
 import type { Theme } from "../../../../../ui/tokens";
 import s from "../_conta/conta.module.css";
@@ -51,7 +52,8 @@ export function Perfil({ email, inicial, temaInicial, podeAlterarSenha, salvar, 
       // Mudar o idioma redireciona (a action não retorna) para a mesma página no novo locale.
       const r = await salvar({ nome: nome.trim(), idioma });
       setMsg(r.ok ? "ok" : r.codigo === "VALIDACAO" ? "nome" : "falha");
-    } catch {
+    } catch (e) {
+      rethrowRedirect(e);
       setMsg("falha");
     } finally {
       setSalvando(false);
@@ -85,8 +87,7 @@ export function Perfil({ email, inicial, temaInicial, podeAlterarSenha, salvar, 
       const r = await excluir(confirmacao);
       setErroExcluir(r.codigo);
     } catch (e) {
-      // O redirect do Next chega como exceção especial: deixa seguir.
-      if ((e as { digest?: unknown })?.digest?.toString().startsWith("NEXT_REDIRECT")) throw e;
+      rethrowRedirect(e);
       setErroExcluir("ERRO");
     } finally {
       setApagando(false);

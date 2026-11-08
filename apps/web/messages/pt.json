@@ -501,5 +501,12 @@
       "confirmar": "Excluir definitivamente",
       "cancelar": "Cancelar"
     }
+  },
+  "Concluir": {
+    "titulo": "Concluir a exclusão da conta",
+    "texto": "A exclusão da sua conta foi interrompida e seus dados já foram apagados, mas o seu acesso ainda existe. Para concluir, digite o seu e-mail: {email}",
+    "campo": "E-mail de confirmação",
+    "concluir": "Concluir exclusão",
+    "falha": "Não foi possível concluir. Tente novamente."
   }
 }

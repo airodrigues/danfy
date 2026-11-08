@@ -3,8 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { routing } from "../../../../i18n/routing";
-import { obterDb, obterResolverSessao } from "../../../../server/deps";
-import { exigirSessao } from "../../../../server/identity/guarda";
+import { obterDb } from "../../../../server/deps";
+import { exigirSessaoApp } from "../../../../server/identity/guarda-app";
 import { usoDoMes } from "../../../../server/quota";
 import { pedidoAberto } from "../../../../server/quota-requests";
 import { lerSettings } from "../../../../server/settings";
@@ -28,7 +28,7 @@ export default async function Page({
 
   // O layout não roda de novo em navegações suaves: a página resolve a sessão sozinha.
   const caminho = (await headers()).get("x-danfy-caminho") ?? `/${locale}/app`;
-  const sessao = await exigirSessao(obterResolverSessao(), locale, caminho);
+  const sessao = await exigirSessaoApp(locale, caminho);
   const filtrosUrl = lerFiltros(await searchParams);
   const agora = new Date();
   const db = obterDb();

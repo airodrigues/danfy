@@ -501,5 +501,12 @@
       "confirmar": "Delete permanently",
       "cancelar": "Cancel"
     }
+  },
+  "Concluir": {
+    "titulo": "Finish deleting your account",
+    "texto": "The deletion of your account was interrupted and your data is already erased, but your sign-in still exists. To finish, type your email: {email}",
+    "campo": "Confirmation email",
+    "concluir": "Finish deletion",
+    "falha": "Could not complete. Please try again."
   }
 }

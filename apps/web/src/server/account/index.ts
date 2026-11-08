@@ -15,38 +15,85 @@ export async function exigirOwner(db: Db, p: { orgId: string; userId: string }):
     .select({ papel: memberships.papel })
     .from(memberships)
     .where(and(eq(memberships.orgId, p.orgId), eq(memberships.userId, p.userId)));
-  if (m?.papel === "owner") return;
-  // Exclusão interrompida: a organização já foi apagada e a repetição precisa poder concluir.
-  if (!m) {
-    const [org] = await db.select({ id: organizations.id }).from(organizations).where(eq(organizations.id, p.orgId));
-    if (!org) return;
-  }
-  throw new ErroApp("PROIBIDO");
+  if (m?.papel !== "owner") throw new ErroApp("PROIBIDO");
 }
+
+/** Sem nenhuma organização vinculada (estado deixado por uma exclusão interrompida). */
+export async function usuarioSemVinculo(db: Db, userId: string): Promise<boolean> {
+  const r = await db.select({ orgId: memberships.orgId }).from(memberships).where(eq(memberships.userId, userId)).limit(1);
+  return r.length === 0;
+}
+
+const ESPERAS_MS = [200, 800];
+const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Até 3 tentativas com espera curta: o Auth pode falhar de forma passageira. */
+async function apagarUsuario(
+  authAdmin: AuthAdmin,
+  userId: string,
+  esperar: (ms: number) => Promise<void>,
+): Promise<void> {
+  for (let i = 0; ; i++) {
+    try {
+      await authAdmin.deleteUser(userId);
+      return;
+    } catch (e) {
+      if (i >= ESPERAS_MS.length) throw e;
+      await esperar(ESPERAS_MS[i]!);
+    }
+  }
+}
+
+const mesmoEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Exclusão de conta (LGPD): PDFs, organização (cascade: renders, chaves, pedidos, uso, vínculos),
- * perfil e, por último, o usuário no Auth. Cada passo é idempotente, então repetir após uma falha
- * parcial conclui. Só `orgId` e o motivo vão para o log (nunca o e-mail).
+ * PDFs de novo (gerações da API em andamento podem ter gravado depois), perfil e, por último, o usuário
+ * no Auth. Cada passo é idempotente, então repetir após uma falha parcial conclui. Só orgId, userId
+ * (UUID) e o motivo vão para o log (nunca o e-mail).
  */
 export async function excluirConta(
-  deps: { db: Db; storage: PdfStorage; authAdmin: AuthAdmin },
+  deps: { db: Db; storage: PdfStorage; authAdmin: AuthAdmin; esperar?: (ms: number) => Promise<void> },
   p: { userId: string; orgId: string; confirmacaoEmail: string; emailDaSessao: string },
 ): Promise<void> {
-  if (p.confirmacaoEmail.trim().toLowerCase() !== p.emailDaSessao.trim().toLowerCase()) {
-    throw new ErroApp("CONFIRMACAO_INVALIDA");
-  }
+  if (!mesmoEmail(p.confirmacaoEmail, p.emailDaSessao)) throw new ErroApp("CONFIRMACAO_INVALIDA");
   try {
-    await deps.storage.removerPrefixo(`${p.orgId}/`);
+    const prefixo = `${p.orgId}/`;
+    await deps.storage.removerPrefixo(prefixo);
     await deps.db.delete(settingsAudit).where(eq(settingsAudit.alvo, p.orgId));
     await deps.db.delete(organizations).where(eq(organizations.id, p.orgId));
+    await deps.storage.removerPrefixo(prefixo);
     await deps.db.delete(profiles).where(eq(profiles.userId, p.userId));
-    await deps.authAdmin.deleteUser(p.userId);
+    await apagarUsuario(deps.authAdmin, p.userId, deps.esperar ?? dormir);
   } catch (e) {
-    log.erro("exclusao_conta_falhou", { orgId: p.orgId, motivo: e instanceof Error ? e.name : "desconhecido" });
+    log.erro("exclusao_conta_falhou", {
+      orgId: p.orgId,
+      userId: p.userId,
+      motivo: e instanceof Error ? e.name : "desconhecido",
+    });
     throw e;
   }
   log.info("conta_excluida", { orgId: p.orgId });
+}
+
+/**
+ * Conclui uma exclusão interrompida: o usuário do Auth ainda existe, mas a organização já foi apagada
+ * (sem vínculo, não há sessão de app). Só roda para quem não tem mais nenhum vínculo.
+ */
+export async function concluirExclusao(
+  deps: { db: Db; authAdmin: AuthAdmin; esperar?: (ms: number) => Promise<void> },
+  p: { userId: string; confirmacaoEmail: string; emailDoUsuario: string },
+): Promise<void> {
+  if (!mesmoEmail(p.confirmacaoEmail, p.emailDoUsuario)) throw new ErroApp("CONFIRMACAO_INVALIDA");
+  if (!(await usuarioSemVinculo(deps.db, p.userId))) throw new ErroApp("PROIBIDO");
+  try {
+    await deps.db.delete(profiles).where(eq(profiles.userId, p.userId));
+    await apagarUsuario(deps.authAdmin, p.userId, deps.esperar ?? dormir);
+  } catch (e) {
+    log.erro("exclusao_conta_falhou", { userId: p.userId, motivo: e instanceof Error ? e.name : "desconhecido" });
+    throw e;
+  }
+  log.info("conta_excluida", { userId: p.userId });
 }
 
 const IDIOMAS = ["pt", "en"] as const;

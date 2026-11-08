@@ -6,8 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "../../../../i18n/routing";
 import { sair } from "../../../../server/auth/acoes";
-import { obterResolverSessao } from "../../../../server/deps";
-import { exigirSessao } from "../../../../server/identity/guarda";
+import { exigirSessaoApp } from "../../../../server/identity/guarda-app";
 import { Ui5Provider } from "../../../../ui/app/Ui5Provider";
 import { parseTheme, THEME_COOKIE } from "../../../../ui/tokens";
 
@@ -34,7 +33,7 @@ export default async function AppLayout({
 
   // A verificação é do servidor: o proxy só renova a sessão, quem barra é este layout.
   const caminho = (await headers()).get("x-danfy-caminho") ?? `/${locale}/app`;
-  const sessao = await exigirSessao(obterResolverSessao(), locale, caminho);
+  const sessao = await exigirSessaoApp(locale, caminho);
   const tema = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (

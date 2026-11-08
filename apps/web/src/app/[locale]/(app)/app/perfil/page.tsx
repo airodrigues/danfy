@@ -7,8 +7,8 @@ import { notFound } from "next/navigation";
 import { routing } from "../../../../../i18n/routing";
 import { comoUsuarioReal } from "../../../../../server/db/como-usuario";
 import { profiles } from "../../../../../server/db/schema";
-import { obterDb, obterResolverSessao, temIdentidadeDeEmail } from "../../../../../server/deps";
-import { exigirSessao } from "../../../../../server/identity/guarda";
+import { obterDb, temIdentidadeDeEmail } from "../../../../../server/deps";
+import { exigirSessaoApp } from "../../../../../server/identity/guarda-app";
 import { parseTheme, THEME_COOKIE } from "../../../../../ui/tokens";
 import { alterarSenha, excluirMinhaConta, salvarPerfil } from "./acoes";
 import { Perfil } from "./Perfil";
@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
 
   const caminho = (await headers()).get("x-danfy-caminho") ?? `/${locale}/app/perfil`;
-  const sessao = await exigirSessao(obterResolverSessao(), locale, caminho);
+  const sessao = await exigirSessaoApp(locale, caminho);
   const [perfil] = await comoUsuarioReal(obterDb(), sessao.userId, (db) =>
     db.select({ nome: profiles.nome, idioma: profiles.idioma }).from(profiles).where(eq(profiles.userId, sessao.userId)),
   );

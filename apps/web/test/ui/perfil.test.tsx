@@ -51,4 +51,36 @@ describe("Perfil", () => {
     await waitFor(() => expect(excluir).toHaveBeenCalledWith("errado@exemplo.com"));
     expect(await screen.findByText(pt.errosApp.CONFIRMACAO_INVALIDA)).toBeInTheDocument();
   });
+
+  it("redirect lançado pela action ao trocar o idioma é repassado, não vira falha", async () => {
+    const redirectErro = Object.assign(new Error("NEXT_REDIRECT"), {
+      digest: "NEXT_REDIRECT;replace;/en/app/perfil;307;",
+    });
+    const salvar = vi.fn(async () => {
+      throw redirectErro;
+    });
+    montar({ salvar });
+    const naoTratadas: unknown[] = [];
+    const antigos = process.listeners("unhandledRejection");
+    process.removeAllListeners("unhandledRejection");
+    process.on("unhandledRejection", (e) => naoTratadas.push(e));
+    try {
+      fireEvent.click(await screen.findByText(pt.Perfil.salvar));
+      await waitFor(() => expect(naoTratadas).toContain(redirectErro));
+      expect(screen.queryByText(pt.Perfil.falha)).toBeNull();
+    } finally {
+      process.removeAllListeners("unhandledRejection");
+      for (const l of antigos) process.on("unhandledRejection", l);
+    }
+  });
+
+  it("erro comum ao salvar mostra a falha", async () => {
+    montar({
+      salvar: vi.fn(async () => {
+        throw new Error("rede");
+      }),
+    });
+    fireEvent.click(await screen.findByText(pt.Perfil.salvar));
+    expect(await screen.findByText(pt.Perfil.falha)).toBeInTheDocument();
+  });
 });

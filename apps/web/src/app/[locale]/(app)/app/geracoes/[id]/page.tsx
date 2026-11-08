@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { Link } from "../../../../../../i18n/navigation";
 import { routing } from "../../../../../../i18n/routing";
 import { comoUsuarioReal } from "../../../../../../server/db/como-usuario";
-import { obterDb, obterResolverSessao } from "../../../../../../server/deps";
-import { exigirSessao } from "../../../../../../server/identity/guarda";
+import { obterDb } from "../../../../../../server/deps";
+import { exigirSessaoApp } from "../../../../../../server/identity/guarda-app";
 import { obterRender } from "../../../../../../server/renders/queries";
 import { Card } from "../../../../../../ui/public/Card";
 import { DetalheConteudo } from "../../_historico/PainelDetalhe";
@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
   // Sessão própria: o layout não revalida em navegações suaves.
   const caminho = (await headers()).get("x-danfy-caminho") ?? `/${locale}/app/geracoes/${id}`;
-  const sessao = await exigirSessao(obterResolverSessao(), locale, caminho);
+  const sessao = await exigirSessaoApp(locale, caminho);
   const detalhe = await comoUsuarioReal(obterDb(), sessao.userId, (db) =>
     obterRender(db, id, new Date(), sessao.orgId),
   );

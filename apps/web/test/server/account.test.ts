@@ -1,6 +1,13 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { atualizarOrganizacao, atualizarPerfil, exigirOwner, excluirConta } from "../../src/server/account";
+import {
+  atualizarOrganizacao,
+  atualizarPerfil,
+  concluirExclusao,
+  exigirOwner,
+  excluirConta,
+  usuarioSemVinculo,
+} from "../../src/server/account";
 import * as s from "../../src/server/db/schema";
 import { criarChave } from "../../src/server/identity/api-keys";
 import { criarStorageMemoria } from "../../src/server/storage";
@@ -95,19 +102,90 @@ describe("excluirConta", () => {
     expect(Object.values(await contagens(orgB, B)).every((x) => x === 1)).toBe(true);
   });
 
-  it("deleteUser falhando na primeira vez: a segunda chamada conclui", async () => {
+  it("deleteUser com falha passageira: tenta de novo dentro do serviço e conclui", async () => {
     const storage = criarStorageMemoria();
     const deleteUser = vi.fn().mockRejectedValueOnce(new Error("auth fora")).mockResolvedValue(undefined);
-    const p = { userId: B, orgId: orgB, confirmacaoEmail: "bia@exemplo.com", emailDaSessao: "bia@exemplo.com" };
-    await expect(excluirConta({ db: t.db, storage, authAdmin: { deleteUser } }, p)).rejects.toThrow("auth fora");
-    await expect(excluirConta({ db: t.db, storage, authAdmin: { deleteUser } }, p)).resolves.toBeUndefined();
+    const esperar = vi.fn(async () => {});
+    await excluirConta(
+      { db: t.db, storage, authAdmin: { deleteUser }, esperar },
+      { userId: B, orgId: orgB, confirmacaoEmail: "bia@exemplo.com", emailDaSessao: "bia@exemplo.com" },
+    );
     expect(deleteUser).toHaveBeenCalledTimes(2);
+    expect(esperar).toHaveBeenCalledTimes(1);
     expect(Object.values(await contagens(orgB, B)).every((x) => x === 0)).toBe(true);
+  });
+
+  it("deleteUser falha em todas as tentativas: log com userId; depois concluirExclusao (sem vínculo) termina", async () => {
+    const F = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+    const { orgId } = await cenario(F, "fa@exemplo.com");
+    const storage = criarStorageMemoria();
+    const deleteUser = vi.fn().mockRejectedValue(new Error("auth fora"));
+    const esperar = vi.fn(async () => {});
+    const espiao = vi.spyOn(console, "log").mockImplementation(() => {});
+    const p = { userId: F, orgId, confirmacaoEmail: "fa@exemplo.com", emailDaSessao: "fa@exemplo.com" };
+    await expect(excluirConta({ db: t.db, storage, authAdmin: { deleteUser }, esperar }, p)).rejects.toThrow("auth fora");
+    expect(deleteUser).toHaveBeenCalledTimes(3);
+    const logs = espiao.mock.calls.map((c) => String(c[0])).join("\n");
+    espiao.mockRestore();
+    expect(logs).toContain("exclusao_conta_falhou");
+    expect(logs).toContain(F);
+    expect(logs).not.toContain("fa@exemplo.com");
+    // Org apagada, usuário ainda no Auth: sem vínculo.
+    expect(await usuarioSemVinculo(t.db, F)).toBe(true);
+
+    const ok = vi.fn(async () => {});
+    await expect(
+      concluirExclusao(
+        { db: t.db, authAdmin: { deleteUser: ok }, esperar },
+        { userId: F, confirmacaoEmail: "outro@x.com", emailDoUsuario: "fa@exemplo.com" },
+      ),
+    ).rejects.toMatchObject({ codigo: "CONFIRMACAO_INVALIDA" });
+    expect(ok).not.toHaveBeenCalled();
+    await concluirExclusao(
+      { db: t.db, authAdmin: { deleteUser: ok }, esperar },
+      { userId: F, confirmacaoEmail: "FA@exemplo.com", emailDoUsuario: "fa@exemplo.com" },
+    );
+    expect(ok).toHaveBeenCalledWith(F);
+    expect((await t.db.select().from(s.profiles).where(eq(s.profiles.userId, F))).length).toBe(0);
+  });
+
+  it("concluirExclusao recusa quem ainda tem organização", async () => {
+    const G = "99999999-aaaa-4aaa-8aaa-999999999999";
+    await cenario(G, "g@exemplo.com");
+    const deleteUser = vi.fn(async () => {});
+    await expect(
+      concluirExclusao(
+        { db: t.db, authAdmin: { deleteUser } },
+        { userId: G, confirmacaoEmail: "g@exemplo.com", emailDoUsuario: "g@exemplo.com" },
+      ),
+    ).rejects.toMatchObject({ codigo: "PROIBIDO" });
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("limpa o prefixo de novo depois de apagar a organização (PDF de geração em andamento)", async () => {
+    const H = "88888888-bbbb-4bbb-8bbb-888888888888";
+    const { orgId } = await cenario(H, "h@exemplo.com");
+    const storage = criarStorageMemoria();
+    await storage.put(`${orgId}/2026/11/a.pdf`, new Uint8Array([1]));
+    const original = storage.removerPrefixo.bind(storage);
+    let chamadas = 0;
+    storage.removerPrefixo = async (prefixo) => {
+      chamadas++;
+      await original(prefixo);
+      // Uma geração da API em andamento grava um PDF depois da primeira limpeza.
+      if (chamadas === 1) await storage.put(`${orgId}/2026/11/tardio.pdf`, new Uint8Array([2]));
+    };
+    await excluirConta(
+      { db: t.db, storage, authAdmin: { deleteUser: vi.fn(async () => {}) } },
+      { userId: H, orgId, confirmacaoEmail: "h@exemplo.com", emailDaSessao: "h@exemplo.com" },
+    );
+    expect(chamadas).toBe(2);
+    expect(storage.objetos.size).toBe(0);
   });
 });
 
 describe("exigirOwner", () => {
-  it("owner passa; membro comum e estranho -> PROIBIDO; org já apagada passa (repetição)", async () => {
+  it("owner passa; membro comum, estranho e org inexistente -> PROIBIDO", async () => {
     const C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     const D = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
     await t.db.execute(sql`insert into auth.users (id, email) values (${C}, 'c@exemplo.com'), (${D}, 'd@exemplo.com')`);
@@ -118,7 +196,7 @@ describe("exigirOwner", () => {
     await expect(exigirOwner(t.db, { orgId: mc!.orgId, userId: D })).rejects.toMatchObject({ codigo: "PROIBIDO" });
     await expect(
       exigirOwner(t.db, { orgId: "99999999-9999-4999-8999-999999999999", userId: D }),
-    ).resolves.toBeUndefined();
+    ).rejects.toMatchObject({ codigo: "PROIBIDO" });
   });
 });
 

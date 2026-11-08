@@ -15,6 +15,8 @@ export const routing = defineRouting({
     "/recuperar-senha/nova": { pt: "/recuperar-senha/nova", en: "/reset-password/new" },
     "/docs/api": "/docs/api",
     // Área logada: caminhos fixos, sem tradução.
+    // Página de serviço para concluir uma exclusão de conta interrompida (fixa, fora de /app).
+    "/concluir-exclusao": "/concluir-exclusao",
     "/app": "/app",
     "/app/chaves": "/app/chaves",
     "/app/configuracoes": "/app/configuracoes",

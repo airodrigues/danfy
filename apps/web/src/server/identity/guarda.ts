@@ -4,6 +4,8 @@ import { proximoSeguro } from "../auth/proximo";
 import type { ResolverSessao, Sessao } from "./session";
 
 const ENTRAR: Record<Locale, string> = { pt: "entrar", en: "sign-in" };
+// Caminho fixo nos dois idiomas (página de serviço, fora da área logada).
+const CONCLUIR = "concluir-exclusao";
 
 /**
  * Guarda da área logada (roda no servidor, no layout de /app): sem sessão válida, redireciona para a
@@ -15,9 +17,13 @@ export async function exigirSessao(
   locale: Locale,
   caminhoAtual: string,
   redirect: (destino: string) => never = redirectNext,
+  /** Há usuário autenticado sem organização (exclusão de conta interrompida)? */
+  usuarioSemOrganizacao: () => Promise<boolean> = async () => false,
 ): Promise<Sessao> {
   const sessao = await resolver();
   if (sessao) return sessao;
+  // Exclusão interrompida: quem entra no Auth sem vínculo conclui a exclusão em vez de rodar em círculos.
+  if (await usuarioSemOrganizacao()) return redirect(`/${locale}/${CONCLUIR}`);
   // proximoSeguro só aceita caminhos do próprio site; o resto volta ao destino padrão da área logada.
   const next = proximoSeguro(caminhoAtual) === caminhoAtual ? caminhoAtual : `/${locale}/app`;
   return redirect(`/${locale}/${ENTRAR[locale]}?next=${encodeURIComponent(next)}`);

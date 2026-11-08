@@ -45,4 +45,24 @@ describe("exigirSessao", () => {
       `REDIRECT:/pt/entrar?next=%2Fpt%2Fapp%2Fgeracoes%2F${id}`,
     );
   });
+
+  it("sem sessão mas com usuário do Auth sem organização vai para a página de concluir exclusão", async () => {
+    const redirect = redirecionar();
+    await expect(exigirSessao(async () => null, "pt", "/pt/app/chaves", redirect, async () => true)).rejects.toThrow(
+      "REDIRECT:/pt/concluir-exclusao",
+    );
+    await expect(exigirSessao(async () => null, "en", "/en/app", redirect, async () => true)).rejects.toThrow(
+      "REDIRECT:/en/concluir-exclusao",
+    );
+  });
+
+  it("sem usuário órfão continua indo para entrar; com sessão nem consulta o órfão", async () => {
+    const redirect = redirecionar();
+    await expect(exigirSessao(async () => null, "pt", "/pt/app", redirect, async () => false)).rejects.toThrow(
+      "REDIRECT:/pt/entrar?next=%2Fpt%2Fapp",
+    );
+    const orfao = vi.fn(async () => true);
+    await expect(exigirSessao(async () => sessao, "pt", "/pt/app", redirect, orfao)).resolves.toBe(sessao);
+    expect(orfao).not.toHaveBeenCalled();
+  });
 });
