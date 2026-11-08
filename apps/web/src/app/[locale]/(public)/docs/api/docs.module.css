@@ -1,0 +1,26 @@
+/* Só tokens --dfy-*. */
+.doc { max-width: 56rem; margin: 0 auto; line-height: 1.6; }
+.h1 { font-size: 2rem; margin: 0 0 var(--dfy-space-3); }
+.h2 { font-size: 1.35rem; margin: var(--dfy-space-6) 0 var(--dfy-space-2); }
+.h3 { font-size: 1.05rem; margin: var(--dfy-space-4) 0 var(--dfy-space-1); }
+.mut { color: var(--dfy-muted); margin: 0 0 var(--dfy-space-3); }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--dfy-space-3); margin: var(--dfy-space-4) 0; }
+.tabelaWrap { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tabela th, .tabela td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  border-bottom: 1px solid var(--dfy-border);
+}
+.tabela th { color: var(--dfy-muted); font-weight: 600; }
+.abas { margin: 0 0 var(--dfy-space-3); border: 1px solid var(--dfy-border); border-radius: var(--dfy-radius-m); overflow: hidden; }
+.abas summary { cursor: pointer; padding: var(--dfy-space-2) var(--dfy-space-3); font-weight: 600; background: var(--dfy-surface); }
+.codigo {
+  margin: 0;
+  padding: var(--dfy-space-3);
+  overflow-x: auto;
+  background: var(--dfy-primary-soft);
+  font-size: 0.85rem;
+}
+.referencia { margin-top: var(--dfy-space-3); border: 1px solid var(--dfy-border); border-radius: var(--dfy-radius-m); min-height: 20rem; overflow: hidden; }

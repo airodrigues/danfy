@@ -170,5 +170,57 @@
       "pergunta": "Can I generate the DANFSe through the API?",
       "resposta": "Yes. Create a free account, generate an API key and send the XML. The interactive documentation and the Postman collection are under For developers."
     }
+  },
+  "Docs": {
+    "meta": "Danfy API documentation: authentication, quotas, errors and examples in curl, Node, Python and C#.",
+    "titulo": "API documentation",
+    "intro": "The Danfy API generates the DANFSe PDF from the National NFS-e XML. A single route, POST /api/v1/danfse, takes the XML (and optionally the event XML), validates the schema and the digital signature and returns the PDF. The XML is processed in memory and discarded.",
+    "baixarOpenapi": "Download OpenAPI",
+    "baixarPostman": "Download Postman collection",
+    "authTitulo": "Authentication",
+    "authTexto": "Create an API key in your account and send it on every request in the Authorization: Bearer dfy_live_... header. The key is shown only once, when created. A revoked key stops working immediately. Use the key on servers only, never in the browser: the API does not enable CORS.",
+    "cotasTitulo": "Quotas and limits",
+    "cotasTexto": "Only successful generations count toward the account's monthly quota. Every response carries X-Danfy-Quota-Limit and X-Danfy-Quota-Remaining. When the limit is exceeded, the response is 429 LIMITE_EXCEDIDO with the Retry-After header, in seconds. There is also a per-minute burst limit per key. Every response carries X-Request-Id; quote it when contacting support.",
+    "errosTitulo": "Errors",
+    "errosTexto": "Errors come as JSON in the format { codigo, mensagem, detalhes }. The message language follows the Accept-Language header.",
+    "colunas": { "codigo": "Code", "http": "HTTP", "quando": "When it happens", "fazer": "What to do" },
+    "erroQuando": {
+      "NAO_AUTENTICADO": "API key missing, invalid or revoked.",
+      "ARQUIVO_GRANDE": "The XML exceeds the maximum allowed size (default 1 MiB).",
+      "XML_MALFORMADO": "The file is not well-formed XML.",
+      "TIPO_NAO_SUPORTADO": "The XML is not an authorized National NFS-e (for example, a DPS).",
+      "XSD_INVALIDO": "The XML does not follow the official layout.",
+      "ASSINATURA_INVALIDA": "The digital signature does not match the content.",
+      "EVENTO_INVALIDO": "The event XML is invalid or does not belong to the submitted invoice.",
+      "LIMITE_EXCEDIDO": "The quota or the burst limit was exceeded.",
+      "ERRO_RENDERIZACAO": "Failed to draw the PDF.",
+      "ERRO_INTERNO": "Internal failure or timeout (generation is cut off at 10 s)."
+    },
+    "exemplosTitulo": "Examples",
+    "exemplosTexto": "In every example, replace dfy_live_... with your key.",
+    "multipartTitulo": "Multipart upload (returns the PDF)",
+    "multipartTexto": "Field xml with the invoice and, optionally, field evento. The response is the PDF.",
+    "jsonTitulo": "XML in the body (returns JSON)",
+    "jsonTexto": "With an application/xml body and Accept: application/json, the response carries the PDF in base64 (pdfBase64) and a 5-minute signed link (pdfUrl).",
+    "referenciaTitulo": "Interactive reference",
+    "referenciaCarregando": "Loading the interactive reference...",
+    "referenciaSemJs": "The interactive reference needs JavaScript. Download the OpenAPI file above to browse it."
+  },
+  "Legal": {
+    "rascunho": "Draft — pending legal review",
+    "privacidadeMeta": "How Danfy handles your data: we process and discard the XML.",
+    "termosMeta": "Danfy terms of use."
+  },
+  "NotFound": {
+    "titulo": "Page not found",
+    "texto": "The address you opened does not exist or has moved.",
+    "voltar": "Back to home"
+  },
+  "Erro": {
+    "titulo": "Something went wrong",
+    "texto": "We could not load this page. Try again; if it persists, contact us.",
+    "tentar": "Try again",
+    "voltar": "Back to home",
+    "referencia": "Reference"
   }
 }

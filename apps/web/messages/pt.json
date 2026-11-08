@@ -168,5 +168,57 @@
       "pergunta": "Posso gerar DANFSe pela API?",
       "resposta": "Pode. Crie uma conta grátis, gere uma chave de API e envie o XML. A documentação interativa e a coleção do Postman estão em Para desenvolvedores."
     }
+  },
+  "Docs": {
+    "meta": "Documentação da API do Danfy: autenticação, cotas, erros e exemplos em curl, Node, Python e C#.",
+    "titulo": "Documentação da API",
+    "intro": "A API do Danfy gera o DANFSe em PDF a partir do XML da NFS-e Nacional. Uma única rota, POST /api/v1/danfse, recebe o XML (e, se quiser, o do evento), valida o esquema e a assinatura digital e devolve o PDF. O XML é processado em memória e descartado.",
+    "baixarOpenapi": "Baixar OpenAPI",
+    "baixarPostman": "Baixar coleção do Postman",
+    "authTitulo": "Autenticação",
+    "authTexto": "Crie uma chave de API na sua conta e envie-a em todas as requisições no cabeçalho Authorization: Bearer dfy_live_... A chave aparece uma única vez, na criação. Se for revogada, deixa de valer na hora. Use a chave só em servidores, nunca no navegador: a API não habilita CORS.",
+    "cotasTitulo": "Cotas e limites",
+    "cotasTexto": "Só gerações com sucesso contam para a cota mensal da conta. Cada resposta traz X-Danfy-Quota-Limit e X-Danfy-Quota-Remaining. Ao exceder o limite, a resposta é 429 LIMITE_EXCEDIDO com o cabeçalho Retry-After, em segundos. Há também um limite de rajada por minuto, por chave. Toda resposta traz X-Request-Id; informe-o ao falar com o suporte.",
+    "errosTitulo": "Erros",
+    "errosTexto": "Os erros vêm como JSON no formato { codigo, mensagem, detalhes }. O idioma da mensagem segue o cabeçalho Accept-Language.",
+    "colunas": { "codigo": "Código", "http": "HTTP", "quando": "Quando acontece", "fazer": "O que fazer" },
+    "erroQuando": {
+      "NAO_AUTENTICADO": "Chave de API ausente, inválida ou revogada.",
+      "ARQUIVO_GRANDE": "O XML passa do tamanho máximo permitido (padrão 1 MiB).",
+      "XML_MALFORMADO": "O arquivo não é um XML bem formado.",
+      "TIPO_NAO_SUPORTADO": "O XML não é uma NFS-e Nacional autorizada (por exemplo, uma DPS).",
+      "XSD_INVALIDO": "O XML não segue o leiaute oficial.",
+      "ASSINATURA_INVALIDA": "A assinatura digital não confere com o conteúdo.",
+      "EVENTO_INVALIDO": "O XML do evento é inválido ou não pertence à nota enviada.",
+      "LIMITE_EXCEDIDO": "A cota ou o limite de rajada foi excedido.",
+      "ERRO_RENDERIZACAO": "Falha ao desenhar o PDF.",
+      "ERRO_INTERNO": "Falha interna ou tempo esgotado (a geração é cortada em 10 s)."
+    },
+    "exemplosTitulo": "Exemplos",
+    "exemplosTexto": "Em todos os exemplos, troque dfy_live_... pela sua chave.",
+    "multipartTitulo": "Envio por multipart (devolve o PDF)",
+    "multipartTexto": "Campo xml com a nota e, opcionalmente, o campo evento. A resposta é o PDF.",
+    "jsonTitulo": "Envio de XML no corpo (devolve JSON)",
+    "jsonTexto": "Com o corpo application/xml e Accept: application/json, a resposta traz o PDF em base64 (pdfBase64) e um link assinado de 5 minutos (pdfUrl).",
+    "referenciaTitulo": "Referência interativa",
+    "referenciaCarregando": "Carregando a referência interativa...",
+    "referenciaSemJs": "A referência interativa precisa de JavaScript. Baixe o arquivo OpenAPI acima para consultá-la."
+  },
+  "Legal": {
+    "rascunho": "Rascunho — pendente de revisão jurídica",
+    "privacidadeMeta": "Como o Danfy trata seus dados: processamos e descartamos o XML.",
+    "termosMeta": "Termos de uso do Danfy."
+  },
+  "NotFound": {
+    "titulo": "Página não encontrada",
+    "texto": "O endereço que você abriu não existe ou foi movido.",
+    "voltar": "Voltar para o início"
+  },
+  "Erro": {
+    "titulo": "Algo deu errado",
+    "texto": "Não foi possível carregar esta página. Tente de novo; se persistir, fale conosco.",
+    "tentar": "Tentar de novo",
+    "voltar": "Voltar para o início",
+    "referencia": "Referência"
   }
 }
