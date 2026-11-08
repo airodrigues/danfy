@@ -154,6 +154,14 @@ e grava lado a lado, com o diff e o percentual de pixels diferentes, em `.superp
   satisfaz `SIGNATARIO_SISTEMA_NACIONAL_NFSE` numa data fixa da validade. Quando o SERPRO trocar o certificado,
   substitua o PEM e a data.
 
+## Margens (spec §8.3)
+
+A NT-008 é ambígua: o item 2.2.2 fixa a margem em 0,15–0,20 cm, e o item 2.4.5 posiciona os blocos a 0,30 cm da borda
+(largura útil de 20,40 cm). **Interpretação adotada:** as coordenadas do item 2.4.5 são a referência e são medidas a
+partir da borda do papel; a borda externa de 1pt é desenhada no limite da área útil (x de 0,30 a 20,70 cm, a partir de
+y = 0,30 cm) e termina na base do último bloco desenhado — não vai até o pé da página. Registrado também em
+`src/layout/danfse-nt008-v1.02.ts`.
+
 ## Diferenças aceitas em relação aos PDFs oficiais
 
 - Fonte: Arimo (SIL OFL, métrica compatível com Arial/Helvetica) em vez da fonte dos geradores oficiais; o desenho

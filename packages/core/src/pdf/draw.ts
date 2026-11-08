@@ -7,7 +7,7 @@ import type { PlacedPage } from "../layout/flow.js";
 import { ARIMO_BOLD, ARIMO_REGULAR } from "../reference/assets.js";
 import { drawBlockShading, drawBlockText } from "./block.js";
 import { AREA, cm2pt, type DrawCtx, hLine, PAGE_H_PT, PAGE_W_PT, PRETO, yPdf } from "./context.js";
-import { drawHeader } from "./header.js";
+import { drawHeader, drawHeaderShading } from "./header.js";
 import { drawQr, drawQrTexto } from "./qr.js";
 import { drawWatermark, MARCA_DAGUA } from "./watermark.js";
 
@@ -36,16 +36,16 @@ export async function drawDanfse(layout: PlacedPage, model: DanfseModel, situaca
 
   const { blocks } = layout;
 
-  // 0. marca d'água ANTES do conteúdo (atrás de textos e linhas, para os dados continuarem legíveis);
-  //    os fundos cinza desenhados depois podem cobri-la parcialmente (aceito pelo controlador)
-  if (situacao !== "normal") drawWatermark(ctx, MARCA_DAGUA[situacao]);
+  // Ordem de pintura: fundos cinza → marca d'água → linhas → textos/QR. A marca fica atrás dos dados e das linhas
+  // (legível, sem cobrir nada) e na frente dos fundos 5% (não é cortada pelas células de título).
 
-  // 1. fundos (cabeçalho, títulos de bloco, campos sombreados)
+  // 1. fundos cinza 5% (cabeçalho, títulos de bloco, campos sombreados)
+  const cab = blocks.find((b) => b.id === "cabecalho");
+  if (cab) drawHeaderShading(ctx, cab);
   for (const b of blocks) if (b.id !== "cabecalho") drawBlockShading(ctx, b, TITULOS.get(b.id) ?? null);
 
-  // 2. cabeçalho (fundo + logomarca + textos)
-  const cab = blocks.find((b) => b.id === "cabecalho");
-  if (cab) await drawHeader(doc, ctx, cab, model);
+  // 2. marca d'água (NFS-e cancelada/substituída)
+  if (situacao !== "normal") drawWatermark(ctx, MARCA_DAGUA[situacao]);
 
   // 3. divisórias de 0,5pt no topo de cada bloco (exceto o primeiro) e borda de 1pt da área
   blocks.slice(1).forEach((b) => hLine(ctx, AREA.x, b.y, AREA.w, DIVISORIA_PT));
@@ -62,7 +62,8 @@ export async function drawDanfse(layout: PlacedPage, model: DanfseModel, situaca
     });
   }
 
-  // 4. textos dos blocos, QR Code
+  // 4. cabeçalho (logomarca + textos), textos dos blocos, QR Code
+  if (cab) await drawHeader(doc, ctx, cab, model);
   for (const b of blocks) {
     if (b.id === "cabecalho") continue;
     drawBlockText(ctx, b, TITULOS.get(b.id) ?? null, model);

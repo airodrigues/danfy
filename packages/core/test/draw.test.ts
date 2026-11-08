@@ -1,4 +1,5 @@
 import { PDFDocument } from "pdf-lib";
+import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { describe, expect, it } from "vitest";
 import { mapDanfse } from "../src/documents/danfse/map.js";
 import type { DanfseModel, DanfsePessoa } from "../src/documents/danfse/model.js";
@@ -28,6 +29,42 @@ const visible = (items: PdfTextItem[]) => items.filter((i) => i.str.trim() !== "
 const arimo = (fontName: string): string | null =>
   /^(?:[A-Z]{6}\+)?Arimo-(Regular|Bold)(?:-\d+)?$/.exec(fontName)?.[1] ?? null;
 const load = (pdf: Uint8Array) => PDFDocument.load(pdf, { updateMetadata: false });
+
+interface PaintOp {
+  tipo: "fill" | "stroke" | "texto" | "imagem";
+  /** cor de preenchimento (fill/texto) ou de traço (stroke) vigente, RGB 0–1 */
+  cor: number[];
+}
+
+/** Sequência de operações de pintura da página 1, com a cor vigente (pilha em save/restore). */
+async function paintOps(pdf: Uint8Array): Promise<PaintOp[]> {
+  const doc = await getDocument({ data: pdf.slice(), verbosity: 0, isEvalSupported: false }).promise;
+  try {
+    const ops = await (await doc.getPage(1)).getOperatorList();
+    const rgb = (a: unknown[]): number[] =>
+      typeof a[0] === "string"
+        ? [1, 3, 5].map((i) => parseInt((a[0] as string).slice(i, i + 2), 16) / 255)
+        : [0, 1, 2].map((i) => Number(a[i] ?? 0) / 255);
+    let estado = { fill: [0, 0, 0], stroke: [0, 0, 0] };
+    const pilha: (typeof estado)[] = [];
+    const out: PaintOp[] = [];
+    ops.fnArray.forEach((fn, i) => {
+      const args = (ops.argsArray[i] ?? []) as unknown[];
+      if (fn === OPS.save) pilha.push({ ...estado });
+      else if (fn === OPS.restore) estado = pilha.pop() ?? { fill: [0, 0, 0], stroke: [0, 0, 0] };
+      else if (fn === OPS.setFillRGBColor) estado = { ...estado, fill: rgb(args) };
+      else if (fn === OPS.setStrokeRGBColor) estado = { ...estado, stroke: rgb(args) };
+      else if (fn === OPS.fill || fn === OPS.eoFill) out.push({ tipo: "fill", cor: estado.fill });
+      else if (fn === OPS.stroke || fn === OPS.closeStroke) out.push({ tipo: "stroke", cor: estado.stroke });
+      else if (fn === OPS.fillStroke || fn === OPS.eoFillStroke) out.push({ tipo: "fill", cor: estado.fill }, { tipo: "stroke", cor: estado.stroke });
+      else if (fn === OPS.showText) out.push({ tipo: "texto", cor: estado.fill });
+      else if (fn === OPS.paintImageXObject) out.push({ tipo: "imagem", cor: estado.fill });
+    });
+    return out;
+  } finally {
+    await doc.destroy();
+  }
+}
 
 /** Textos legítimos em 6pt: rótulos 'campo', o texto do QR e as linhas de ambiente do cabeçalho. */
 const SMALL_ALLOWED: string[] = [
@@ -151,12 +188,35 @@ describe("drawDanfse", () => {
     expect(s.text).not.toContain("CANCELADA");
   });
 
-  it("marca d'água desenhada antes do conteúdo (primeiro texto do fluxo), 60pt cinza K35", async () => {
+  it("marca d'água 60pt cinza K35, primeiro texto do fluxo", async () => {
     const { items } = await extractPdfText(await render(base(), "cancelada"));
     const vis = visible(items);
     expect(vis[0]!.str).toBe("CANCELADA");
     expect(vis[0]!.size).toBeCloseTo(60, 3);
     for (const c of vis[0]!.color!) expect(c).toBeCloseTo(0.65, 2);
+  });
+
+  it("ordem de pintura: fundos cinza 5% → marca d'água → linhas → textos, imagem e QR", async () => {
+    for (const sit of ["cancelada", "substituida"] as const) {
+      const ops = await paintOps(await render(base({ tpAmb: "2" }), sit));
+      const marca = ops.findIndex((o) => o.tipo === "texto" && o.cor[0]! > 0.6 && o.cor[0]! < 0.7);
+      expect(marca, sit).toBeGreaterThan(0);
+      const antes = ops.slice(0, marca);
+      const depois = ops.slice(marca + 1);
+      // antes: só fundos cinza 5% (nenhuma linha, texto, imagem ou QR)
+      expect(antes.length).toBeGreaterThan(0);
+      for (const o of antes) {
+        expect(o.tipo, sit).toBe("fill");
+        for (const c of o.cor) expect(c).toBeCloseTo(0.95, 2);
+      }
+      // depois: nenhum fundo cinza; as linhas (stroke) vêm antes de qualquer texto/imagem
+      expect(depois.some((o) => o.tipo === "fill" && o.cor[0]! > 0.9)).toBe(false);
+      const ultimaLinha = depois.map((o) => o.tipo).lastIndexOf("stroke");
+      const primeiroConteudo = depois.findIndex((o) => o.tipo === "texto" || o.tipo === "imagem");
+      expect(ultimaLinha).toBeGreaterThanOrEqual(0);
+      expect(ultimaLinha).toBeLessThan(primeiroConteudo);
+      expect(depois.filter((o) => o.tipo === "imagem")).toHaveLength(1); // logomarca
+    }
   });
 
   it("linha de Totais Aproximados logo abaixo da última linha do infoCompl", async () => {

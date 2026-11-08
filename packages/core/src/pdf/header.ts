@@ -15,9 +15,13 @@ const AMBIENTE_PT = 6;
 
 const byId = (b: PlacedBlock, id: string): PlacedField | undefined => b.fields.find((f) => f.id === id);
 
-export async function drawHeader(doc: PDFDocument, ctx: DrawCtx, block: PlacedBlock, model: DanfseModel): Promise<void> {
+/** Fundo cinza 5% do cabeçalho (desenhado com os demais fundos, antes da marca d'água). */
+export function drawHeaderShading(ctx: DrawCtx, block: PlacedBlock): void {
   fillRect(ctx, 0.3, block.y, 20.4, block.h, CINZA_5);
+}
 
+/** Conteúdo do cabeçalho: logomarca e textos (o fundo é `drawHeaderShading`). */
+export async function drawHeader(doc: PDFDocument, ctx: DrawCtx, block: PlacedBlock, model: DanfseModel): Promise<void> {
   const logo = byId(block, "logo");
   if (logo) {
     const img = await doc.embedPng(LOGO_NFSE_PNG);

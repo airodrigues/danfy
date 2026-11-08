@@ -9,6 +9,12 @@ import type { BlockSpec, FieldSpec, LayoutSpec } from "./spec.js";
 // Rótulos dos três totais em destaque (vServ, vLiq, vTotNF) em CAIXA ALTA como no Anexo I, com emphasis.
 // labelStyle "ident" vale apenas para o bloco identificacao; os demais usam "campo".
 // maxChars: LIMITES quando existe; senão a coluna "Tam." da transcrição.
+//
+// Margens (spec §8.3, interpretação documentada): o item 2.2.2 fixa a margem em 0,15–0,20 cm, mas o item 2.4.5
+// posiciona os blocos a 0,30 cm da borda (largura útil 20,40 cm). Adotado: as coordenadas do 2.4.5 são a referência,
+// medidas a partir da BORDA DO PAPEL (x = 0,30 é 0,30 cm da borda esquerda da folha A4). A borda externa de 1pt é
+// desenhada no limite da área útil (x 0,30–20,70 cm, a partir de y 0,30 cm) e termina na base do último bloco
+// desenhado (não se estende até o pé da página). Ver pdf/draw.ts e o README do core.
 
 const C1 = 0.3;
 const C2 = 5.41;
