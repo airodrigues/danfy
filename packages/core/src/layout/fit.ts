@@ -66,7 +66,11 @@ export function fitText(text: string, opts: FitOptions): FitResult {
   };
 
   let src = text.replace(/\r\n?/g, "\n");
-  if (maxChars !== undefined && src.length > maxChars) src = truncate(src, maxChars);
+  let cut = false;
+  if (maxChars !== undefined && src.length > maxChars) {
+    src = truncate(src, maxChars);
+    cut = true;
+  }
   src = sanitizeForFont(src, font);
 
   const lines: string[] = [];
@@ -108,8 +112,8 @@ export function fitText(text: string, opts: FitOptions): FitResult {
     lines.push(cur);
   }
 
-  if (lines.length === 0 || (lines.length === 1 && lines[0] === "")) return { lines: [""], truncated: false };
-  if (lines.length <= maxLines) return { lines, truncated: false };
+  if (lines.length === 0 || (lines.length === 1 && lines[0] === "")) return { lines: [""], truncated: cut };
+  if (lines.length <= maxLines) return { lines, truncated: cut };
 
   const visible = lines.slice(0, maxLines);
   let last = `${visible[maxLines - 1]!.trimEnd()}${ELLIPSIS}`;

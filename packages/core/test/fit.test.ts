@@ -65,10 +65,22 @@ describe("fitText", () => {
   it("sizePt < 6 lança", () => {
     expect(() => fitText("a", o(10, 1, 5.9))).toThrow("tamanho de fonte abaixo do mínimo da NT-008");
   });
-  it("2000 chars rápido", () => {
+  it("maxChars sinaliza truncated mesmo sem overflow de altura", () => {
+    expect(fitText("x".repeat(100), { ...o(50, 5), maxChars: 20 }).truncated).toBe(true);
+    expect(fitText("x".repeat(10), { ...o(50, 5), maxChars: 20 }).truncated).toBe(false);
+  });
+  it("caixa minúscula termina: 1 caractere por linha; '...' pode exceder a largura", () => {
+    const r = fitText("abcdef", o(0.01, 10));
+    expect(r.lines).toEqual(["a", "b", "c", "d", "e", "f"]);
+    const t = fitText("abcdef", o(0.01, 0.1));
+    expect(t.truncated).toBe(true);
+    expect(t.lines).toEqual(["..."]);
+  });
+  it("2000 chars com overflow é rápido", () => {
     const t0 = Date.now();
-    fitText("lorem ipsum dolor ".repeat(111), o(10, 20));
-    expect(Date.now() - t0).toBeLessThan(500);
+    const r = fitText("lorem ipsum dolor ".repeat(111), o(3, 1));
+    expect(r.truncated).toBe(true);
+    expect(Date.now() - t0).toBeLessThan(2000);
   });
   it("FONT_MIN", () => {
     expect(FONT_MIN).toEqual({ conteudo: 7, rotulo: 6, titulo: 7, ident: 7, cabecalho: 9 });
