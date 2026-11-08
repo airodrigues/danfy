@@ -25,11 +25,14 @@ export function AreaEnvio({
   maxBytes,
   canhotoPadrao,
   onGerado,
+  onFalha,
   onPrecisoDeMais,
 }: {
   maxBytes: number;
   canhotoPadrao: boolean;
   onGerado: (g: GeracaoConcluida) => void;
+  /** Falha do servidor: a linha de erro foi gravada no histórico, vale recarregar a lista. */
+  onFalha?: (() => void) | undefined;
   onPrecisoDeMais?: (() => void) | undefined;
 }) {
   const t = useTranslations("Conversor");
@@ -55,6 +58,7 @@ export function AreaEnvio({
     setEnviando(false);
     if (!r.ok) {
       setErro(r.erro);
+      onFalha?.();
       return;
     }
     setNota(null);

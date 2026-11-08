@@ -2,6 +2,7 @@ import { and, desc, eq, gt, gte, ilike, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { renders } from "../db/schema";
 import { ErroApp } from "../erros-app";
+import { intervaloValido, timestampValido } from "./periodo";
 
 export type PeriodoHistorico = "7d" | "30d" | "90d" | { de: string; ate: string };
 
@@ -37,6 +38,7 @@ export interface DetalheRender extends LinhaHistorico {
   prestadorNome: string | null;
   tomadorDoc: string | null;
   tpAmb: number | null;
+  requestId: string | null;
   expiraEm: Date;
   /** Há PDF guardado para baixar/pré-visualizar. */
   temPdf: boolean;
@@ -45,8 +47,6 @@ export interface DetalheRender extends LinhaHistorico {
 const LIMITE_PADRAO = 50;
 const DIA_MS = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?|Z)?$/;
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Cursor opaco: `criado_em` (texto, com a precisão total do banco) e `id`, em base64url. */
 export function codificarCursor(criadoEm: string, id: string): string {
@@ -57,7 +57,7 @@ function decodificarCursor(cursor: string): { criadoEm: string; id: string } {
   try {
     const v: unknown = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
     if (Array.isArray(v) && typeof v[0] === "string" && typeof v[1] === "string" && UUID.test(v[1])) {
-      if (TIMESTAMP.test(v[0])) return { criadoEm: v[0], id: v[1] };
+      if (timestampValido(v[0])) return { criadoEm: v[0], id: v[1] };
     }
   } catch {
     // cai no erro abaixo
@@ -70,7 +70,7 @@ function condicaoPeriodo(periodo: PeriodoHistorico, agora: Date): SQL {
     const dias = periodo === "7d" ? 7 : periodo === "90d" ? 90 : 30;
     return gte(renders.criadoEm, new Date(agora.getTime() - dias * DIA_MS)) as SQL;
   }
-  if (!DATA.test(periodo.de) || !DATA.test(periodo.ate)) throw new ErroApp("VALIDACAO", "periodo");
+  if (!intervaloValido(periodo.de, periodo.ate)) throw new ErroApp("VALIDACAO", "periodo");
   // Dias inteiros de Brasília: de 00:00 do primeiro dia até 00:00 do dia seguinte ao último.
   return sql`${renders.criadoEm} >= (${periodo.de}::date)::timestamp at time zone 'America/Sao_Paulo'
     and ${renders.criadoEm} < ((${periodo.ate}::date + 1)::timestamp at time zone 'America/Sao_Paulo')`;
@@ -182,6 +182,7 @@ export async function obterRender(
       prestadorNome: renders.prestadorNome,
       tomadorDoc: renders.tomadorDoc,
       tpAmb: renders.tpAmb,
+      requestId: renders.requestId,
       expiraEm: renders.expiraEm,
       pdfPath: renders.pdfPath,
     })

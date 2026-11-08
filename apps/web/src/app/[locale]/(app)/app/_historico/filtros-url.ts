@@ -1,3 +1,4 @@
+import { intervaloValido } from "../../../../../server/renders/periodo";
 import type { PeriodoHistorico } from "../../../../../server/renders/queries";
 
 /** Estado dos filtros na URL (`?periodo=&status=&canal=&q=&cursor=`), para o link ser compartilhável. */
@@ -10,7 +11,6 @@ export interface FiltrosUrl {
 }
 
 export const PERIODO_PADRAO = "30d";
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 type Parametros = Record<string, string | string[] | undefined>;
 
@@ -30,7 +30,7 @@ export function lerFiltros(p: Parametros): FiltrosUrl {
   const cursor = um(p["cursor"]);
   return {
     periodo:
-      de && ate && DATA.test(de) && DATA.test(ate)
+      de && ate && intervaloValido(de, ate)
         ? { de, ate }
         : periodo === "7d" || periodo === "90d"
           ? periodo

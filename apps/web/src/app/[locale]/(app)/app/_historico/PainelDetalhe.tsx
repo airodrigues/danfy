@@ -56,6 +56,7 @@ export function DetalheConteudo({ detalhe }: { detalhe: DetalheRender }) {
         <div role="note" className={s.erro}>
           <strong>{t("painel.erroTitulo")}</strong>
           {chaveDica ? <p className={s.erroDica}>{te(`${chaveDica}.dica`)}</p> : null}
+          {detalhe.requestId ? <p className={s.erroDica}>{t("envio.requestId", { id: detalhe.requestId })}</p> : null}
         </div>
       ) : null}
 
@@ -82,6 +83,9 @@ export function DetalheConteudo({ detalhe }: { detalhe: DetalheRender }) {
       ) : erro ? null : (
         <p className={s.mudo}>{t("painel.semPdf")}</p>
       )}
+      {!erro && detalhe.requestId ? (
+        <p className={`${s.mudo} ${s.discreto}`}>{t("envio.requestId", { id: detalhe.requestId })}</p>
+      ) : null}
     </div>
   );
 }

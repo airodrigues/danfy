@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -70,6 +70,7 @@ const detalhe = (l: LinhaHistorico): DetalheRender => ({
   prestadorNome: "Prestador Exemplo Ltda",
   tomadorDoc: null,
   tpAmb: 1,
+  requestId: "req-detalhe-1",
   expiraEm: new Date("2027-02-06T15:00:00Z"),
   temPdf: l.status === "sucesso",
 });
@@ -152,6 +153,7 @@ describe("Histórico", () => {
     expect(carregarDetalhe).toHaveBeenCalledWith(ID1);
     expect(await within(painel).findByText("Prestador Exemplo Ltda")).toBeInTheDocument();
     expect(within(painel).getByText("35503080000000012")).toBeInTheDocument();
+    expect(within(painel).getByText("ID da requisição: req-detalhe-1")).toBeInTheDocument();
     expect(within(painel).getByText(/Assinatura válida/)).toBeInTheDocument();
     expect(within(painel).getByTestId("preview")).toHaveAttribute("data-fonte", `/api/web/pdf/${ID1}`);
     expect(within(painel).getByRole("link", { name: /Baixar PDF/ })).toHaveAttribute("href", `/api/web/pdf/${ID1}`);
@@ -169,6 +171,7 @@ describe("Histórico", () => {
     const painel = await screen.findByRole("complementary", { name: pt.Historico.painel.rotulo });
     expect(await within(painel).findByText(pt.erros.XML_MALFORMADO.dica)).toBeInTheDocument();
     expect(within(painel).getAllByText("XML_MALFORMADO").length).toBeGreaterThan(0);
+    expect(within(painel).getByText("ID da requisição: req-detalhe-1")).toBeInTheDocument();
     expect(within(painel).queryByTestId("preview")).toBeNull();
   });
 
@@ -254,5 +257,54 @@ describe("Histórico", () => {
     montar({}, "en");
     expect(await screen.findByRole("button", { name: "Open generation 1234" })).toBeInTheDocument();
     expect(screen.getAllByText(/R\$\s?1,250\.00/).length).toBeGreaterThan(0);
+  });
+
+  it("após falha do servidor, recarrega a lista para a linha de erro gravada aparecer", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ codigo: "XML_MALFORMADO", mensagem: "x", detalhes: {} }), {
+        status: 422,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    montar();
+    const input = document.querySelectorAll<HTMLInputElement>('input[type="file"]')[0]!;
+    await userEvent.upload(input, new File(["<a/>"], "nota.xml", { type: "text/xml" }), { applyAccept: false });
+    await userEvent.click(screen.getByRole("button", { name: "Gerar DANFSe" }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  describe("período personalizado", () => {
+    const disparar = (el: Element, detail: object) =>
+      act(() => {
+        el.dispatchEvent(new CustomEvent("change", { detail, bubbles: true }));
+      });
+
+    it("'Personalizado' mostra De/Até e só aplica na URL um intervalo válido", async () => {
+      montar();
+      await screen.findByRole("button", { name: "Abrir geração 1234" });
+      expect(document.querySelectorAll("ui5-date-picker")).toHaveLength(0);
+      disparar(document.querySelectorAll("ui5-select")[0]!, { selectedOption: { value: "custom" } });
+      await waitFor(() => expect(document.querySelectorAll("ui5-date-picker")).toHaveLength(2));
+      const [de, ate] = Array.from(document.querySelectorAll("ui5-date-picker"));
+
+      disparar(de!, { value: "2026-01-10", valid: true });
+      expect(replace).not.toHaveBeenCalled(); // falta o fim
+
+      disparar(ate!, { value: "2026-01-05", valid: true }); // invertido
+      expect(replace).not.toHaveBeenCalled();
+      expect(await screen.findByText(pt.Historico.filtros.intervaloInvalido)).toBeInTheDocument();
+
+      disparar(ate!, { value: "2026-01-31", valid: true });
+      await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
+      expect(replace.mock.calls[0]![0].query).toEqual({ de: "2026-01-10", ate: "2026-01-31" });
+    });
+
+    it("intervalo acima de 366 dias não é aplicado", async () => {
+      montar({ filtros: { periodo: { de: "2026-01-01", ate: "2026-01-31" } } });
+      await waitFor(() => expect(document.querySelectorAll("ui5-date-picker")).toHaveLength(2));
+      disparar(document.querySelectorAll("ui5-date-picker")[0]!, { value: "2024-01-01", valid: true });
+      expect(replace).not.toHaveBeenCalled();
+      expect(await screen.findByText(pt.Historico.filtros.intervaloInvalido)).toBeInTheDocument();
+    });
   });
 });

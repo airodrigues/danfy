@@ -57,6 +57,7 @@ describe("gerarDanfse", () => {
     expect(row.numero).toBeTruthy();
     expect(row.valorLiquido).toBe(83628);
     expect(row.canal).toBe("web");
+    expect(row.requestId).toBe("req-1");
     expect(row.xmlSha256).toBe(r.resultado.xmlSha256);
     const esperado = AGORA.getTime() + 90 * 86_400_000;
     expect(row.expiraEm.getTime()).toBe(esperado);
@@ -75,6 +76,7 @@ describe("gerarDanfse", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]!.status).toBe("erro");
     expect(rows[0]!.codigoErro).toBe("XML_MALFORMADO");
+    expect(rows[0]!.requestId).toBe("req-1");
     expect(rows[0]!.pdfPath).toBeNull();
     expect(rows[0]!.xmlSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(await usoOrg()).toBe(0);

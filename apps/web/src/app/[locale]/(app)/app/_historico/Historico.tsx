@@ -108,6 +108,7 @@ export function Historico({
           maxBytes={maxBytes}
           canhotoPadrao={canhotoPadrao}
           onGerado={aoGerar}
+          onFalha={() => router.refresh()}
           onPrecisoDeMais={onPrecisoDeMais}
         />
         <UsoDoMes usado={usoAtual.usado} limite={usoAtual.limite} onPrecisoDeMais={onPrecisoDeMais} />

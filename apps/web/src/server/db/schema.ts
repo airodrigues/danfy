@@ -112,6 +112,8 @@ export const renders = pgTable(
     layoutVersao: text("layout_versao").notNull(),
     motorVersao: text("motor_versao").notNull(),
     duracaoMs: integer("duracao_ms").notNull(),
+    // X-Request-Id da geração: só para suporte (não contém dado do XML).
+    requestId: text("request_id"),
     criadoEm: criadoEm(),
     expiraEm: timestamp("expira_em", { withTimezone: true }).notNull(),
   },

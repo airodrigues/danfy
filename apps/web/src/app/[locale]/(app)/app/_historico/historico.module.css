@@ -257,3 +257,7 @@
   color: var(--dfy-primary);
   font-size: 0.9rem;
 }
+
+.discreto {
+  font-size: 0.75rem;
+}

@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { comoUsuarioReal } from "../../src/server/db/como-usuario";
 import * as s from "../../src/server/db/schema";
-import { listarRenders, obterRender } from "../../src/server/renders/queries";
+import { codificarCursor, listarRenders, obterRender } from "../../src/server/renders/queries";
 import { criarBancoDeTeste, type BancoDeTeste } from "../db/pglite";
 
 const A = "11111111-1111-4111-8111-111111111111";
@@ -53,6 +53,7 @@ beforeAll(async () => {
     base(orgA, {
       criadoEm: new Date(AGORA.getTime() - 200 * MIN),
       numero: "777",
+      requestId: "req-777",
       prestadorDoc: "12345678000190",
       tomadorDoc: "98765432000110",
       tomadorNome: "Tomador Exemplo",
@@ -179,9 +180,33 @@ describe("listarRenders (como usuário, com RLS)", () => {
     });
   });
 
-  it("cursor inválido vira erro de validação", async () => {
+  it("cursor inválido, forjado ou com data impossível vira erro de validação", async () => {
     const db = await t.comoUsuario(A);
-    await expect(listarRenders(db, { periodo, cursor: "%%%" }, AGORA)).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    const id = "00000000-0000-4000-8000-000000000001";
+    const forjar = (ts: string) => codificarCursor(ts, id);
+    for (const cursor of [
+      "%%%",
+      forjar("2026-13-45 99:99:99+00"),
+      forjar("2026-02-31 10:00:00+00"),
+      forjar("2026-11-08 24:00:00+00"),
+      forjar("2026-11-08 10:00:00+99"),
+      forjar("1999-11-08 10:00:00+00"),
+    ]) {
+      await expect(listarRenders(db, { periodo, cursor }, AGORA), cursor).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    }
+  });
+
+  it("intervalo personalizado: datas impossíveis, invertidas ou acima de 366 dias são recusadas", async () => {
+    const db = await t.comoUsuario(A);
+    for (const periodo of [
+      { de: "2026-02-31", ate: "2026-03-10" },
+      { de: "2026-03-10", ate: "2026-03-01" },
+      { de: "2025-01-01", ate: "2026-01-02" },
+    ]) {
+      await expect(listarRenders(db, { periodo }, AGORA)).rejects.toMatchObject({ codigo: "VALIDACAO" });
+    }
+    const ok = await listarRenders(db, { periodo: { de: "2025-11-08", ate: "2026-11-08" }, limite: 5 }, AGORA);
+    expect(ok.itens).toHaveLength(5); // exatamente 366 dias corridos
   });
 });
 
@@ -190,7 +215,7 @@ describe("obterRender", () => {
     const dbA = await t.comoUsuario(A);
     const [linha] = (await listarRenders(dbA, { periodo, busca: "777" }, AGORA)).itens;
     const d = await obterRender(dbA, linha!.id, AGORA);
-    expect(d).toMatchObject({ id: linha!.id, numero: "777", prestadorDoc: "12345678000190", temPdf: false });
+    expect(d).toMatchObject({ id: linha!.id, numero: "777", prestadorDoc: "12345678000190", temPdf: false, requestId: "req-777" });
     const dbB = await t.comoUsuario(B);
     expect(await obterRender(dbB, linha!.id, AGORA)).toBeNull();
     const [exp] = await t.db.select().from(s.renders).where(sql`${s.renders.numero} = '9999'`);

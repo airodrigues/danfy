@@ -1,11 +1,13 @@
 "use client";
 
 import { Button } from "@ui5/webcomponents-react/Button";
+import { DatePicker } from "@ui5/webcomponents-react/DatePicker";
 import { Input } from "@ui5/webcomponents-react/Input";
 import { Option } from "@ui5/webcomponents-react/Option";
 import { Select } from "@ui5/webcomponents-react/Select";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { intervaloValido } from "../../../../../server/renders/periodo";
 import { usePathname, useRouter } from "../../../../../i18n/navigation";
 import { paraQuery, temFiltros, type FiltrosUrl } from "./filtros-url";
 import s from "./historico.module.css";
@@ -26,6 +28,14 @@ export function Filtros({ filtros }: { filtros: FiltrosUrl }) {
   const router = useRouter();
   const pathname = usePathname();
   const [busca, setBusca] = useState(filtros.q ?? "");
+  const [custom, setCustom] = useState(typeof filtros.periodo === "object");
+  const [de, setDe] = useState(typeof filtros.periodo === "object" ? filtros.periodo.de : "");
+  const [ate, setAte] = useState(typeof filtros.periodo === "object" ? filtros.periodo.ate : "");
+  const intervaloErrado = custom && de !== "" && ate !== "" && !intervaloValido(de, ate);
+
+  function aplicarIntervalo(novoDe: string, novoAte: string) {
+    if (novoDe && novoAte && intervaloValido(novoDe, novoAte)) aplicar({ ...filtros, periodo: { de: novoDe, ate: novoAte } });
+  }
 
   function aplicar(novo: FiltrosUrl) {
     const query = paraQuery(sem(novo, "cursor"));
@@ -37,7 +47,7 @@ export function Filtros({ filtros }: { filtros: FiltrosUrl }) {
     aplicar(busca.trim() ? { ...resto, q: busca.trim() } : resto);
   }
 
-  const periodo = typeof filtros.periodo === "string" ? filtros.periodo : "30d";
+  const periodo = custom ? "custom" : typeof filtros.periodo === "string" ? filtros.periodo : "30d";
   return (
     <form
       className={s.filtros}
@@ -50,14 +60,58 @@ export function Filtros({ filtros }: { filtros: FiltrosUrl }) {
     >
       <Select
         accessibleName={t("periodo")}
-        onChange={(e) => aplicar({ ...filtros, periodo: e.detail.selectedOption.value as Periodo })}
+        onChange={(e) => {
+          const v = e.detail.selectedOption.value;
+          if (v === "custom") {
+            setCustom(true);
+            return;
+          }
+          setCustom(false);
+          aplicar({ ...filtros, periodo: v as Periodo });
+        }}
       >
         {(["7d", "30d", "90d"] as const).map((p) => (
           <Option key={p} value={p} selected={periodo === p}>
             {t(`p${p}`)}
           </Option>
         ))}
+        <Option value="custom" selected={periodo === "custom"}>
+          {t("personalizado")}
+        </Option>
       </Select>
+      {custom ? (
+        <>
+          <DatePicker
+            accessibleName={t("de")}
+            placeholder={t("de")}
+            valueFormat="yyyy-MM-dd"
+            formatPattern="yyyy-MM-dd"
+            value={de}
+            valueState={intervaloErrado ? "Negative" : "None"}
+            onChange={(e) => {
+              setDe(e.detail.value);
+              aplicarIntervalo(e.detail.value, ate);
+            }}
+          />
+          <DatePicker
+            accessibleName={t("ate")}
+            placeholder={t("ate")}
+            valueFormat="yyyy-MM-dd"
+            formatPattern="yyyy-MM-dd"
+            value={ate}
+            valueState={intervaloErrado ? "Negative" : "None"}
+            onChange={(e) => {
+              setAte(e.detail.value);
+              aplicarIntervalo(de, e.detail.value);
+            }}
+          />
+          {intervaloErrado ? (
+            <span role="alert" className={s.erroDica}>
+              {t("intervaloInvalido")}
+            </span>
+          ) : null}
+        </>
+      ) : null}
       <Select
         accessibleName={t("status")}
         onChange={(e) => {
