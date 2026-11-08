@@ -125,7 +125,8 @@ CREATE TABLE "usage_monthly" (
 	"org_id" uuid NOT NULL,
 	"periodo" text NOT NULL,
 	"quantidade" integer DEFAULT 0 NOT NULL,
-	CONSTRAINT "usage_monthly_org_id_periodo_pk" PRIMARY KEY("org_id","periodo")
+	CONSTRAINT "usage_monthly_org_id_periodo_pk" PRIMARY KEY("org_id","periodo"),
+	CONSTRAINT "usage_monthly_periodo_check" CHECK ("usage_monthly"."periodo" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$')
 );
 --> statement-breakpoint
 ALTER TABLE "api_key_rate" ADD CONSTRAINT "api_key_rate_api_key_id_api_keys_id_fk" FOREIGN KEY ("api_key_id") REFERENCES "public"."api_keys"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

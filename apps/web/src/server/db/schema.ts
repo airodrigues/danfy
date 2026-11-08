@@ -131,7 +131,10 @@ export const usageMonthly = pgTable(
     periodo: text("periodo").notNull(), // 'AAAA-MM' em America/Sao_Paulo
     quantidade: integer("quantidade").notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.orgId, t.periodo] })],
+  (t) => [
+    primaryKey({ columns: [t.orgId, t.periodo] }),
+    check("usage_monthly_periodo_check", sql`${t.periodo} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
+  ],
 );
 
 export const anonUsage = pgTable(

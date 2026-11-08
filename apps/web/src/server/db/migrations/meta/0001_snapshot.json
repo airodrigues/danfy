@@ -1,6 +1,6 @@
 {
-  "id": "78bdbd76-78a5-4e4f-a913-dc0be3e99479",
-  "prevId": "138fdabf-1131-4422-b8bd-d73b7645d070",
+  "id": "89a126b5-68ff-430b-940b-464879f13665",
+  "prevId": "4fb3d817-dd54-461e-ab0b-2754167c7b45",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -945,7 +945,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "usage_monthly_periodo_check": {
+          "name": "usage_monthly_periodo_check",
+          "value": "\"usage_monthly\".\"periodo\" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'"
+        }
+      },
       "isRLSEnabled": false
     }
   },

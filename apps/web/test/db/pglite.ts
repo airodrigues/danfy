@@ -15,6 +15,8 @@ export interface BancoDeTeste {
   db: Db;
   /** Sessão com `set role authenticated` e `request.jwt.claim.sub = userId`. */
   comoUsuario(userId: string): Promise<Db>;
+  /** Papel do GoTrue: só INSERT em auth.users (cadastro de usuários). */
+  comoAuthAdmin(): Db;
   /** Sessão com `set role service_role` (bypassrls), como o servidor real. */
   comoServico(): Db;
   fechar(): Promise<void>;
@@ -28,8 +30,10 @@ export interface BancoDeTeste {
  * `db.transaction` rodam inteiras sob o papel da visão.
  */
 function visao(pg: PGlite, fila: { p: Promise<unknown> }, papel: string, sub: string | null): Db {
-  const preparar = () =>
-    pg.exec(`set role ${papel}; select set_config('request.jwt.claim.sub', '${sub ?? ""}', false);`);
+  const preparar = async () => {
+    await pg.exec(`set role ${papel}`); // papel vem de lista fixa, nunca de entrada
+    await pg.query("select set_config('request.jwt.claim.sub', $1, false)", [sub ?? ""]);
+  };
   const sob = <T>(fn: () => Promise<T>): Promise<T> => {
     const run = fila.p.then(async () => {
       await preparar();
@@ -66,6 +70,7 @@ export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
   return {
     db: drizzle(pg, { schema }) as unknown as Db,
     comoUsuario: async (userId) => visao(pg, fila, "authenticated", userId),
+    comoAuthAdmin: () => visao(pg, fila, "supabase_auth_admin", null),
     comoServico: () => visao(pg, fila, "service_role", null),
     fechar: () => pg.close(),
   };

@@ -1,5 +1,5 @@
 {
-  "id": "138fdabf-1131-4422-b8bd-d73b7645d070",
+  "id": "4fb3d817-dd54-461e-ab0b-2754167c7b45",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -945,7 +945,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "usage_monthly_periodo_check": {
+          "name": "usage_monthly_periodo_check",
+          "value": "\"usage_monthly\".\"periodo\" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'"
+        }
+      },
       "isRLSEnabled": false
     }
   },

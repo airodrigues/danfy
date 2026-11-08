@@ -27,3 +27,10 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 -- Como no Supabase: tudo novo em public é concedido aos papéis de API; o RLS decide.
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+
+-- Papel do GoTrue no Supabase real: só consegue inserir em auth.users. Os testes cadastram
+-- usuários com ele para provar que o gatilho (security definer) cria org/perfil/vínculo
+-- mesmo quando quem insere não tem nenhum privilégio em public.
+create role supabase_auth_admin nologin;
+grant usage on schema auth to supabase_auth_admin;
+grant insert on auth.users to supabase_auth_admin;

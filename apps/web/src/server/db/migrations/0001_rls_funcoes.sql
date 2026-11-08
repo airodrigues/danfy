@@ -15,7 +15,7 @@ CREATE FUNCTION public.reservar_cota_org(p_org uuid, p_periodo text, p_limite in
 RETURNS int
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   v_qtd int;
@@ -39,7 +39,7 @@ CREATE FUNCTION public.devolver_cota_org(p_org uuid, p_periodo text)
 RETURNS void
 LANGUAGE sql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
   UPDATE public.usage_monthly
      SET quantidade = GREATEST(quantidade - 1, 0)
@@ -50,7 +50,7 @@ CREATE FUNCTION public.reservar_cota_anon(p_ip_hash text, p_dia date, p_limite i
 RETURNS int
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   v_qtd int;
@@ -72,7 +72,7 @@ CREATE FUNCTION public.devolver_cota_anon(p_ip_hash text, p_dia date)
 RETURNS void
 LANGUAGE sql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
   UPDATE public.anon_usage
      SET quantidade = GREATEST(quantidade - 1, 0)
@@ -83,7 +83,7 @@ CREATE FUNCTION public.reservar_rajada(p_key uuid, p_minuto timestamptz, p_limit
 RETURNS int
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   v_qtd int;
@@ -117,13 +117,14 @@ CREATE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   v_local  text := COALESCE(NULLIF(split_part(COALESCE(NEW.email, ''), '@', 1), ''), 'conta');
   v_slug   text;
   v_idioma text := NEW.raw_user_meta_data ->> 'idioma';
   v_org    uuid;
+  v_try    text;
 BEGIN
   IF v_idioma IS NULL OR v_idioma NOT IN ('pt', 'en') THEN
     v_idioma := 'pt';
@@ -133,16 +134,20 @@ BEGIN
   IF v_slug = '' THEN
     v_slug := 'conta';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.organizations WHERE slug = v_slug) THEN
-    v_slug := v_slug || '-' || substr(replace(NEW.id::text, '-', ''), 1, 8);
-  END IF;
-
   INSERT INTO public.profiles (user_id, nome, idioma)
   VALUES (NEW.id, NULLIF(NEW.raw_user_meta_data ->> 'nome', ''), v_idioma);
 
-  INSERT INTO public.organizations (nome, slug, idioma_padrao)
-  VALUES (v_local, v_slug, v_idioma)
-  RETURNING id INTO v_org;
+  -- slug único sem corrida: tenta inserir e, se outro cadastro concorrente pegou o
+  -- mesmo slug, repete com sufixo aleatório até uma linha voltar.
+  v_try := v_slug;
+  LOOP
+    INSERT INTO public.organizations (nome, slug, idioma_padrao)
+    VALUES (v_local, v_try, v_idioma)
+    ON CONFLICT (slug) DO NOTHING
+    RETURNING id INTO v_org;
+    EXIT WHEN v_org IS NOT NULL;
+    v_try := v_slug || '-' || substr(md5(random()::text || NEW.id::text), 1, 6);
+  END LOOP;
 
   INSERT INTO public.memberships (org_id, user_id, papel)
   VALUES (v_org, NEW.id, 'owner');
@@ -152,13 +157,23 @@ END;
 $$;--> statement-breakpoint
 
 REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;--> statement-breakpoint
-GRANT EXECUTE ON FUNCTION public.handle_new_user() TO service_role;--> statement-breakpoint
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();--> statement-breakpoint
 
--- 4) RLS em todas as tabelas. Leituras por vínculo de organização; nenhuma política de
+-- 4) Grants: defesa em profundidade além do RLS. O Supabase concede tudo em public a
+--    anon/authenticated por padrão; aqui retiramos escrita (inclui TRUNCATE, que ignora RLS)
+--    e deixamos só SELECT (sujeito ao RLS) nas tabelas de dados da organização.
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;--> statement-breakpoint
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public FROM authenticated;--> statement-breakpoint
+REVOKE ALL ON "settings", "settings_audit", "anon_usage", "api_key_rate" FROM anon, authenticated;--> statement-breakpoint
+-- Tabelas futuras: vale para objetos criados pelo papel que roda as migrações.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;--> statement-breakpoint
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLES FROM authenticated;--> statement-breakpoint
+-- Se uma tabela nova precisar ser invisível a authenticated, revogue SELECT na própria migração.
+
+-- 5) RLS em todas as tabelas. Leituras por vínculo de organização; nenhuma política de
 --    escrita para authenticated (toda escrita passa por server/ com a service role).
 ALTER TABLE "organizations" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "profiles" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
@@ -195,7 +210,7 @@ CREATE POLICY "quota_requests_select_membro" ON "quota_requests" FOR SELECT TO a
                   WHERE m.org_id = quota_requests.org_id AND m.user_id = (SELECT auth.uid())));--> statement-breakpoint
 -- settings, settings_audit, anon_usage, api_key_rate: sem política => só service_role (bypassrls).
 
--- 5) Seed dos settings (a service role pode alterar depois; reaplicar não sobrescreve)
+-- 6) Seed dos settings (a service role pode alterar depois; reaplicar não sobrescreve)
 INSERT INTO "settings" ("chave", "valor") VALUES
   ('anon_limite_diario', '10'::jsonb),
   ('gratis_limite_mensal', '100'::jsonb),

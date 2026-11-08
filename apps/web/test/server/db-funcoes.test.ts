@@ -104,11 +104,39 @@ describe("permissões", () => {
     }
   });
 
-  it("anon também não executa", async () => {
-    const { db } = t;
-    const r = linhas<{ pode: boolean }>(
-      await db.execute(sql`select has_function_privilege('anon', 'reservar_cota_org(uuid,text,int)', 'execute') as pode`),
+  it("anon e authenticated não têm EXECUTE em nenhuma função (nem no gatilho)", async () => {
+    const assinaturas = [
+      "reservar_cota_org(uuid,text,int)",
+      "devolver_cota_org(uuid,text)",
+      "reservar_cota_anon(text,date,int)",
+      "devolver_cota_anon(text,date)",
+      "reservar_rajada(uuid,timestamptz,int)",
+      "handle_new_user()",
+    ];
+    for (const papel of ["anon", "authenticated"]) {
+      for (const assinatura of assinaturas) {
+        const [r] = linhas<{ pode: boolean }>(
+          await t.db.execute(
+            sql`select has_function_privilege(${papel}, ${"public." + assinatura}, 'execute') as pode`,
+          ),
+        );
+        expect(r?.pode, `${papel} ${assinatura}`).toBe(false);
+      }
+    }
+    for (const assinatura of assinaturas.slice(0, 5)) {
+      const [r] = linhas<{ pode: boolean }>(
+        await t.db.execute(sql`select has_function_privilege('service_role', ${"public." + assinatura}, 'execute') as pode`),
+      );
+      expect(r?.pode, assinatura).toBe(true);
+    }
+  });
+
+  it("funções definer travam o search_path", async () => {
+    const r = linhas<{ proname: string; proconfig: string[] | null }>(
+      await t.db.execute(sql`select proname, proconfig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and prosecdef`),
     );
-    expect(r[0]?.pode).toBe(false);
+    expect(r).toHaveLength(6);
+    for (const f of r) expect(f.proconfig?.join(","), f.proname).toMatch(/search_path=""/);
   });
 });
