@@ -11,5 +11,11 @@
     "light": "Claro",
     "dark": "Escuro",
     "system": "Automático"
+  },
+  "errosApp": {
+    "VALIDACAO": "Valor inválido.",
+    "PEDIDO_JA_ABERTO": "Já existe um pedido em aberto para esta organização.",
+    "CONFIRMACAO_INVALIDA": "A confirmação não confere.",
+    "PROIBIDO": "Você não tem permissão para esta ação."
   }
 }

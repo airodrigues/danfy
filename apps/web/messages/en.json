@@ -11,5 +11,11 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "errosApp": {
+    "VALIDACAO": "Invalid value.",
+    "PEDIDO_JA_ABERTO": "There is already an open request for this organization.",
+    "CONFIRMACAO_INVALIDA": "The confirmation does not match.",
+    "PROIBIDO": "You are not allowed to perform this action."
   }
 }
