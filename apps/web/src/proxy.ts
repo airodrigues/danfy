@@ -44,6 +44,8 @@ export default async function proxy(request: NextRequest) {
 
   // O next-intl monta a resposta a partir de request.headers (já com o cookie renovado) e a repassa
   // adiante como override de cabeçalhos da requisição.
+  // O layout da área logada usa o caminho original para montar o `next` do redirecionamento.
+  request.headers.set("x-danfy-caminho", request.nextUrl.pathname + request.nextUrl.search);
   const response = await intl(request);
   for (const { name, value, options } of renovados) response.cookies.set(name, value, options);
   for (const [chave, valor] of Object.entries(cabecalhos)) response.headers.set(chave, valor);

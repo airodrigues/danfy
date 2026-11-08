@@ -202,6 +202,21 @@ importers:
       '@supabase/supabase-js':
         specifier: 2.119.0
         version: 2.119.0
+      '@ui5/webcomponents':
+        specifier: 2.28.1
+        version: 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-base':
+        specifier: 2.28.1
+        version: 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-fiori':
+        specifier: 2.28.1
+        version: 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-icons':
+        specifier: 2.28.1
+        version: 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-react':
+        specifier: 2.28.2
+        version: 2.28.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@ui5/webcomponents-base@2.28.1(react@19.3.1))(@ui5/webcomponents-fiori@2.28.1(react@19.3.1))(@ui5/webcomponents-icons@2.28.1(react@19.3.1))(@ui5/webcomponents@2.28.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vercel/analytics':
         specifier: 2.0.1
         version: 2.0.1(next@16.4.5(@babel/core@7.29.13(supports-color@7.2.0))(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vue@3.5.45(typescript@5.9.3))
@@ -1423,6 +1438,9 @@ packages:
   '@lezer/yaml@1.0.4':
     resolution: {integrity: sha512-2lrrHqxalACEbxIbsjhqGpSW8kWpUKuY6RHgnSAFZa6qK62wvnPxA8hGOwOoDbwHcOFs5M4o27mjGu+P7TvBmw==}
 
+  '@lit-labs/ssr-dom-shim@1.6.0':
+    resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==}
+
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
@@ -1926,6 +1944,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@sap-theming/theming-base-content@11.36.4':
+    resolution: {integrity: sha512-LAcw9hDBTR4QUl2gxVWvErTmp1SHEV1kNhpWQXxv7hHfawY0VbXDv9AXhdy0XTua+PLSe/J1ZQX/eG76Dxd9rw==}
+
   '@scalar/agent-chat@0.12.50':
     resolution: {integrity: sha512-/Sbq260ajO4Fn+bKLXfxQg6m5YMoOGoWFEPj/DLFAHC7APBYQFNil1WC9rA0J46wRJs9iQZcwJu9YlyTZv3PgA==}
     engines: {node: '>=22'}
@@ -2182,8 +2203,17 @@ packages:
   '@swc/types@0.1.28':
     resolution: {integrity: sha512-V6Mnml8v09QALx6K0elJ7o9K/MkVDtW3t6L+7Ou/JcWtb3xwId2AH4FeOceySd2JaO87IMw4+6vSZxLm34LPbw==}
 
+  '@tanstack/react-virtual@3.14.22':
+    resolution: {integrity: sha512-zNiB9IF3prySTfAUrj9tPHjD/lonBYkfxrPP4v4ITUx+qwHajJR5cY/xirjvwc+KWkur10GX3TpsbKh7JkD8Lw==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+      react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
   '@tanstack/virtual-core@3.19.11':
     resolution: {integrity: sha512-/5iHb0RHBvj8Di59FDs4ESNm45jls33aZAi4zccVXZjc/6ZvwQP6nzEYeT6weXjTf9E6/vrp2JhYWRyO+ZP13A==}
+
+  '@tanstack/virtual-core@3.19.7':
+    resolution: {integrity: sha512-gxy5SvH0mFRJ0YujtrflB/1HAu9Wn1KGvL0bjZfQkYVVMsIpQiwcf1mR06/ViN4NjllUb4HNCjqE9FGwgTvMCQ==}
 
   '@tanstack/vue-virtual@3.13.52':
     resolution: {integrity: sha512-qTwG7HNr5o+FPd/u+T05N73A8howtkB9FgQI71VcBzx6J2KsYzlVugRz/0ji17kl26D8SAdKux1Wmk3yhTI1Kw==}
@@ -2276,6 +2306,9 @@ packages:
   '@types/hast@3.0.5':
     resolution: {integrity: sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g==}
 
+  '@types/jquery@3.5.34':
+    resolution: {integrity: sha512-3m3939S3erqmTLJANS/uy0B6V7BorKx7RorcGZVjZ62dF5PAGbKEDZK1CuLtKombJkFA2T1jl8LAIIs7IV6gBQ==}
+
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
@@ -2294,11 +2327,17 @@ packages:
   '@types/node@24.19.2':
     resolution: {integrity: sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==}
 
+  '@types/openui5@1.154.0':
+    resolution: {integrity: sha512-ETGXoYDOkD/enaaoQVfUAT5/AyKtOAt/h5Vk4NFMTOJKf+JNq9sAOy+IyMR9ESEksW4uxTJ5VGYwRpbFVj5GtQ==}
+
   '@types/pngjs@6.0.5':
     resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/qrcode@1.5.6':
     resolution: {integrity: sha512-te7NQcV2BOvdj2b1hCAHzAoMNuj65kNBMz0KBaxM6c3VGBOhU0dURQKOtH8CFNI/dsKkwlv32p26qYQTWoB5bw==}
+
+  '@types/qunit@2.19.14':
+    resolution: {integrity: sha512-ou2RMtwyDnW1btrMnDMZeL6V5/yRRbuHKrRC6y8IuzDljjVzw6wPCVFb8p4qJD0NkUkf3BdZeJJIBzjK1BUUDQ==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -2307,6 +2346,12 @@ packages:
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+
+  '@types/sizzle@2.3.10':
+    resolution: {integrity: sha512-TC0dmN0K8YcWEAEfiPi5gJP14eJe30TTGjkvek3iM/1NdHHsdCA/Td6GvNndMOo/iSnIsZ4HuuhrYPDAmbxzww==}
+
+  '@types/trusted-types@2.0.7':
+    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
@@ -2375,6 +2420,70 @@ packages:
   '@typescript-eslint/visitor-keys@8.72.1':
     resolution: {integrity: sha512-SB8xqipSzZHUePCCLNeYxqnxq83X61/qzNhjQGbTfjxGZIeOEP7tBgWYX05Tcd6CgE02WdTJnh5b8kMZJ/+bnQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@ui5/webcomponents-base@2.28.1':
+    resolution: {integrity: sha512-SgqCy25ibGLW+05qL8uYf1s/nPmRlgUnNFZYOhp0PQY9aSH/GUmken9CKPQci3ImqDlSzcZlKuJV1R9TYZsIJA==}
+    peerDependencies:
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
+
+  '@ui5/webcomponents-fiori@2.28.1':
+    resolution: {integrity: sha512-9WCKvW65z0plSPTAIM4ql/geyk/ctkGJThQSDYrjQzSRc4R+FLzymYVpLqpySzDZ4OqzcPJwuD4Dk+nKafOzGA==}
+
+  '@ui5/webcomponents-icons-business-suite@2.28.1':
+    resolution: {integrity: sha512-hmYQ7FEWNLkn5DQBWcbdyfxDvHfFTG8bxuuDe2SBXyCY4u6lkfF1db1wUuqhPcOa0jHssP0KmJw/1ifWjwbowg==}
+
+  '@ui5/webcomponents-icons-tnt@2.28.1':
+    resolution: {integrity: sha512-jDG9ApSVR/j/nS+dAFrvh/sRylXEMAYwYqETgNq2u7PbWO9qXpIncI5SOQnrGuD1cbeNmaMuFz6u5HyWDIbLxQ==}
+
+  '@ui5/webcomponents-icons@2.28.1':
+    resolution: {integrity: sha512-6cHjmzEuUAtryHoqDBtQELmFA0KnFTIi9Hc6+hCzC5lEEE38I1NSm5Gyd75M4H91374e154SOldVKi2qKM0Y8w==}
+
+  '@ui5/webcomponents-localization@2.28.1':
+    resolution: {integrity: sha512-Z7C+yA8tbRq+ONg17kVbVMRsVeqMWezM1CN2MOcpaXydDhJSS/hYr+BxLyj9tEMwI4QW5/PrkXGcdJCldYwg1A==}
+
+  '@ui5/webcomponents-react-base@2.28.2':
+    resolution: {integrity: sha512-tJvzy8SgmTlnUIwbkR0aX0MbvseVWhphs+2Khzj61RhA7teB/AayWUXIG5mK47K4afEjLLDYFkrQtDLJ7vNrCg==}
+    peerDependencies:
+      '@types/react': '*'
+      '@ui5/webcomponents-base': ~2.28.1
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@ui5/webcomponents-base':
+        optional: true
+
+  '@ui5/webcomponents-react@2.28.2':
+    resolution: {integrity: sha512-lkIDBxE0mtveI/5JGmQZ0yOmsyT7YQV/21MculPnzYbuBkqR51uIqEgxQewJ4rlaiI26ENxWo2lemsGgt9osPA==}
+    peerDependencies:
+      '@types/react': '*'
+      '@types/react-dom': '*'
+      '@ui5/webcomponents': ~2.28.1
+      '@ui5/webcomponents-base': ~2.28.1
+      '@ui5/webcomponents-fiori': ~2.28.1
+      '@ui5/webcomponents-icons': ~2.28.1
+      react: ^18 || ^19
+      react-dom: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+      '@ui5/webcomponents-base':
+        optional: true
+      '@ui5/webcomponents-fiori':
+        optional: true
+      '@ui5/webcomponents-icons':
+        optional: true
+
+  '@ui5/webcomponents-theming@2.28.1':
+    resolution: {integrity: sha512-r/JgTOs0VHsQZNAHwnYTXN7AJ/PbS60tB2xEbcHjx7MkVIXRLrTaf50IkFtvPb9f1kMsSMiTip+D7R75uK/mPg==}
+
+  '@ui5/webcomponents@2.28.1':
+    resolution: {integrity: sha512-BvYCK5luSqr4PoC5dNiwmnzKQiKSINAVnmZLWRbIzaQMfvvtW6paxT7ihsgxM5uHRx/Fn4WwNTGFvmAE3otNlQ==}
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -2622,6 +2731,13 @@ packages:
   '@xmldom/xmldom@0.9.12':
     resolution: {integrity: sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==}
     engines: {node: '>=14.6'}
+
+  '@zxing/library@0.21.3':
+    resolution: {integrity: sha512-hZHqFe2JyH/ZxviJZosZjV+2s6EDSY0O24R+FQmlWZBZXP9IqMo7S3nb3+2LBWxodJQkSurdQGnqE7KXqrYgow==}
+    engines: {node: '>= 10.4.0'}
+
+  '@zxing/text-encoding@0.9.0':
+    resolution: {integrity: sha512-U/4aVJ2mxI0aDNI8Uq0wEhMgY+u4CNtEb0om3+y3+niDAsoTCOB33UF0sxpzqzdqXLqmvc+vZyAt4O8pPdfkwA==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -3489,6 +3605,9 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
+  lit-html@2.8.0:
+    resolution: {integrity: sha512-o9t+MQM3P4y7M7yNzqAyjp7z+mQGa4NS4CxiyLqFPyFWyc4O+nodLrkrxSaCTrla6M5YOLaT3RpbbqjszB5g3Q==}
+
   locate-path@5.0.0:
     resolution: {integrity: sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g==}
     engines: {node: '>=8'}
@@ -4192,6 +4311,10 @@ packages:
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
+
+  ts-custom-error@3.3.1:
+    resolution: {integrity: sha512-5OX1tzOjxWEgsr/YEUWSuPrQ00deKLh6D7OTWcvNHm12/7QPyRh8SYpyWvA4IZv8H/+GQWQEh/kwo95Q9OVW1A==}
+    engines: {node: '>=14.0.0'}
 
   tslib@1.14.1:
     resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
@@ -5494,6 +5617,8 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
+  '@lit-labs/ssr-dom-shim@1.6.0': {}
+
   '@marijn/find-cluster-break@1.0.4': {}
 
   '@napi-rs/canvas-android-arm64@0.1.100':
@@ -5808,6 +5933,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.68.0':
     optional: true
+
+  '@sap-theming/theming-base-content@11.36.4': {}
 
   '@scalar/agent-chat@0.12.50(qrcode@1.5.4)(supports-color@7.2.0)(tailwindcss@4.3.5)(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
@@ -6379,7 +6506,15 @@ snapshots:
     dependencies:
       '@swc/counter': 0.1.3
 
+  '@tanstack/react-virtual@3.14.22(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/virtual-core': 3.19.7
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   '@tanstack/virtual-core@3.19.11': {}
+
+  '@tanstack/virtual-core@3.19.7': {}
 
   '@tanstack/vue-virtual@3.13.52(vue@3.5.45(typescript@5.9.3))':
     dependencies:
@@ -6462,6 +6597,10 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
 
+  '@types/jquery@3.5.34':
+    dependencies:
+      '@types/sizzle': 2.3.10
+
   '@types/json-schema@7.0.15': {}
 
   '@types/mdast@4.0.4':
@@ -6482,6 +6621,11 @@ snapshots:
     dependencies:
       undici-types: 7.24.6
 
+  '@types/openui5@1.154.0':
+    dependencies:
+      '@types/jquery': 3.5.34
+      '@types/qunit': 2.19.14
+
   '@types/pngjs@6.0.5':
     dependencies:
       '@types/node': 22.20.5
@@ -6490,6 +6634,8 @@ snapshots:
     dependencies:
       '@types/node': 22.20.5
 
+  '@types/qunit@2.19.14': {}
+
   '@types/react-dom@19.3.0(@types/react@19.3.0)':
     dependencies:
       '@types/react': 19.3.0
@@ -6497,6 +6643,10 @@ snapshots:
   '@types/react@19.3.0':
     dependencies:
       csstype: 3.2.3
+
+  '@types/sizzle@2.3.10': {}
+
+  '@types/trusted-types@2.0.7': {}
 
   '@types/unist@3.0.3': {}
 
@@ -6594,6 +6744,88 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.72.1
       eslint-visitor-keys: 5.0.1
+
+  '@ui5/webcomponents-base@2.28.1(react@19.3.1)':
+    dependencies:
+      '@lit-labs/ssr-dom-shim': 1.6.0
+      lit-html: 2.8.0
+    optionalDependencies:
+      react: 19.3.1
+
+  '@ui5/webcomponents-fiori@2.28.1(react@19.3.1)':
+    dependencies:
+      '@ui5/webcomponents': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-icons': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-theming': 2.28.1(react@19.3.1)
+      '@zxing/library': 0.21.3
+    transitivePeerDependencies:
+      - react
+
+  '@ui5/webcomponents-icons-business-suite@2.28.1(react@19.3.1)':
+    dependencies:
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+    transitivePeerDependencies:
+      - react
+
+  '@ui5/webcomponents-icons-tnt@2.28.1(react@19.3.1)':
+    dependencies:
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+    transitivePeerDependencies:
+      - react
+
+  '@ui5/webcomponents-icons@2.28.1(react@19.3.1)':
+    dependencies:
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+    transitivePeerDependencies:
+      - react
+
+  '@ui5/webcomponents-localization@2.28.1(react@19.3.1)':
+    dependencies:
+      '@types/openui5': 1.154.0
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+    transitivePeerDependencies:
+      - react
+
+  '@ui5/webcomponents-react-base@2.28.2(@types/react@19.3.0)(@ui5/webcomponents-base@2.28.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+
+  '@ui5/webcomponents-react@2.28.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@ui5/webcomponents-base@2.28.1(react@19.3.1))(@ui5/webcomponents-fiori@2.28.1(react@19.3.1))(@ui5/webcomponents-icons@2.28.1(react@19.3.1))(@ui5/webcomponents@2.28.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/react-virtual': 3.14.22(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ui5/webcomponents': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-react-base': 2.28.2(@types/react@19.3.0)(@ui5/webcomponents-base@2.28.1(react@19.3.1))(react@19.3.1)
+      clsx: 2.1.1
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@types/react-dom': 19.3.0(@types/react@19.3.0)
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-fiori': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-icons': 2.28.1(react@19.3.1)
+
+  '@ui5/webcomponents-theming@2.28.1(react@19.3.1)':
+    dependencies:
+      '@sap-theming/theming-base-content': 11.36.4
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+    transitivePeerDependencies:
+      - react
+
+  '@ui5/webcomponents@2.28.1(react@19.3.1)':
+    dependencies:
+      '@ui5/webcomponents-base': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-icons': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-icons-business-suite': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-icons-tnt': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-localization': 2.28.1(react@19.3.1)
+      '@ui5/webcomponents-theming': 2.28.1(react@19.3.1)
+    transitivePeerDependencies:
+      - react
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -6808,6 +7040,15 @@ snapshots:
   '@xmldom/xmldom@0.8.15': {}
 
   '@xmldom/xmldom@0.9.12': {}
+
+  '@zxing/library@0.21.3':
+    dependencies:
+      ts-custom-error: 3.3.1
+    optionalDependencies:
+      '@zxing/text-encoding': 0.9.0
+
+  '@zxing/text-encoding@0.9.0':
+    optional: true
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
@@ -7668,6 +7909,10 @@ snapshots:
       lightningcss-linux-x64-musl: 1.33.0
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
+
+  lit-html@2.8.0:
+    dependencies:
+      '@types/trusted-types': 2.0.7
 
   locate-path@5.0.0:
     dependencies:
@@ -8595,6 +8840,8 @@ snapshots:
   ts-api-utils@2.5.0(typescript@5.9.3):
     dependencies:
       typescript: 5.9.3
+
+  ts-custom-error@3.3.1: {}
 
   tslib@1.14.1: {}
 

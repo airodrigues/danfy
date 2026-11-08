@@ -14,6 +14,12 @@ export const routing = defineRouting({
     "/recuperar-senha": { pt: "/recuperar-senha", en: "/reset-password" },
     "/recuperar-senha/nova": { pt: "/recuperar-senha/nova", en: "/reset-password/new" },
     "/docs/api": "/docs/api",
+    // Área logada: caminhos fixos, sem tradução.
+    "/app": "/app",
+    "/app/chaves": "/app/chaves",
+    "/app/configuracoes": "/app/configuracoes",
+    "/app/perfil": "/app/perfil",
+    "/app/geracoes/[id]": "/app/geracoes/[id]",
   },
 });
 

@@ -285,5 +285,19 @@
       "callback": "We could not complete the sign-in. Please try again.",
       "semSessao": "The link has expired or was already used. Request a new one under Reset password."
     }
+  },
+  "App": {
+    "nav": {
+      "historico": "History",
+      "chaves": "API keys",
+      "configuracoes": "Settings",
+      "docs": "Docs"
+    },
+    "perfil": "Profile",
+    "sair": "Sign out",
+    "contaMenu": "Account menu",
+    "menuNavegacao": "Navigation menu",
+    "carregando": "Loading the signed-in area",
+    "ir": "Skip to content"
   }
 }

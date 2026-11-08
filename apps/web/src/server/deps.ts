@@ -90,6 +90,14 @@ export async function verificarOtpPorSessao(tokenHash: string, tipo: TipoOtp): P
   return !error;
 }
 
+/** Encerra a sessão do Supabase (limpa os cookies da requisição). Sem configuração, não há o que encerrar. */
+export async function encerrarSessao(): Promise<void> {
+  const config = obterSupabasePublico();
+  if (!config) return;
+  const supabase = await criarSupabaseDoRequest(config);
+  await supabase.auth.signOut();
+}
+
 /** Troca do código OAuth por sessão (rota /auth/callback). */
 export async function trocarCodigoPorSessao(code: string): Promise<boolean> {
   const config = obterSupabasePublico();

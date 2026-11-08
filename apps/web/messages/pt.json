@@ -283,5 +283,19 @@
       "callback": "Não foi possível concluir a entrada. Tente novamente.",
       "semSessao": "O link expirou ou já foi usado. Peça um novo em Recuperar senha."
     }
+  },
+  "App": {
+    "nav": {
+      "historico": "Histórico",
+      "chaves": "Chaves de API",
+      "configuracoes": "Configurações",
+      "docs": "Docs"
+    },
+    "perfil": "Perfil",
+    "sair": "Sair",
+    "contaMenu": "Menu da conta",
+    "menuNavegacao": "Menu de navegação",
+    "carregando": "Carregando a área logada",
+    "ir": "Ir para o conteúdo"
   }
 }
