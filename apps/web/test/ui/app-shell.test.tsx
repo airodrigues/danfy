@@ -18,11 +18,11 @@ vi.mock("next/navigation", async (importOriginal) => ({
 import { AppShell } from "../../src/ui/app/AppShell";
 import { PARAMETROS_UI5, folhaTemaUi5, temaUi5 } from "../../src/ui/app/tema";
 
-function montar(locale: "pt" | "en" = "pt") {
+function montar(locale: "pt" | "en" = "pt", isAdmin = false) {
   const sair = vi.fn(async () => {});
   render(
     <NextIntlClientProvider locale={locale} messages={locale === "pt" ? pt : en}>
-      <AppShell email="ana@exemplo.com" sair={sair} temaInicial="light">
+      <AppShell email="ana@exemplo.com" sair={sair} temaInicial="light" isAdmin={isAdmin}>
         <p>conteúdo</p>
       </AppShell>
     </NextIntlClientProvider>,
@@ -46,6 +46,14 @@ describe("AppShell", () => {
     }
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/pt/app", "/pt/app/chaves", "/pt/app/configuracoes", "/pt/docs/api"]);
+  });
+
+  it("só administradores veem o item Administração", async () => {
+    caminho = "/pt/app";
+    montar("pt", true);
+    const nav = await screen.findByRole("navigation", { name: pt.Shell.navegacao });
+    expect(Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toContain("/pt/admin");
+    expect(screen.getAllByText(pt.App.nav.admin).length).toBeGreaterThan(0);
   });
 
   it("marca o item ativo com aria-current", async () => {

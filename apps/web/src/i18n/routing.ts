@@ -22,6 +22,11 @@ export const routing = defineRouting({
     "/app/configuracoes": "/app/configuracoes",
     "/app/perfil": "/app/perfil",
     "/app/geracoes/[id]": "/app/geracoes/[id]",
+    // Administração da plataforma: caminhos fixos.
+    "/admin": "/admin",
+    "/admin/mfa": "/admin/mfa",
+    "/admin/limites": "/admin/limites",
+    "/admin/auditoria": "/admin/auditoria",
   },
 });
 

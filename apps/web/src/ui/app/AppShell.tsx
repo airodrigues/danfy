@@ -17,16 +17,19 @@ import { ThemeToggle } from "../public/ThemeToggle";
 import type { Theme } from "../tokens";
 import s from "./app.module.css";
 
-const ITENS = [
+const ITENS_BASE = [
   { chave: "historico", href: "/app" },
   { chave: "chaves", href: "/app/chaves" },
   { chave: "configuracoes", href: "/app/configuracoes" },
   { chave: "docs", href: "/docs/api" },
 ] as const;
 
-type Item = (typeof ITENS)[number];
+const ITEM_ADMIN = { chave: "admin", href: "/admin" } as const;
+
+type Item = (typeof ITENS_BASE)[number] | typeof ITEM_ADMIN;
 
 function ativo(pathname: string, item: Item): boolean {
+  if (item.chave === "admin") return pathname === "/admin" || pathname.startsWith("/admin/");
   if (item.chave === "historico") return pathname === "/app" || pathname.startsWith("/app/geracoes");
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
@@ -41,15 +44,18 @@ export interface AppShellProps {
   /** Server Action: encerra a sessão e redireciona para a home. */
   sair: () => Promise<void>;
   temaInicial: Theme;
+  /** Administrador da plataforma: ganha o item "Administração" na navegação. */
+  isAdmin?: boolean;
   children: ReactNode;
 }
 
-export function AppShell({ email, sair, temaInicial, children }: AppShellProps) {
+export function AppShell({ email, sair, temaInicial, isAdmin = false, children }: AppShellProps) {
   const t = useTranslations("App");
   const ts = useTranslations("Shell");
   const tt = useTranslations("Theme");
   const pathname = usePathname();
   const router = useRouter();
+  const ITENS: readonly Item[] = isAdmin ? [...ITENS_BASE, ITEM_ADMIN] : ITENS_BASE;
 
   const botaoMenu = useRef<HTMLElement | null>(null);
   const [menuNav, setMenuNav] = useState(false);

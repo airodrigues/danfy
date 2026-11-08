@@ -165,5 +165,5 @@ Marque cada item:
 - [ ] Comprar o domínio e verificá-lo no Resend (seções 5 e 9).
 - [ ] Mudar a Vercel para o plano **Pro** e o Supabase `danfy-prod` para o plano **Pro**.
 - [ ] Revisar as páginas de Privacidade e Termos de uso.
-- [ ] Configurar o primeiro administrador da plataforma (`is_platform_admin`) e ativar a verificação em dois passos (MFA) nessa conta.
+- [ ] Configurar o primeiro administrador da plataforma (`is_platform_admin`) e ativar a verificação em dois passos (MFA) nessa conta. Crie a conta normalmente pelo cadastro e confirme o e-mail; depois, com `DATABASE_URL` apontando para o banco certo (`.env.local`), rode `pnpm --filter @danfy/web admin:promover seu@email.com` (em produção, acrescente `--prod` com `DANFY_ENV=prod`). Ao abrir `/pt/admin`, o app leva a conta à tela de MFA: escaneie o QR code no aplicativo autenticador e digite o código de 6 dígitos. Sem MFA verificado a área não abre; para quem não é administrador ela responde como página inexistente.
 - [ ] Conferir que a produção usa valores próprios (projeto `danfy-prod`, segredos diferentes dos da dev) e que nenhuma chave foi parar em chat, e-mail ou repositório.

@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db-migrate.ts",
-    "db:migrate:prod": "tsx --env-file-if-exists=.env.local scripts/db-migrate.ts --prod"
+    "db:migrate:prod": "tsx --env-file-if-exists=.env.local scripts/db-migrate.ts --prod",
+    "admin:promover": "tsx --env-file-if-exists=.env.local scripts/promover-admin.ts"
   },
   "dependencies": {
     "@danfy/core": "workspace:*",

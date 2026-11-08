@@ -20,7 +20,7 @@ export const PADROES: Settings = {
   api_rajada_por_minuto: 60,
 };
 
-const FAIXAS: Record<keyof Settings, readonly [number, number]> = {
+export const FAIXAS: Record<keyof Settings, readonly [number, number]> = {
   anon_limite_diario: [0, 10_000],
   gratis_limite_mensal: [0, 1_000_000],
   retencao_dias: [1, 3650],

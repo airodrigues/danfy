@@ -310,7 +310,8 @@
       "historico": "Histórico",
       "chaves": "Chaves de API",
       "configuracoes": "Configurações",
-      "docs": "Docs"
+      "docs": "Docs",
+      "admin": "Administração"
     },
     "perfil": "Perfil",
     "sair": "Sair",
@@ -318,6 +319,76 @@
     "menuNavegacao": "Menu de navegação",
     "carregando": "Carregando a área logada",
     "ir": "Ir para o conteúdo"
+  },
+  "Admin": {
+    "titulo": "Administração",
+    "navegacao": "Seções da administração",
+    "nav": { "visao": "Visão geral", "limites": "Limites", "auditoria": "Auditoria" },
+    "visao": {
+      "titulo": "Visão geral",
+      "pedidosAbertos": "Pedidos de mais cota em aberto",
+      "porDia": "Gerações por dia (últimos 30 dias, horário de Brasília)",
+      "graficoDescricao": "Gráfico de barras com gerações com sucesso e com erro por dia.",
+      "dia": "Dia",
+      "sucesso": "Sucesso",
+      "erro": "Erro",
+      "errosPorCodigo": "Erros por código",
+      "codigo": "Código",
+      "total": "Total",
+      "nenhumErro": "Nenhum erro no período.",
+      "maioresOrgs": "Maiores organizações do mês",
+      "org": "Organização",
+      "usado": "Usado",
+      "limite": "Limite",
+      "nenhumUso": "Nenhum uso neste mês.",
+      "tabelaDias": "Ver os números por dia"
+    },
+    "limites": {
+      "titulo": "Limites globais",
+      "intro": "Valores padrão para todas as organizações. Cada alteração fica registrada na auditoria.",
+      "revisar": "Revisar alterações",
+      "confirmarTitulo": "Confirmar alterações",
+      "confirmarTexto": "Estas alterações valem para todos os usuários:",
+      "de": "de {de} para {para}",
+      "confirmar": "Confirmar e salvar",
+      "cancelar": "Cancelar",
+      "salvo": "Limites salvos.",
+      "semMudanca": "Nenhum valor foi alterado.",
+      "falha": "Não foi possível salvar. Tente novamente.",
+      "erroFaixa": "Valor fora da faixa permitida ({min} a {max}).",
+      "campos": {
+        "anon_limite_diario": "Gerações por dia sem conta (por IP)",
+        "gratis_limite_mensal": "Gerações por mês no plano gratuito",
+        "retencao_dias": "Retenção dos PDFs (dias)",
+        "xml_tamanho_max": "Tamanho máximo do XML (bytes)",
+        "api_rajada_por_minuto": "Requisições por minuto por chave de API"
+      }
+    },
+    "auditoria": {
+      "titulo": "Auditoria de limites",
+      "vazio": "Nenhuma alteração registrada.",
+      "alvo": "Alvo",
+      "global": "Global",
+      "chave": "Configuração",
+      "de": "De",
+      "para": "Para",
+      "quem": "Quem",
+      "quando": "Quando",
+      "proxima": "Próxima página",
+      "padrao": "padrão"
+    },
+    "mfa": {
+      "titulo": "Verificação em duas etapas",
+      "cadastroIntro": "A administração exige um segundo fator. Escaneie o QR code no seu aplicativo autenticador e digite o código de 6 dígitos.",
+      "configurar": "Configurar autenticador",
+      "qrAlt": "QR code para o aplicativo autenticador",
+      "segredo": "Ou digite este segredo:",
+      "desafioIntro": "Digite o código de 6 dígitos do seu aplicativo autenticador.",
+      "codigo": "Código",
+      "verificar": "Verificar",
+      "erroCodigo": "Código incorreto ou expirado.",
+      "falha": "Não foi possível concluir. Tente novamente."
+    }
   },
   "Historico": {
     "titulo": "Histórico",

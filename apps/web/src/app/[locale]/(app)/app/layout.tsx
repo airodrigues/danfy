@@ -40,6 +40,7 @@ export default async function AppLayout({
     <Ui5Provider
       locale={locale}
       email={sessao.email}
+      isAdmin={sessao.isAdmin}
       temaInicial={tema}
       sair={sair.bind(null, locale)}
     >

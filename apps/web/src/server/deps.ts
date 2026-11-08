@@ -4,6 +4,7 @@ import { usuarioSemVinculo, type AuthAdmin } from "./account";
 import { createDb, type Db } from "./db/client";
 import { criarEnviadorResend, criarEnviadorSemEnvio, type EnviadorEmail } from "./email";
 import type { GerarDeps } from "./generation";
+import type { SupabaseMfaLike } from "./identity/mfa";
 import type { ResolverSessao } from "./identity/session";
 import { criarResolverSessao } from "./identity/session-supabase";
 import { verificarTurnstile } from "./identity/turnstile";
@@ -121,6 +122,13 @@ export async function encerrarSessao(): Promise<void> {
   if (!config) return;
   const supabase = await criarSupabaseDoRequest(config);
   await supabase.auth.signOut();
+}
+
+/** Cliente do Supabase da requisição atual, restrito ao MFA (cookies renovados na verificação). */
+export async function obterSupabaseMfa(): Promise<SupabaseMfaLike> {
+  const config = obterSupabasePublico();
+  if (!config) throw new Error("Supabase não configurado");
+  return (await criarSupabaseDoRequest(config)) as unknown as SupabaseMfaLike;
 }
 
 /** Usuário validado pelo Auth (`getUser()`), independentemente de ter organização. */

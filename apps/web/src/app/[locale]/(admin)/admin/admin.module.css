@@ -1,0 +1,136 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-4);
+  max-width: 64rem;
+}
+.titulo {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.subtitulo {
+  margin: 0 0 var(--dfy-space-2);
+  font-size: 1.05rem;
+}
+.intro,
+.mudo {
+  margin: 0;
+  color: var(--dfy-muted);
+  font-size: 0.9rem;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dfy-space-2);
+  margin-bottom: var(--dfy-space-4);
+}
+.navItem {
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  border-radius: var(--dfy-radius-s);
+  color: var(--dfy-text);
+  text-decoration: none;
+}
+.navItem[aria-current="page"] {
+  background: var(--dfy-primary-soft);
+  color: var(--dfy-primary);
+  font-weight: 600;
+}
+.numeroGrande {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+}
+.grafico {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.barraSucesso {
+  fill: var(--dfy-success);
+}
+.barraErro {
+  fill: var(--dfy-error);
+}
+.eixo {
+  stroke: var(--dfy-border);
+}
+.legenda {
+  display: flex;
+  gap: var(--dfy-space-4);
+  font-size: 0.85rem;
+  color: var(--dfy-muted);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.amostra {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline-end: var(--dfy-space-1);
+  border-radius: 2px;
+}
+.tabelaRolavel {
+  overflow-x: auto;
+}
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.tabela th,
+.tabela td {
+  text-align: start;
+  padding: var(--dfy-space-2) var(--dfy-space-3);
+  border-bottom: 1px solid var(--dfy-border);
+}
+.tabela th {
+  color: var(--dfy-muted);
+  font-weight: 600;
+}
+.num {
+  text-align: end !important;
+  font-variant-numeric: tabular-nums;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-3);
+  align-items: flex-start;
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dfy-space-1);
+  width: min(100%, 26rem);
+  font-size: 0.9rem;
+}
+.linhaBotoes {
+  display: flex;
+  gap: var(--dfy-space-2);
+  flex-wrap: wrap;
+}
+.erro {
+  margin: 0;
+  color: var(--dfy-error);
+  font-size: 0.875rem;
+}
+.ok {
+  margin: 0;
+  color: var(--dfy-success);
+  font-size: 0.875rem;
+}
+.qr {
+  width: 12rem;
+  height: 12rem;
+  background: #fff;
+  padding: var(--dfy-space-2);
+  border-radius: var(--dfy-radius-s);
+}
+.paginacao {
+  display: flex;
+  justify-content: flex-end;
+}

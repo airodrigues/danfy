@@ -310,7 +310,8 @@
       "historico": "History",
       "chaves": "API keys",
       "configuracoes": "Settings",
-      "docs": "Docs"
+      "docs": "Docs",
+      "admin": "Administration"
     },
     "perfil": "Profile",
     "sair": "Sign out",
@@ -318,6 +319,76 @@
     "menuNavegacao": "Navigation menu",
     "carregando": "Loading the signed-in area",
     "ir": "Skip to content"
+  },
+  "Admin": {
+    "titulo": "Administration",
+    "navegacao": "Administration sections",
+    "nav": { "visao": "Overview", "limites": "Limits", "auditoria": "Audit" },
+    "visao": {
+      "titulo": "Overview",
+      "pedidosAbertos": "Open requests for more quota",
+      "porDia": "Generations per day (last 30 days, Brasília time)",
+      "graficoDescricao": "Bar chart of successful and failed generations per day.",
+      "dia": "Day",
+      "sucesso": "Success",
+      "erro": "Error",
+      "errosPorCodigo": "Errors by code",
+      "codigo": "Code",
+      "total": "Total",
+      "nenhumErro": "No errors in the period.",
+      "maioresOrgs": "Top organizations this month",
+      "org": "Organization",
+      "usado": "Used",
+      "limite": "Limit",
+      "nenhumUso": "No usage this month.",
+      "tabelaDias": "Show the numbers per day"
+    },
+    "limites": {
+      "titulo": "Global limits",
+      "intro": "Default values for every organization. Each change is recorded in the audit log.",
+      "revisar": "Review changes",
+      "confirmarTitulo": "Confirm changes",
+      "confirmarTexto": "These changes apply to all users:",
+      "de": "from {de} to {para}",
+      "confirmar": "Confirm and save",
+      "cancelar": "Cancel",
+      "salvo": "Limits saved.",
+      "semMudanca": "No value was changed.",
+      "falha": "Could not save. Please try again.",
+      "erroFaixa": "Value outside the allowed range ({min} to {max}).",
+      "campos": {
+        "anon_limite_diario": "Generations per day without an account (per IP)",
+        "gratis_limite_mensal": "Generations per month on the free plan",
+        "retencao_dias": "PDF retention (days)",
+        "xml_tamanho_max": "Maximum XML size (bytes)",
+        "api_rajada_por_minuto": "Requests per minute per API key"
+      }
+    },
+    "auditoria": {
+      "titulo": "Limits audit log",
+      "vazio": "No changes recorded.",
+      "alvo": "Target",
+      "global": "Global",
+      "chave": "Setting",
+      "de": "From",
+      "para": "To",
+      "quem": "Who",
+      "quando": "When",
+      "proxima": "Next page",
+      "padrao": "default"
+    },
+    "mfa": {
+      "titulo": "Two-step verification",
+      "cadastroIntro": "Administration requires a second factor. Scan the QR code with your authenticator app and enter the 6-digit code.",
+      "configurar": "Set up authenticator",
+      "qrAlt": "QR code for the authenticator app",
+      "segredo": "Or enter this secret:",
+      "desafioIntro": "Enter the 6-digit code from your authenticator app.",
+      "codigo": "Code",
+      "verificar": "Verify",
+      "erroCodigo": "Wrong or expired code.",
+      "falha": "Could not complete. Please try again."
+    }
   },
   "Historico": {
     "titulo": "History",
