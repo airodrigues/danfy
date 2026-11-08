@@ -58,8 +58,13 @@ Você vai criar **dois projetos**, um para desenvolvimento e outro para produç�
    - Botão **Connect** no topo, aba **ORM** ou **Connection string**, opção **Transaction pooler**. Copie a string e troque `[YOUR-PASSWORD]` pela senha do banco. Ela vai em `DATABASE_URL`.
 7. Em **Authentication**, depois **URL Configuration**:
    - **Site URL:** `http://localhost:3000` (na produção, o endereço real do site).
-   - **Redirect URLs:** adicione `http://localhost:3000/auth/callback` (e, na produção, `https://SEU-DOMINIO/auth/callback`).
-8. Em **Authentication**, depois **Providers**, mantenha **Email** ativado com confirmação de e-mail. Os provedores Google e Microsoft são ativados nas seções 6 e 7.
+   - **Redirect URLs:** o app volta do login (Google, Microsoft, confirmação de e-mail e recuperação de senha) sempre por `<site>/auth/callback`. Cadastre os três ambientes:
+     - desenvolvimento: `http://localhost:3000/auth/callback`;
+     - preview da Vercel: `https://*-SEU-TIME.vercel.app/auth/callback` (curinga, para os endereços de preview);
+     - produção: `https://SEU-DOMINIO/auth/callback`.
+   - A variável `NEXT_PUBLIC_SITE_URL` de cada ambiente precisa ser o endereço desse ambiente: é com ela que os links dos e-mails de confirmação e de recuperação são montados.
+8. Em **Authentication**, depois **Providers**, mantenha **Email** ativado com **Confirm email** ligado. Os provedores Google e Microsoft são ativados nas seções 6 e 7.
+9. Em **Authentication**, **Sign In / Providers**, deixe a **proteção contra robôs (CAPTCHA) do Supabase desligada**: o Danfy valida o Turnstile no próprio servidor (seção 4) antes de chamar o Supabase, no cadastro e na recuperação de senha.
 
 Ao preencher a Vercel (seção 3), os valores do `danfy-dev` vão em **Preview** e os do `danfy-prod` vão em **Production**.
 
@@ -95,6 +100,7 @@ Atenção: o plano Hobby **proíbe uso comercial** e não registra eventos perso
 2. Menu **API Keys**, depois **Create API Key** (permissão **Sending access**). Copie a chave para `RESEND_API_KEY`.
 3. `EMAIL_FROM`: no início, use o remetente de teste do Resend, por exemplo `Danfy <onboarding@resend.dev>`. Com o domínio verificado (seção 9), troque por `Danfy <nao-responda@SEU-DOMINIO>`.
 4. `ADMIN_NOTIFY_EMAIL`: o seu e-mail, que receberá os avisos de pedidos de limite maior.
+5. E-mails de login (confirmação e recuperação de senha): o Supabase Auth envia com o próprio servidor de teste, que tem limite baixo. Configure o Resend como SMTP: no Supabase, **Authentication**, **Emails**, **SMTP Settings**, ative **Custom SMTP** com host `smtp.resend.com`, porta `465`, usuário `resend` e, como senha, a mesma chave `RESEND_API_KEY`; remetente igual ao `EMAIL_FROM`. Faça isso nos dois projetos. Esses valores ficam só no Supabase.
 
 Atenção: o remetente de teste só entrega para o e-mail dono da conta. Para clientes, é preciso **verificar o domínio** no Resend (menu **Domains**).
 
@@ -113,6 +119,7 @@ Atenção: o remetente de teste só entrega para o e-mail dono da conta. Para cl
 3. **URI de redirecionamento** (tipo Web): o endereço de callback que o Supabase mostra em **Authentication**, **Providers**, **Azure (Microsoft)**.
 4. Depois de criar, copie o **ID do aplicativo (cliente)**. Em **Certificados e segredos**, crie um **Novo segredo do cliente** e copie o **Valor** (aparece uma vez só).
 5. No Supabase, em **Authentication**, **Providers**, **Azure**, cole o ID e o segredo; em **Azure Tenant URL**, use `https://login.microsoftonline.com/common`. Ative o provedor. Não há variável no app.
+6. No app, o botão "Microsoft" usa o provedor `azure` do Supabase (é o nome que o Supabase dá ao login Microsoft). Com o tenant `common`, contas pessoais e de trabalho/escola funcionam. Em **Azure (Microsoft)** no Supabase, mantenha o e-mail como dado obrigatório: o Danfy associa a conta ao e-mail.
 
 ## 8. Sentry (erros, opcional)
 

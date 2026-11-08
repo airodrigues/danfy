@@ -1,10 +1,16 @@
-import { createClient } from "@supabase/supabase-js";
+import { headers } from "next/headers";
+import type { AuthFluxoDeps } from "./auth/fluxos";
 import { createDb, type Db } from "./db/client";
 import type { GerarDeps } from "./generation";
+import { ipDaRequisicao } from "./identity/ip";
 import type { ResolverSessao } from "./identity/session";
+import { criarResolverSessao } from "./identity/session-supabase";
 import { verificarTurnstile } from "./identity/turnstile";
 import { createRenderPool, type RenderPool } from "./render/pool";
 import { criarStorageSupabase, type PdfStorage } from "./storage";
+import { criarSupabaseAdmin } from "./supabase/admin";
+import { lerConfigSupabasePublica, type ConfigSupabasePublica } from "./supabase/config";
+import { criarSupabaseDoRequest } from "./supabase/server";
 import type { WebDanfseDeps } from "./web/danfse";
 
 // Único módulo que lê process.env. Tudo é construído sob demanda: o `next build` não tem ambiente
@@ -26,9 +32,7 @@ export function obterDb(): Db {
 
 export function obterStorage(): PdfStorage {
   return (storage ??= criarStorageSupabase(
-    createClient(exigir("NEXT_PUBLIC_SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY"), {
-      auth: { persistSession: false, autoRefreshToken: false },
-    }),
+    criarSupabaseAdmin(exigir("NEXT_PUBLIC_SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY")),
   ));
 }
 
@@ -49,12 +53,43 @@ export function obterTurnstileSiteKey(): string {
   return (process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"] ?? "").trim();
 }
 
+/** Configuração pública do Supabase (URL + chave anônima) ou `null` se ausente. */
+export function obterSupabasePublico(): ConfigSupabasePublica | null {
+  return lerConfigSupabasePublica();
+}
+
 /**
- * Placeholder: a sessão real (cookies do Supabase + organização do usuário) é implementada na Tarefa 14.
- * Até lá ninguém está logado e as rotas do site tratam todos como anônimos.
+ * Sessão real: cookies do Supabase (`getUser()` valida o JWT) + organização/perfil pelo banco.
+ * Sem configuração do Supabase, ninguém está logado (o site continua atendendo anônimos).
  */
 export function obterResolverSessao(): ResolverSessao {
-  return async () => null;
+  const config = obterSupabasePublico();
+  if (!config) return async () => null;
+  return criarResolverSessao({ supabase: () => criarSupabaseDoRequest(config), db: obterDb() });
+}
+
+/** Dependências das Server Actions de cadastro e recuperação (lançam se faltar configuração). */
+export async function obterDepsAuth(): Promise<AuthFluxoDeps> {
+  const config = obterSupabasePublico();
+  if (!config) throw new Error("Supabase não configurado");
+  const secret = exigir("TURNSTILE_SECRET_KEY");
+  const ip = ipDaRequisicao(await headers());
+  const supabase = await criarSupabaseDoRequest(config);
+  return {
+    turnstile: (token) => verificarTurnstile(token, ip, { secret, fetch }),
+    signUp: (args) => supabase.auth.signUp(args),
+    resetPasswordForEmail: (email, opts) => supabase.auth.resetPasswordForEmail(email, opts),
+    siteUrl: obterSiteUrl(),
+  };
+}
+
+/** Troca do código OAuth/confirmação por sessão (rota /auth/callback). */
+export async function trocarCodigoPorSessao(code: string): Promise<boolean> {
+  const config = obterSupabasePublico();
+  if (!config) return false;
+  const supabase = await criarSupabaseDoRequest(config);
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  return !error;
 }
 
 export function obterDepsWeb(): WebDanfseDeps {

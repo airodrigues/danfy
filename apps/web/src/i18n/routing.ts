@@ -12,6 +12,7 @@ export const routing = defineRouting({
     "/entrar": { pt: "/entrar", en: "/sign-in" },
     "/cadastro": { pt: "/cadastro", en: "/sign-up" },
     "/recuperar-senha": { pt: "/recuperar-senha", en: "/reset-password" },
+    "/recuperar-senha/nova": { pt: "/recuperar-senha/nova", en: "/reset-password/new" },
     "/docs/api": "/docs/api",
   },
 });

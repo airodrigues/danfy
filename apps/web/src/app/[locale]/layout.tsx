@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "../../i18n/routing";
 import { obterSiteUrl } from "../../server/deps";
+import { ContaCriada } from "../../ui/public/ContaCriada";
 import { parseTheme, THEME_COOKIE } from "../../ui/tokens";
 
 // Resolve "system" antes da pintura para evitar piscada.
@@ -50,7 +51,10 @@ export default async function LocaleLayout({
         {tema === "system" && <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />}
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <ContaCriada />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

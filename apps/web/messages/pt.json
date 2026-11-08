@@ -220,5 +220,68 @@
     "tentar": "Tentar de novo",
     "voltar": "Voltar para o início",
     "referencia": "Referência"
+  },
+  "Auth": {
+    "titulo": {
+      "entrar": "Entrar",
+      "cadastro": "Criar conta",
+      "recuperar": "Recuperar senha",
+      "nova": "Definir nova senha"
+    },
+    "subtitulo": {
+      "entrar": "Acesse seu histórico e suas chaves de API.",
+      "cadastro": "Grátis. Guarde seus PDFs por 90 dias e use a API.",
+      "recuperar": "Informe seu e-mail e enviaremos um link para criar uma nova senha.",
+      "nova": "Escolha uma senha com pelo menos 10 caracteres."
+    },
+    "meta": {
+      "entrar": "Entre no Danfy com e-mail, Google ou Microsoft.",
+      "cadastro": "Crie sua conta grátis no Danfy.",
+      "recuperar": "Recupere o acesso à sua conta do Danfy.",
+      "nova": "Defina uma nova senha para sua conta do Danfy."
+    },
+    "email": "E-mail",
+    "senha": "Senha",
+    "novaSenha": "Nova senha",
+    "senhaDica": "Mínimo de 10 caracteres.",
+    "acao": {
+      "entrar": "Entrar",
+      "cadastro": "Criar conta",
+      "recuperar": "Enviar link",
+      "nova": "Salvar nova senha"
+    },
+    "aguarde": "Aguarde...",
+    "google": "Continuar com Google",
+    "microsoft": "Continuar com Microsoft",
+    "ou": "ou",
+    "esqueci": "Esqueci minha senha",
+    "semConta": "Ainda não tem conta?",
+    "criarConta": "Criar conta grátis",
+    "jaTem": "Já tem conta?",
+    "entrarLink": "Entrar",
+    "voltarEntrar": "Voltar para entrar",
+    "naoConfirmado": "Seu e-mail ainda não foi confirmado.",
+    "reenviar": "Reenviar confirmação",
+    "reenviado": "Enviamos a confirmação novamente. Confira seu e-mail.",
+    "confira": {
+      "titulo": "Confira seu e-mail",
+      "texto": "Enviamos um link de confirmação para {email}. Abra-o para ativar a conta."
+    },
+    "recuperacaoEnviada": {
+      "titulo": "Confira seu e-mail",
+      "texto": "Se existir uma conta para esse e-mail, enviamos um link para criar uma nova senha."
+    },
+    "novaOk": "Senha atualizada. Entrando...",
+    "erros": {
+      "senhaCurta": "A senha precisa ter pelo menos 10 caracteres.",
+      "senhaFraca": "Escolha uma senha mais forte.",
+      "emailInvalido": "Informe um e-mail válido.",
+      "turnstile": "Não foi possível concluir a verificação anti-robô. Tente novamente.",
+      "generico": "Algo deu errado. Tente novamente em instantes.",
+      "credenciais": "E-mail ou senha inválidos.",
+      "indisponivel": "A autenticação está indisponível no momento. Tente novamente mais tarde.",
+      "callback": "Não foi possível concluir a entrada. Tente novamente.",
+      "semSessao": "O link expirou ou já foi usado. Peça um novo em Recuperar senha."
+    }
   }
 }

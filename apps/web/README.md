@@ -56,7 +56,8 @@ pnpm --filter @danfy/web db:migrate:prod   # idem, com a confirmação --prod
 
 ## Notas
 
-- Next 16 marca a convenção `middleware.ts` como obsoleta em favor de `proxy.ts`. O arquivo continua funcionando e emite um aviso no build.
+- Next 16 renomeou `middleware.ts` para `proxy.ts`. O `src/proxy.ts` encadeia o next-intl e a renovação da sessão do Supabase (`@supabase/ssr`); `/api` fica fora do matcher (só chaves de API).
+- Autenticação: cadastro e recuperação de senha são Server Actions que validam o Turnstile no servidor antes de chamar o Supabase; entrar, Google (`google`) e Microsoft (`azure`) usam o cliente do navegador (PKCE) e voltam por `/auth/callback`. Com várias memberships, a sessão usa a de dono (v1: uma organização por usuário).
 - O script inline do tema (`layout.tsx`) está sem nonce até a CSP chegar (Tarefa 21).
 
 ## Geração e corte de tempo

@@ -222,5 +222,68 @@
     "tentar": "Try again",
     "voltar": "Back to home",
     "referencia": "Reference"
+  },
+  "Auth": {
+    "titulo": {
+      "entrar": "Sign in",
+      "cadastro": "Create account",
+      "recuperar": "Reset password",
+      "nova": "Set a new password"
+    },
+    "subtitulo": {
+      "entrar": "Access your history and API keys.",
+      "cadastro": "Free. Keep your PDFs for 90 days and use the API.",
+      "recuperar": "Enter your email and we will send you a link to create a new password.",
+      "nova": "Choose a password with at least 10 characters."
+    },
+    "meta": {
+      "entrar": "Sign in to Danfy with email, Google or Microsoft.",
+      "cadastro": "Create your free Danfy account.",
+      "recuperar": "Regain access to your Danfy account.",
+      "nova": "Set a new password for your Danfy account."
+    },
+    "email": "Email",
+    "senha": "Password",
+    "novaSenha": "New password",
+    "senhaDica": "At least 10 characters.",
+    "acao": {
+      "entrar": "Sign in",
+      "cadastro": "Create account",
+      "recuperar": "Send link",
+      "nova": "Save new password"
+    },
+    "aguarde": "Please wait...",
+    "google": "Continue with Google",
+    "microsoft": "Continue with Microsoft",
+    "ou": "or",
+    "esqueci": "Forgot my password",
+    "semConta": "No account yet?",
+    "criarConta": "Create a free account",
+    "jaTem": "Already have an account?",
+    "entrarLink": "Sign in",
+    "voltarEntrar": "Back to sign in",
+    "naoConfirmado": "Your email has not been confirmed yet.",
+    "reenviar": "Resend confirmation",
+    "reenviado": "We sent the confirmation again. Check your email.",
+    "confira": {
+      "titulo": "Check your email",
+      "texto": "We sent a confirmation link to {email}. Open it to activate your account."
+    },
+    "recuperacaoEnviada": {
+      "titulo": "Check your email",
+      "texto": "If an account exists for that email, we sent a link to create a new password."
+    },
+    "novaOk": "Password updated. Signing you in...",
+    "erros": {
+      "senhaCurta": "The password must have at least 10 characters.",
+      "senhaFraca": "Choose a stronger password.",
+      "emailInvalido": "Enter a valid email address.",
+      "turnstile": "We could not complete the anti-bot verification. Please try again.",
+      "generico": "Something went wrong. Please try again shortly.",
+      "credenciais": "Invalid email or password.",
+      "indisponivel": "Authentication is unavailable right now. Please try again later.",
+      "callback": "We could not complete the sign-in. Please try again.",
+      "semSessao": "The link has expired or was already used. Request a new one under Reset password."
+    }
   }
 }
