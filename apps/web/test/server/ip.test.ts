@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { hashIp, ipDaRequisicao } from "../../src/server/identity/ip";
+
+describe("ip", () => {
+  it("hashIp determinístico, 64 hex, depende do segredo", () => {
+    const a = hashIp("1.2.3.4", "s");
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashIp("1.2.3.4", "s")).toBe(a);
+    expect(hashIp("1.2.3.4", "outro")).not.toBe(a);
+    expect(hashIp("1.2.3.5", "s")).not.toBe(a);
+  });
+
+  it("prefere x-real-ip; senão primeiro de x-forwarded-for; senão null", () => {
+    expect(ipDaRequisicao(new Headers({ "x-real-ip": "1.1.1.1", "x-forwarded-for": "2.2.2.2" }))).toBe("1.1.1.1");
+    expect(ipDaRequisicao(new Headers({ "x-forwarded-for": " 2.2.2.2 , 3.3.3.3" }))).toBe("2.2.2.2");
+    expect(ipDaRequisicao(new Headers())).toBeNull();
+  });
+});
