@@ -44,4 +44,16 @@ describe("turnstile", () => {
     }).catch((x) => x);
     expect(e2.detalhes).toEqual({ motivo: "TURNSTILE" });
   });
+
+  it("fetch que nunca resolve estoura o timeout → TURNSTILE", async () => {
+    const pendurado = vi.fn(
+      (_u: unknown, init?: RequestInit) =>
+        new Promise<Response>((_, rej) => {
+          init?.signal?.addEventListener("abort", () => rej(new Error("abortado")));
+        }),
+    ) as unknown as typeof fetch;
+    const e = await verificarTurnstile("t", null, { secret: "s", fetch: pendurado, timeoutMs: 20 }).catch((x) => x);
+    expect(e).toBeInstanceOf(DanfyError);
+    expect(e.detalhes).toEqual({ motivo: "TURNSTILE" });
+  });
 });

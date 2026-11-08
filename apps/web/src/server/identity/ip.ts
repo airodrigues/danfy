@@ -9,5 +9,6 @@ export function ipDaRequisicao(headers: Headers): string | null {
 
 /** HMAC-SHA256 hex: o IP em claro nunca é persistido. */
 export function hashIp(ip: string, segredo: string): string {
+  if (!segredo) throw new Error("hashIp: segredo vazio");
   return createHmac("sha256", segredo).update(ip).digest("hex");
 }

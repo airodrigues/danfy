@@ -79,6 +79,14 @@ describe("chaves de API", () => {
     },
   );
 
+  it("aceita esquema bearer em min�sculas e rejeita token longo demais", async () => {
+    const svc = t.comoServico();
+    const k = await criarChave(svc, { orgId: org, nome: "C", por: U });
+    await expect(autenticarChave(svc, `bearer ${k.chave}`)).resolves.toMatchObject({ apiKeyId: k.id });
+    const e = await erroDe(autenticarChave(svc, `Bearer ${k.chave}${"a".repeat(5000)}`));
+    expect((e as DanfyError).codigo).toBe("NAO_AUTENTICADO");
+  });
+
   it("revogar com orgId de outra organização não revoga", async () => {
     const svc = t.comoServico();
     const k = await criarChave(svc, { orgId: org, nome: "B", por: U });

@@ -10,6 +10,10 @@ describe("ip", () => {
     expect(hashIp("1.2.3.5", "s")).not.toBe(a);
   });
 
+  it("segredo vazio é erro de programação", () => {
+    expect(() => hashIp("1.2.3.4", "")).toThrow(Error);
+  });
+
   it("prefere x-real-ip; senÃ£o primeiro de x-forwarded-for; senÃ£o null", () => {
     expect(ipDaRequisicao(new Headers({ "x-real-ip": "1.1.1.1", "x-forwarded-for": "2.2.2.2" }))).toBe("1.1.1.1");
     expect(ipDaRequisicao(new Headers({ "x-forwarded-for": " 2.2.2.2 , 3.3.3.3" }))).toBe("2.2.2.2");

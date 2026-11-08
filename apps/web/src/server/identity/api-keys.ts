@@ -69,7 +69,7 @@ export async function autenticarChave(
   authorization: string | null,
 ): Promise<Extract<Identidade, { canal: "api" }>> {
   const nao = () => new DanfyError("NAO_AUTENTICADO");
-  const m = /^Bearer (dfy_live_[0-9A-Za-z]+)$/.exec(authorization ?? "");
+  const m = /^[Bb][Ee][Aa][Rr][Ee][Rr] (dfy_live_[0-9A-Za-z]{43})$/.exec(authorization ?? "");
   if (!m) throw nao();
   const [k] = await db
     .select({ id: apiKeys.id, orgId: apiKeys.orgId, revogadaEm: apiKeys.revogadaEm })
