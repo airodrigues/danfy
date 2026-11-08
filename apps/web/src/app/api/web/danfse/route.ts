@@ -3,7 +3,6 @@ import { obterDepsWeb } from "../../../../server/deps";
 import { handleWebDanfse } from "../../../../server/web/danfse";
 
 export const runtime = "nodejs";
-export const preferredRegion = "gru1";
 export const maxDuration = 30;
 export const dynamic = "force-dynamic";
 

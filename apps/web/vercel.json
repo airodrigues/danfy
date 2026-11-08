@@ -1,0 +1,4 @@
+{
+  "regions": ["gru1"],
+  "crons": [{ "path": "/api/cron/retencao", "schedule": "0 6 * * *" }]
+}

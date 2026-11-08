@@ -31,3 +31,35 @@ describe("e-mail", () => {
     expect(e.enviados).toEqual([{ para: "a@b.c", assunto: "s", texto: "t" }]);
   });
 });
+
+describe("e-mail: robustez", () => {
+  it("assunto sem CR/LF (injeção de cabeçalho)", async () => {
+    const fetchFalso = vi.fn(async () => new Response("{}", { status: 200 }));
+    const e = criarEnviadorResend({ apiKey: "k", from: "a@b.c", fetch: fetchFalso as never });
+    await e.enviar({ para: "x@y.z", assunto: "Linha1\r\nBcc: evil@x.y\nL3", texto: "t" });
+    const init = (fetchFalso.mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect(JSON.parse(init.body as string).subject).toBe("Linha1 Bcc: evil@x.y L3");
+  });
+
+  it("passa um AbortSignal e o tempo esgotado rejeita", async () => {
+    const fetchPendurado = vi.fn(
+      (_u: string, init: RequestInit) =>
+        new Promise<Response>((_, rej) => init.signal!.addEventListener("abort", () => rej(init.signal!.reason))),
+    );
+    const e = criarEnviadorResend({ apiKey: "k", from: "a@b.c", fetch: fetchPendurado as never, timeoutMs: 20 });
+    await expect(e.enviar({ para: "x@y.z", assunto: "s", texto: "t" })).rejects.toThrow();
+    expect(fetchPendurado.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("o padrão é 5000 ms", async () => {
+    const espiao = vi.spyOn(AbortSignal, "timeout");
+    const fetchFalso = vi.fn(async () => new Response("{}", { status: 200 }));
+    await criarEnviadorResend({ apiKey: "k", from: "a@b.c", fetch: fetchFalso as never }).enviar({
+      para: "x@y.z",
+      assunto: "s",
+      texto: "t",
+    });
+    expect(espiao).toHaveBeenCalledWith(5000);
+    espiao.mockRestore();
+  });
+});

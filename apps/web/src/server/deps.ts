@@ -69,6 +69,16 @@ export function obterAdminNotifyEmail(): string {
   return (process.env["ADMIN_NOTIFY_EMAIL"] ?? "").trim();
 }
 
+/** Segredo do cron de retenção; vazio = nenhuma chamada é autorizada. */
+export function obterCronSecret(): string {
+  return (process.env["CRON_SECRET"] ?? "").trim();
+}
+
+/** DSN do Sentry (servidor); o Sentry só é inicializado quando definido. */
+export function obterSentryDsn(): string {
+  return (process.env["SENTRY_DSN"] ?? "").trim();
+}
+
 export function obterSiteUrl(): string {
   return (process.env["NEXT_PUBLIC_SITE_URL"] ?? "").trim().replace(/\/+$/, "") || "https://danfy.com.br";
 }

@@ -11,13 +11,21 @@ export interface EnviadorEmail {
 }
 
 /** Resend via fetch. Erros não carregam o corpo da resposta nem o conteúdo da mensagem. */
-export function criarEnviadorResend(o: { apiKey: string; from: string; fetch: typeof fetch }): EnviadorEmail {
+export function criarEnviadorResend(o: {
+  apiKey: string;
+  from: string;
+  fetch: typeof fetch;
+  /** Tempo máximo da chamada (padrão 5000 ms); injetável para teste. */
+  timeoutMs?: number;
+}): EnviadorEmail {
   return {
     async enviar(m) {
       const r = await o.fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${o.apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: o.from, to: m.para, subject: m.assunto, text: m.texto }),
+        // CR/LF no assunto permitiria injetar cabeçalhos de e-mail.
+        body: JSON.stringify({ from: o.from, to: m.para, subject: m.assunto.replace(/[\r\n]+/g, " "), text: m.texto }),
+        signal: AbortSignal.timeout(o.timeoutMs ?? 5000),
       });
       if (!r.ok) throw new Error(`Resend respondeu ${r.status}`);
     },

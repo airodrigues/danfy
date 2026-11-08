@@ -3,7 +3,6 @@ import { comDeps } from "../../../../server/http/config";
 import { obterDeps } from "../../../../server/deps";
 
 export const runtime = "nodejs";
-export const preferredRegion = "gru1";
 export const maxDuration = 30;
 export const dynamic = "force-dynamic";
 
