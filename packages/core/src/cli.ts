@@ -87,7 +87,8 @@ export async function main(argv: string[], io: CliIo = IO_PADRAO): Promise<numbe
       return 1;
     }
     const codigo = e instanceof DanfyError ? e.codigo : "ERRO_INTERNO";
-    io.out(`${codigo}: ${mensagem(codigo, "pt-BR")}`);
+    const detalhes = e instanceof DanfyError ? e.detalhes : undefined;
+    io.out(`${codigo}: ${mensagem(codigo, "pt-BR", detalhes)}`);
     return 1;
   }
 }

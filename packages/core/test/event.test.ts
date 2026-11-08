@@ -115,12 +115,19 @@ describe("parseEvento (sintético)", () => {
   });
   it("XML malformado -> MALFORMADO", async () => {
     const e = await erro(parseEvento("<evento", CHAVE, ca.store, opts));
-    expect(e.detalhes.motivo).toBe("MALFORMADO");
+    expect(e.detalhes).toEqual({ motivo: "MALFORMADO", causa: "PARSE" });
     expect(e.cause).toBeInstanceOf(DanfyError);
   });
-  it("arquivo grande -> MALFORMADO", async () => {
+  it("arquivo grande -> MALFORMADO, causa ARQUIVO_GRANDE", async () => {
     const e = await erro(parseEvento(evento(E101101), CHAVE, ca.store, { ...opts, maxBytes: 10 }));
-    expect(e.detalhes.motivo).toBe("MALFORMADO");
+    expect(e.detalhes).toEqual({ motivo: "MALFORMADO", causa: "ARQUIVO_GRANDE" });
+  });
+  it("DTD -> MALFORMADO, causa DTD; UTF-8 inválido -> causa ENCODING", async () => {
+    const dtd = await erro(parseEvento('<!DOCTYPE evento [<!ENTITY x "y">]><evento/>', CHAVE, ca.store, opts));
+    expect(dtd.detalhes).toEqual({ motivo: "MALFORMADO", causa: "DTD" });
+    const bytes = new Uint8Array([0x3c, 0x61, 0x3e, 0xff, 0x3c, 0x2f, 0x61, 0x3e]);
+    const enc = await erro(parseEvento(bytes, CHAVE, ca.store, opts));
+    expect(enc.detalhes).toEqual({ motivo: "MALFORMADO", causa: "ENCODING" });
   });
   it("raiz diferente de evento -> MALFORMADO", async () => {
     const e = await erro(parseEvento('<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse"/>', CHAVE, ca.store, opts));

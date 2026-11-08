@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const modo = vi.hoisted(() => ({ erro: undefined as unknown }));
@@ -24,14 +25,15 @@ describe("render: erros inesperados antes do mapeamento", () => {
   beforeEach(() => {
     modo.erro = undefined;
   });
-  it("erro comum vira ERRO_INTERNO, com cause e sem texto original", async () => {
+  it("erro comum vira ERRO_INTERNO, com cause só { name } e sem texto original", async () => {
     const original = new Error("vazou <xml>segredo</xml>");
     modo.erro = original;
     const e = await falha();
     expect(e).toBeInstanceOf(DanfyError);
     expect(e.codigo).toBe("ERRO_INTERNO");
-    expect(e.cause).toBe(original);
+    expect(e.cause).toEqual({ name: "Error" });
     expect(e.message).not.toContain("segredo");
+    expect(inspect(e, { depth: 10 })).not.toContain("segredo");
   });
   it("DanfyError passa intacto", async () => {
     const original = new DanfyError("TIPO_NAO_SUPORTADO", { motivo: "DPS" });

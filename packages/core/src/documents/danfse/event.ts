@@ -24,6 +24,11 @@ function invalido(motivo: Motivo, extra: Record<string, unknown> = {}, cause?: u
   return new DanfyError("EVENTO_INVALIDO", { motivo, ...extra }, cause === undefined ? undefined : { cause });
 }
 
+function causaDe(e: DanfyError): string {
+  const motivo = e.detalhes.motivo;
+  return e.codigo === "XML_MALFORMADO" && typeof motivo === "string" ? motivo : e.codigo;
+}
+
 /**
  * Lê e valida um evento de NFS-e (cancelamento, inclusive deferido/por ofício, ou por substituição) e confirma que
  * se refere à nota `chaveNota`. Valida a assinatura do Sistema Nacional sobre `infEvento`; a assinatura
@@ -39,7 +44,8 @@ export async function parseEvento(
   try {
     doc = loadXml(xml, { maxBytes: opts.maxBytes });
   } catch (e) {
-    if (e instanceof DanfyError) throw invalido("MALFORMADO", {}, e);
+    // causa = código interno (ARQUIVO_GRANDE ou XML_MALFORMADO) e, se houver, o motivo (ENCODING, DTD, PARSE)
+    if (e instanceof DanfyError) throw invalido("MALFORMADO", { causa: causaDe(e) }, e);
     throw e;
   }
   const root = doc.documentElement;

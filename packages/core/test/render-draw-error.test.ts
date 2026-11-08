@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/pdf/draw.js", () => ({
@@ -11,7 +12,7 @@ import { DanfyError } from "../src/errors.js";
 import { buildNfseXml } from "./helpers/nfse-builder.js";
 
 describe("render com falha no desenho", () => {
-  it("vira ERRO_RENDERIZACAO sem o XML na mensagem, com cause", async () => {
+  it("vira ERRO_RENDERIZACAO sem o XML na mensagem, com cause só { name }", async () => {
     let capturado: unknown;
     try {
       await renderSemAssinatura({ xml: buildNfseXml() });
@@ -23,6 +24,7 @@ describe("render com falha no desenho", () => {
     expect(err.codigo).toBe("ERRO_RENDERIZACAO");
     expect(err.message).not.toContain("<");
     expect(JSON.stringify(err.detalhes)).not.toContain("conteudo-xml");
-    expect(err.cause).toBeInstanceOf(Error);
+    expect(err.cause).toEqual({ name: "Error" });
+    expect(inspect(err, { depth: 10 })).not.toContain("conteudo-xml");
   });
 });

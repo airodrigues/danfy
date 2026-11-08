@@ -52,7 +52,7 @@ describe("CLI danfy", () => {
     writeFileSync(xml, DPS);
     const r = await danfy("render", xml);
     expect(r.status).toBe(1);
-    expect(r.stdout).toBe("TIPO_NAO_SUPORTADO: O tipo de documento XML não é suportado; esperado NFS-e, DPS ou evento de NFS-e.");
+    expect(r.stdout).toBe("TIPO_NAO_SUPORTADO: Este arquivo é uma DPS; envie o XML da NFS-e autorizada.");
     expect(existsSync(join(dir, "dps.pdf"))).toBe(false);
   });
 

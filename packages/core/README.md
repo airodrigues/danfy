@@ -39,9 +39,22 @@ try {
   r.pdf; // Uint8Array com o DANFSe (1 página A4)
   r.metadados; r.situacao; r.situacaoOrigem; r.xmlSha256; r.layoutVersao; r.motorVersao; r.avisos;
 } catch (e) {
-  if (e instanceof DanfyError) console.error(`${e.codigo}: ${mensagem(e.codigo, "pt-BR")}`);
+  if (e instanceof DanfyError) console.error(`${e.codigo}: ${mensagem(e.codigo, "pt-BR", e.detalhes)}`);
 }
 ```
+
+`mensagem(codigo, locale, detalhes)` usa `detalhes.motivo` quando refina a mensagem: `TIPO_NAO_SUPORTADO` com
+`motivo: "DPS"` pede o XML da NFS-e autorizada, com `"NFE55"` diz que a NF-e modelo 55 (DANFE) ainda não é suportada,
+e nos demais casos diz que o arquivo não é uma NFS-e de Padrão Nacional.
+
+### `DanfyError` é seguro para log
+
+`DanfyError` pode ser registrado inteiro (`JSON.stringify`, `util.inspect`, `console.error(e)`): `message` vem de
+`mensagem` (texto fixo), `detalhes` só contém nomes de campo, caminhos, contagens e códigos, e `cause` é outro
+`DanfyError` ou `{ name }` — o nome da classe do erro original. Erros de bibliotecas (xmldom, xmllint-wasm,
+xml-crypto, pdf-lib...) nunca são guardados, porque suas mensagens podem conter trechos do XML
+(`test/error-privacy.test.ts`). No `EVENTO_INVALIDO` com `motivo: "MALFORMADO"`, `detalhes.causa` informa o código
+interno da carga (`ARQUIVO_GRANDE`, `ENCODING`, `DTD`, `PARSE`).
 
 Eventos aceitos (`tiposEventos_v1.01.xsd`): `e101101` (cancelamento), `e105104` (cancelamento deferido por análise
 fiscal) e `e305101` (cancelamento por ofício) → `cancelada`; `e105102` (cancelamento por substituição) →
