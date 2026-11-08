@@ -18,7 +18,9 @@ const config: NextConfig = {
   async headers() {
     const base = Object.entries(CABECALHOS_SEGURANCA).map(([key, value]) => ({ key, value }));
     return [
-      { source: "/:path*", headers: base },
+      // X-Frame-Options (e não CSP) aqui: páginas que escapam do proxy (caminhos com ponto) continuam sem moldura,
+      // sem risco de duas CSPs conflitantes com a do proxy.
+      { source: "/:path*", headers: [...base, { key: "X-Frame-Options", value: "DENY" }] },
       // Respostas de API não renderizam nada: política mínima.
       {
         source: "/api/:path*",

@@ -44,4 +44,55 @@ describe("filtrarEventoSentry", () => {
     const e = filtrarEventoSentry({ logentry: { message: "x <NFSe y", params: ["<infNFSe"] } });
     expect(JSON.stringify(e)).not.toMatch(/<NFSe|<infNFSe/);
   });
+  it("evento de captureRequestError: só cabeçalhos permitidos; sem IP, geo, cookies nem query_string", () => {
+    const e = filtrarEventoSentry({
+      request: {
+        url: "https://danfy.com.br/pt/app?q=12345678000190#x",
+        method: "GET",
+        query_string: "q=12345678000190",
+        headers: {
+          "user-agent": "ua",
+          "accept-language": "pt",
+          "content-type": "text/html",
+          "content-length": "3",
+          "x-forwarded-for": "1.2.3.4",
+          "x-real-ip": "1.2.3.4",
+          "x-vercel-forwarded-for": "1.2.3.4",
+          "x-vercel-ip-city": "Sao Paulo",
+          forwarded: "for=1.2.3.4",
+          "cf-connecting-ip": "1.2.3.4",
+          "set-cookie": "a=b",
+          "x-middleware-request-cookie": "sb=1",
+        },
+      },
+    });
+    expect(Object.keys(e.request!.headers!).sort()).toEqual(["accept-language", "content-length", "content-type", "user-agent"]);
+    expect(e.request).not.toHaveProperty("query_string");
+    expect(e.request!.url).toBe("https://danfy.com.br/pt/app");
+    expect(JSON.stringify(e)).not.toContain("1.2.3.4");
+  });
+
+  it.each(["<?xml version=\"1.0\"?>", "<ns2:NFSe>", "<ns:infNFSe", "x:evento", "<NFSE>", "<EVENTO"])(
+    "marcadores ampliados: %s",
+    (marca) => {
+      const e = filtrarEventoSentry({ extra: { a: `a ${marca} b`, ok: "ok" } });
+      expect(e.extra).toEqual({ ok: "ok" });
+    },
+  );
+
+  it("além da profundidade máxima descarta o valor (fail closed)", () => {
+    let fundo: unknown = "<NFSe>";
+    for (let i = 0; i < 12; i++) fundo = { n: fundo };
+    let fundo2: unknown = "texto-limpo";
+    for (let i = 0; i < 12; i++) fundo2 = { n: fundo2 };
+    const e = filtrarEventoSentry({ extra: { a: fundo, b: fundo2 } });
+    expect(JSON.stringify(e)).not.toContain("NFSe");
+    expect(JSON.stringify(e)).not.toContain("texto-limpo");
+  });
+
+  it("limpa contexts e tags", () => {
+    const e = filtrarEventoSentry({ contexts: { c: { xml: "<NFSe>", ok: 1 } }, tags: { t: "%PDF-1.4", u: "ok" } });
+    expect(e.contexts).toEqual({ c: { ok: 1 } });
+    expect(e.tags).toEqual({ u: "ok" });
+  });
 });

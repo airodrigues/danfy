@@ -37,6 +37,11 @@ export async function executarRetencao(
   let lotesFalhos = 0;
   let cursor: string | undefined;
 
+  // Contadores primeiro (baratos): um backlog grande de renders não pode deixá-los sem limpeza.
+  await db.delete(apiKeyRate).where(lt(apiKeyRate.minuto, new Date(agora.getTime() - DIA_MS)));
+  await db.delete(anonUsage).where(lt(anonUsage.dia, diaBrasilia(new Date(agora.getTime() - 2 * DIA_MS))));
+  await db.delete(usageMonthly).where(lt(usageMonthly.periodo, periodoMenos(agora, 13)));
+
   for (;;) {
     const lote = await db
       .select({ id: renders.id, pdfPath: renders.pdfPath })
@@ -66,10 +71,6 @@ export async function executarRetencao(
     rendersRemovidos += lote.length;
     if (lote.length < LOTE) break;
   }
-
-  await db.delete(apiKeyRate).where(lt(apiKeyRate.minuto, new Date(agora.getTime() - DIA_MS)));
-  await db.delete(anonUsage).where(lt(anonUsage.dia, diaBrasilia(new Date(agora.getTime() - 2 * DIA_MS))));
-  await db.delete(usageMonthly).where(lt(usageMonthly.periodo, periodoMenos(agora, 13)));
 
   return { pdfsRemovidos, rendersRemovidos, lotesFalhos };
 }

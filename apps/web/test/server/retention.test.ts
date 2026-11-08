@@ -110,6 +110,20 @@ describe("retenção", () => {
       (await t.db.select().from(s.usageMonthly).where(eq(s.usageMonthly.orgId, org))).map((x) => x.periodo),
     ).toEqual(["2025-10"]);
   });
+  it("limpa os contadores antes de processar o backlog de renders", async () => {
+    await t.db.execute(sql`delete from renders`);
+    await t.db.insert(s.anonUsage).values({ ipHash: "velho", dia: "2020-01-01", quantidade: 1 });
+    const storage = criarStorageMemoria();
+    await semear("o", 3, "2026-08-01T00:00:00Z", storage);
+    let anonAntesDoLote = -1;
+    const original = storage.remover.bind(storage);
+    storage.remover = async (p) => {
+      anonAntesDoLote = (await t.db.select().from(s.anonUsage).where(eq(s.anonUsage.ipHash, "velho"))).length;
+      return original(p);
+    };
+    await executarRetencao({ db: t.db, storage }, AGORA);
+    expect(anonAntesDoLote).toBe(0);
+  });
 });
 
 describe("rota cron", () => {
