@@ -150,6 +150,15 @@ describe("Conversor", () => {
     expect(screen.getByRole("link", { name: /Criar conta grátis/ })).toBeInTheDocument();
   });
 
+  it("413 sem corpo JSON vira ARQUIVO_GRANDE", async () => {
+    fetchMock.mockResolvedValue(new Response("Payload Too Large", { status: 413 }));
+    montar();
+    await escolherNota();
+    await userEvent.click(screen.getByRole("button", { name: "Gerar DANFSe" }));
+    expect(await screen.findByText("ARQUIVO_GRANDE")).toBeInTheDocument();
+    expect(screen.getByText(pt.erros.ARQUIVO_GRANDE.dica)).toBeInTheDocument();
+  });
+
   it("falha de rede vira erro tipado sem quebrar a tela", async () => {
     fetchMock.mockRejectedValue(new TypeError("fail"));
     montar();

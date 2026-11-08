@@ -1,4 +1,5 @@
 import { obterDb } from "../deps";
+import { log } from "../log";
 import { lerSettings, PADROES, type Settings } from "./index";
 
 const LIMITE_MS = 2000;
@@ -17,6 +18,8 @@ export async function lerSettingsPublicas(): Promise<Settings> {
       }),
     ]);
   } catch {
+    // Visível em produção, sem conteúdo do erro (pode conter dados de conexão).
+    log.erro("settings_fallback", { codigo: "ERRO_INTERNO", motivo: "SETTINGS_FALLBACK" });
     return { ...PADROES };
   } finally {
     clearTimeout(timer);

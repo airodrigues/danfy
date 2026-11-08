@@ -56,7 +56,8 @@ async function lerErro(res: Response): Promise<ErroUi> {
       ...(typeof detalhes["motivo"] === "string" ? { motivo: detalhes["motivo"] } : {}),
     };
   } catch {
-    return { codigo: "ERRO_INTERNO", mensagem: "" };
+    // Rejeição de corpo grande pela plataforma vem sem JSON.
+    return { codigo: res.status === 413 ? "ARQUIVO_GRANDE" : "ERRO_INTERNO", mensagem: "" };
   }
 }
 
