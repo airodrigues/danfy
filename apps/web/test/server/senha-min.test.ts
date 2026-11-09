@@ -19,4 +19,10 @@ describe("resolverSenhaMin", () => {
     expect(resolverSenhaMin({ DANFY_SENHA_MIN: "6", VERCEL_ENV: "production" })).toBe(10);
     expect(resolverSenhaMin({ DANFY_SENHA_MIN: "16", DANFY_ENV: "prod" })).toBe(16);
   });
+
+  it("homologação na Vercel (deploy de Production com DANFY_ENV=dev) aceita o mínimo menor", () => {
+    expect(resolverSenhaMin({ DANFY_SENHA_MIN: "6", VERCEL_ENV: "production", DANFY_ENV: "dev" })).toBe(6);
+    // Sem DANFY_ENV explícito, um deploy de Production da Vercel continua tratado como produção.
+    expect(resolverSenhaMin({ DANFY_SENHA_MIN: "6", VERCEL_ENV: "production" })).toBe(10);
+  });
 });
