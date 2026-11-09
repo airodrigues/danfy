@@ -19,8 +19,10 @@
   top: var(--dfy-space-2);
 }
 
+/* Telas grandes: ocupa até 110rem (≈1760px) para a lista + painel caberem sem rolagem horizontal;
+   páginas de formulário (conta, admin) têm a própria largura máxima e continuam centralizadas. */
 .conteudo {
-  max-width: 72rem;
+  max-width: 110rem;
   margin: 0 auto;
   padding: var(--dfy-space-5) var(--dfy-space-4);
 }
