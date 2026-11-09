@@ -108,11 +108,19 @@ export function gerarOpenApi(siteUrl = "https://danfy.com.br"): OpenAPIObject {
                   type: "object",
                   required: ["xml"],
                   properties: {
-                    xml: { type: "string", contentMediaType: "application/xml", description: "XML da NFS-e." },
+                    // format: binary faz as ferramentas (Scalar, Postman) tratarem o campo como arquivo.
+                    xml: {
+                      type: "string",
+                      format: "binary",
+                      contentMediaType: "application/xml",
+                      description: "Arquivo XML da NFS-e. Com curl: --form 'xml=@nota.xml'.",
+                    },
                     evento: {
                       type: "string",
+                      format: "binary",
                       contentMediaType: "application/xml",
-                      description: "XML de evento (cancelamento/substituição), opcional.",
+                      description:
+                        "Arquivo XML do evento (cancelamento/substituição), opcional. Com curl: --form 'evento=@evento.xml'.",
                     },
                     situacao,
                     canhoto,
