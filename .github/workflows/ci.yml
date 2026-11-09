@@ -49,6 +49,13 @@ jobs:
           ADMIN_NOTIFY_EMAIL: ci@ci.invalid
           CRON_SECRET: ci-falso
           NEXT_TELEMETRY_DISABLED: "1"
+      # O deploy (Vercel/standalone) só leva os arquivos rastreados: sem o xmllint.wasm, toda validação XSD falha.
+      - name: Rotas de geração levam o xmllint.wasm
+        working-directory: apps/web
+        run: |
+          for rota in api/web/danfse api/v1/danfse; do
+            node -e 'const f=require("./.next/server/app/"+process.argv[1]+"/route.js.nft.json").files; if(!f.some(x=>/xmllint\.wasm$/.test(x))){console.error("xmllint.wasm fora do pacote de "+process.argv[1]);process.exit(1)}' "$rota"
+          done
 
   # Opcional: confirma que a imagem do app (apps/web/Dockerfile) continua construindo. Não publica nada.
   imagem-docker:
