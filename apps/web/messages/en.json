@@ -196,7 +196,7 @@
     "cotasTitulo": "Quotas and limits",
     "cotasTexto": "Only successful generations count toward the account's monthly quota. Every response carries X-Danfy-Quota-Limit and X-Danfy-Quota-Remaining. When the limit is exceeded, the response is 429 LIMITE_EXCEDIDO with the Retry-After header, in seconds. There is also a per-minute burst limit per key. Every response carries X-Request-Id; quote it when contacting support.",
     "errosTitulo": "Errors",
-    "errosTexto": "Errors come as JSON in the format { codigo, mensagem, detalhes }. The message language follows the Accept-Language header.",
+    "errosTexto": "Errors come as JSON in the format '{ codigo, mensagem, detalhes }'. The message language follows the Accept-Language header.",
     "colunas": {
       "codigo": "Code",
       "http": "HTTP",

@@ -196,7 +196,7 @@
     "cotasTitulo": "Cotas e limites",
     "cotasTexto": "Só gerações com sucesso contam para a cota mensal da conta. Cada resposta traz X-Danfy-Quota-Limit e X-Danfy-Quota-Remaining. Ao exceder o limite, a resposta é 429 LIMITE_EXCEDIDO com o cabeçalho Retry-After, em segundos. Há também um limite de rajada por minuto, por chave. Toda resposta traz X-Request-Id; informe-o ao falar com o suporte.",
     "errosTitulo": "Erros",
-    "errosTexto": "Os erros vêm como JSON no formato { codigo, mensagem, detalhes }. O idioma da mensagem segue o cabeçalho Accept-Language.",
+    "errosTexto": "Os erros vêm como JSON no formato '{ codigo, mensagem, detalhes }'. O idioma da mensagem segue o cabeçalho Accept-Language.",
     "colunas": {
       "codigo": "Código",
       "http": "HTTP",
