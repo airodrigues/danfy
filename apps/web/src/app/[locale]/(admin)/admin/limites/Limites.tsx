@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../../../ui/app/ui5-init";
 import { Button } from "@ui5/webcomponents-react/Button";
 import { Input } from "@ui5/webcomponents-react/Input";
 import { useTranslations } from "next-intl";

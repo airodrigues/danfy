@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../../../ui/app/ui5-init";
 import { Table } from "@ui5/webcomponents-react/Table";
 import { TableCell } from "@ui5/webcomponents-react/TableCell";
 import { TableHeaderCell } from "@ui5/webcomponents-react/TableHeaderCell";

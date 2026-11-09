@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../../../ui/app/ui5-init";
 import { FlexibleColumnLayout } from "@ui5/webcomponents-react/FlexibleColumnLayout";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";

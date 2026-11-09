@@ -1,5 +1,6 @@
 "use client";
 
+import "./ui5-init";
 import "@ui5/webcomponents-icons/dist/menu2.js";
 import { Avatar } from "@ui5/webcomponents-react/Avatar";
 import { Button } from "@ui5/webcomponents-react/Button";
