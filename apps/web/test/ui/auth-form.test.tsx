@@ -77,6 +77,22 @@ describe("AuthForm", () => {
     expect(cadastrar).toHaveBeenCalledWith({ email: "a@exemplo.com", senha: "umasenhalonga", token: "", locale: "pt" });
   });
 
+  it("cadastro que já entra (projeto sem confirmação de e-mail) vai direto para a área logada", async () => {
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign } });
+    try {
+      const cadastrar = vi.fn(async () => ({ ok: true as const, logado: true as const }));
+      montar("cadastro", { acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });
+      const u = await preencher("a@exemplo.com", "umasenhalonga");
+      await u.click(screen.getByRole("button", { name: "Criar conta" }));
+      await waitFor(() => expect(assign).toHaveBeenCalledWith("/pt/app?conta=nova"));
+      expect(screen.queryByText(/Confira seu e-mail/)).toBeNull();
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
+  });
+
   it("cadastro com widget: o token do Turnstile segue para a ação", async () => {
     const cadastrar = vi.fn(async () => ({ ok: true as const }));
     montar("cadastro", { siteKey: "site-key", acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });

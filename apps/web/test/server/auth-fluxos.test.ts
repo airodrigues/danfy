@@ -24,6 +24,12 @@ describe("cadastrarUsuario", () => {
     expect(m.signUp).not.toHaveBeenCalled();
   });
 
+  it("sem confirmação de e-mail no projeto (o Supabase já devolve a sessão), indica que a conta entrou", async () => {
+    const m = montar();
+    m.signUp.mockResolvedValueOnce({ data: { session: { access_token: "x" } }, error: null });
+    expect(await cadastrarUsuario(base, m.deps)).toEqual({ ok: true, logado: true });
+  });
+
   it("envia idioma, redirect de confirmação e o token como captchaToken (validado pelo Supabase)", async () => {
     const m = montar();
     expect(await cadastrarUsuario(base, m.deps)).toEqual({ ok: true });

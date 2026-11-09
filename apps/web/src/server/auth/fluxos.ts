@@ -1,7 +1,8 @@
 export const SENHA_MIN = 10;
 
 export type ErroAuth = "TURNSTILE" | "SENHA_CURTA" | "SENHA_FRACA" | "EMAIL_INVALIDO" | "SEM_SESSAO" | "GENERICO";
-export type ResultadoAuth = { ok: true } | { ok: false; erro: ErroAuth };
+/** `logado`: o cadastro já criou a sessão (projeto Supabase sem "Confirm email"); a interface vai direto ao app. */
+export type ResultadoAuth = { ok: true; logado?: true } | { ok: false; erro: ErroAuth };
 
 type ErroSupabase = { code?: string } | null;
 
@@ -15,7 +16,7 @@ export interface AuthFluxoDeps {
     email: string;
     password: string;
     options: { data: { idioma: string }; emailRedirectTo: string; captchaToken: string };
-  }): Promise<{ error: ErroSupabase }>;
+  }): Promise<{ data?: { session: unknown } | null; error: ErroSupabase }>;
   resetPasswordForEmail(email: string, opts: { redirectTo: string; captchaToken: string }): Promise<{ error: ErroSupabase }>;
   updateUser(args: { password: string }): Promise<{ error: ErroSupabase }>;
   siteUrl: string;
@@ -60,7 +61,7 @@ export async function cadastrarUsuario(entrada: EntradaAuth, deps: AuthFluxoDeps
   const captchaToken = tokenDe(entrada.token);
   if (!captchaToken) return { ok: false, erro: "TURNSTILE" };
   try {
-    const { error } = await deps.signUp({
+    const { data, error } = await deps.signUp({
       email: entrada.email,
       password: entrada.senha,
       options: {
@@ -69,7 +70,8 @@ export async function cadastrarUsuario(entrada: EntradaAuth, deps: AuthFluxoDeps
         captchaToken,
       },
     });
-    return error ? { ok: false, erro: erroDe(error) } : { ok: true };
+    if (error) return { ok: false, erro: erroDe(error) };
+    return data?.session ? { ok: true, logado: true } : { ok: true };
   } catch {
     return { ok: false, erro: "GENERICO" };
   }

@@ -116,6 +116,11 @@ export function AuthForm({
         const entrada = { email: email.trim(), senha, token: tk, locale };
         const r = modo === "cadastro" ? await acoes.cadastrar(entrada) : await acoes.recuperar(entrada);
         if (!r.ok) return mostrarErro(CHAVE_ERRO[r.erro]);
+        if (modo === "cadastro" && r.logado) {
+          // Projeto sem confirmação de e-mail: a sessão já existe (cookies gravados pela ação).
+          window.location.assign(`/${locale}/app?conta=nova`);
+          return;
+        }
         setEstado(modo === "cadastro" ? { tipo: "confira", email: email.trim() } : { tipo: "recuperacaoEnviada" });
         return;
       }
