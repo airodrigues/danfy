@@ -1,4 +1,7 @@
-export const SENHA_MIN = 10;
+import { SENHA_MIN_PADRAO } from "./senha-min";
+
+/** Mínimo padrão; o efetivo vem de `deps.senhaMin` (configurável por ambiente). */
+export const SENHA_MIN = SENHA_MIN_PADRAO;
 
 export type ErroAuth = "TURNSTILE" | "SENHA_CURTA" | "SENHA_FRACA" | "EMAIL_INVALIDO" | "SEM_SESSAO" | "GENERICO";
 /** `logado`: o cadastro já criou a sessão (projeto Supabase sem "Confirm email"); a interface vai direto ao app. */
@@ -20,6 +23,8 @@ export interface AuthFluxoDeps {
   resetPasswordForEmail(email: string, opts: { redirectTo: string; captchaToken: string }): Promise<{ error: ErroSupabase }>;
   updateUser(args: { password: string }): Promise<{ error: ErroSupabase }>;
   siteUrl: string;
+  /** Mínimo de caracteres da senha neste ambiente (ver `resolverSenhaMin`). */
+  senhaMin: number;
 }
 
 export interface EntradaAuth {
@@ -44,8 +49,8 @@ function tokenDe(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
-function senhaCurta(v: unknown): boolean {
-  return typeof v !== "string" || v.length < SENHA_MIN;
+function senhaCurta(v: unknown, min: number): boolean {
+  return typeof v !== "string" || v.length < min;
 }
 
 function erroDe(error: NonNullable<ErroSupabase>): ErroAuth {
@@ -57,7 +62,7 @@ function erroDe(error: NonNullable<ErroSupabase>): ErroAuth {
 export async function cadastrarUsuario(entrada: EntradaAuth, deps: AuthFluxoDeps): Promise<ResultadoAuth> {
   const locale = entrada.locale === "en" ? "en" : "pt";
   if (!emailValido(entrada.email)) return { ok: false, erro: "EMAIL_INVALIDO" };
-  if (typeof entrada.senha !== "string" || senhaCurta(entrada.senha)) return { ok: false, erro: "SENHA_CURTA" };
+  if (typeof entrada.senha !== "string" || senhaCurta(entrada.senha, deps.senhaMin)) return { ok: false, erro: "SENHA_CURTA" };
   const captchaToken = tokenDe(entrada.token);
   if (!captchaToken) return { ok: false, erro: "TURNSTILE" };
   try {
@@ -97,7 +102,7 @@ export async function recuperarSenha(entrada: EntradaAuth, deps: AuthFluxoDeps):
 
 /** Nova senha (sessão de recuperação nos cookies): o mínimo é imposto aqui, não só no formulário. */
 export async function definirNovaSenha(entrada: { senha: unknown }, deps: AuthFluxoDeps): Promise<ResultadoAuth> {
-  if (typeof entrada.senha !== "string" || senhaCurta(entrada.senha)) return { ok: false, erro: "SENHA_CURTA" };
+  if (typeof entrada.senha !== "string" || senhaCurta(entrada.senha, deps.senhaMin)) return { ok: false, erro: "SENHA_CURTA" };
   try {
     const { error } = await deps.updateUser({ password: entrada.senha });
     if (!error) return { ok: true };

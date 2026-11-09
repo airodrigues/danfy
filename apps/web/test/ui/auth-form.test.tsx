@@ -59,6 +59,16 @@ describe("AuthForm", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
+  it("cadastro com senhaMin=6: mostra a dica dinâmica e só bloqueia abaixo de 6", async () => {
+    const cadastrar = vi.fn(async () => ({ ok: true as const }));
+    montar("cadastro", { senhaMin: 6, acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });
+    expect(screen.getByText("Mínimo de 6 caracteres.")).toBeTruthy();
+    const u = await preencher("a@exemplo.com", "12345");
+    await u.click(screen.getByRole("button", { name: "Criar conta" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/pelo menos 6 caracteres/);
+    expect(cadastrar).not.toHaveBeenCalled();
+  });
+
   it("cadastro: senha de 9 caracteres mostra erro e não chama o servidor", async () => {
     const cadastrar = vi.fn(async () => ({ ok: true as const }));
     montar("cadastro", { acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });

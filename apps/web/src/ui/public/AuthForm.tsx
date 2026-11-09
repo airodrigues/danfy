@@ -50,12 +50,15 @@ export function AuthForm({
   siteKey,
   supabase,
   acoes,
+  senhaMin = SENHA_MIN,
 }: {
   modo: ModoAuth;
   locale: "pt" | "en";
   siteKey: string;
   supabase: ConfigSupabasePublica | null;
   acoes?: AcoesAuth;
+  /** Mínimo de caracteres da senha (o servidor também impõe). */
+  senhaMin?: number;
 }) {
   const t = useTranslations("Auth");
   const [email, setEmail] = useState("");
@@ -95,7 +98,7 @@ export function AuthForm({
     setNaoConfirmado(false);
 
     if (modo !== "nova" && !emailOk(email.trim())) return mostrarErro("emailInvalido");
-    if ((modo === "cadastro" || modo === "nova") && senha.length < SENHA_MIN) return mostrarErro("senhaCurta");
+    if ((modo === "cadastro" || modo === "nova") && senha.length < senhaMin) return mostrarErro("senhaCurta");
     if (modo === "entrar" && !senha) return mostrarErro("credenciais");
 
     setPendente(true);
@@ -222,7 +225,7 @@ export function AuthForm({
   return (
     <Card>
       <h1 className={s.h1}>{t(`titulo.${modo}`)}</h1>
-      <p className={s.sub}>{t(`subtitulo.${modo}`)}</p>
+      <p className={s.sub}>{t(`subtitulo.${modo}`, { min: senhaMin })}</p>
 
       {mostrarSocial ? (
         <>
@@ -275,7 +278,7 @@ export function AuthForm({
             />
             {modo === "entrar" ? null : (
               <span id="auth-senha-dica" className={s.dica}>
-                {t("senhaDica")}
+                {t("senhaDica", { min: senhaMin })}
               </span>
             )}
           </div>
@@ -285,7 +288,7 @@ export function AuthForm({
 
         {erro ? (
           <p role="alert" className={s.erro}>
-            {t(`erros.${erro}`)}
+            {t(`erros.${erro}`, { min: senhaMin })}
           </p>
         ) : null}
         {naoConfirmado ? (

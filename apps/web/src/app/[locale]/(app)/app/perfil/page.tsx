@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { routing } from "../../../../../i18n/routing";
 import { comoUsuarioReal } from "../../../../../server/db/como-usuario";
 import { profiles } from "../../../../../server/db/schema";
-import { obterDb, temIdentidadeDeEmail } from "../../../../../server/deps";
+import { obterDb, obterSenhaMin, temIdentidadeDeEmail } from "../../../../../server/deps";
 import { exigirSessaoApp } from "../../../../../server/identity/guarda-app";
 import { parseTheme, THEME_COOKIE } from "../../../../../ui/tokens";
 import { alterarSenha, excluirMinhaConta, salvarPerfil } from "./acoes";
@@ -37,6 +37,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       inicial={{ nome: perfil?.nome ?? "", idioma: perfil?.idioma === "en" ? "en" : "pt" }}
       temaInicial={tema}
       podeAlterarSenha={podeAlterarSenha}
+      senhaMin={obterSenhaMin()}
       salvar={salvarPerfil.bind(null, locale)}
       alterarSenha={alterarSenha}
       excluir={excluirMinhaConta.bind(null, locale)}

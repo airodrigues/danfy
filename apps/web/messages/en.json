@@ -253,7 +253,7 @@
       "entrar": "Access your history and API keys.",
       "cadastro": "Free. Keep your PDFs for 90 days and use the API.",
       "recuperar": "Enter your email and we will send you a link to create a new password.",
-      "nova": "Choose a password with at least 10 characters."
+      "nova": "Choose a password with at least {min} characters."
     },
     "meta": {
       "entrar": "Sign in to Danfy with email, Google or Microsoft.",
@@ -264,7 +264,7 @@
     "email": "Email",
     "senha": "Password",
     "novaSenha": "New password",
-    "senhaDica": "At least 10 characters.",
+    "senhaDica": "At least {min} characters.",
     "acao": {
       "entrar": "Sign in",
       "cadastro": "Create account",
@@ -294,7 +294,7 @@
     },
     "novaOk": "Password updated. Signing you in...",
     "erros": {
-      "senhaCurta": "The password must have at least 10 characters.",
+      "senhaCurta": "The password must have at least {min} characters.",
       "senhaFraca": "Choose a stronger password.",
       "emailInvalido": "Enter a valid email address.",
       "turnstile": "We could not complete the anti-bot verification. Please try again.",
@@ -637,7 +637,7 @@
       "nova": "New password",
       "alterar": "Change password",
       "ok": "Password changed.",
-      "curta": "The password must have at least 10 characters.",
+      "curta": "The password must have at least {min} characters.",
       "fraca": "Choose a stronger password.",
       "falha": "Could not change the password. Sign in again and retry."
     },

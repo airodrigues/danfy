@@ -23,12 +23,14 @@ export interface PerfilProps {
   inicial: { nome: string; idioma: Idioma };
   temaInicial: Theme;
   podeAlterarSenha: boolean;
+  /** Mínimo de caracteres da senha, exibido na mensagem de senha curta. */
+  senhaMin?: number;
   salvar: (e: { nome: string; idioma: string }) => Promise<ResultadoPerfil>;
   alterarSenha: (e: { senha: string }) => Promise<ResultadoSenha>;
   excluir: (confirmacaoEmail: string) => Promise<ResultadoExclusao>;
 }
 
-export function Perfil({ email, inicial, temaInicial, podeAlterarSenha, salvar, alterarSenha, excluir }: PerfilProps) {
+export function Perfil({ email, inicial, temaInicial, podeAlterarSenha, senhaMin = 10, salvar, alterarSenha, excluir }: PerfilProps) {
   const t = useTranslations("Perfil");
   const tt = useTranslations("Theme");
   const tErro = useTranslations("errosApp");
@@ -193,7 +195,7 @@ export function Perfil({ email, inicial, temaInicial, podeAlterarSenha, salvar, 
             ) : null}
             {msgSenha && msgSenha !== "ok" ? (
               <p role="alert" className={s.erro}>
-                {t(`senha.${msgSenha}`)}
+                {t(`senha.${msgSenha}`, { min: senhaMin })}
               </p>
             ) : null}
           </form>

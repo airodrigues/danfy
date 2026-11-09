@@ -5,12 +5,19 @@ function montar(sobre: Partial<AuthFluxoDeps> = {}) {
   const signUp = vi.fn<AuthFluxoDeps["signUp"]>(async () => ({ error: null }));
   const resetPasswordForEmail = vi.fn<AuthFluxoDeps["resetPasswordForEmail"]>(async () => ({ error: null }));
   const updateUser = vi.fn<AuthFluxoDeps["updateUser"]>(async () => ({ error: null }));
-  const deps: AuthFluxoDeps = { signUp, resetPasswordForEmail, updateUser, siteUrl: "https://danfy.test", ...sobre };
+  const deps: AuthFluxoDeps = { signUp, resetPasswordForEmail, updateUser, siteUrl: "https://danfy.test", senhaMin: 10, ...sobre };
   return { deps, signUp, resetPasswordForEmail, updateUser };
 }
 
 describe("cadastrarUsuario", () => {
   const base = { email: "a@exemplo.com", senha: "umasenhalonga", token: "t", locale: "en" as const };
+
+  it("respeita deps.senhaMin (6 aceita senha de 6; 5 não)", async () => {
+    const m = montar({ senhaMin: 6 });
+    expect(await cadastrarUsuario({ ...base, senha: "12345" }, m.deps)).toEqual({ ok: false, erro: "SENHA_CURTA" });
+    expect(await cadastrarUsuario({ ...base, senha: "123456" }, m.deps)).toEqual({ ok: true });
+    expect(m.signUp).toHaveBeenCalledTimes(1);
+  });
 
   it("sem token do Turnstile não chama signUp", async () => {
     const m = montar();
@@ -96,5 +103,15 @@ describe("definirNovaSenha", () => {
   it("sem sessão de recuperação vira SEM_SESSAO", async () => {
     const m = montar({ updateUser: async () => ({ error: { code: "session_not_found" } }) });
     expect(await definirNovaSenha({ senha: "umasenhalonga" }, m.deps)).toEqual({ ok: false, erro: "SEM_SESSAO" });
+  });
+});
+
+describe("definirNovaSenha com senhaMin configurável", () => {
+  it("respeita deps.senhaMin", async () => {
+    const m = montar({ senhaMin: 6 });
+    expect(await definirNovaSenha({ senha: "12345" }, m.deps)).toEqual({ ok: false, erro: "SENHA_CURTA" });
+    expect(await definirNovaSenha({ senha: "123456" }, m.deps)).toEqual({ ok: true });
+    const dez = montar({ senhaMin: 10 });
+    expect(await definirNovaSenha({ senha: "123456789" }, dez.deps)).toEqual({ ok: false, erro: "SENHA_CURTA" });
   });
 });
