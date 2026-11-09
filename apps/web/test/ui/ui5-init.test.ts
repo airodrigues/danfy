@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(__dirname, "../../src");
-const ISENTOS = new Set(["ui/app/ui5-init.ts", "ui/app/ui5-config.ts"]);
+const ISENTOS = new Set(["ui/app/ui5-init.ts", "ui/app/ui5-config.ts", "ui/app/ui5-idioma.ts"]);
 
 function arquivos(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {

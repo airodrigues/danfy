@@ -6,3 +6,4 @@
 import "./ui5-config";
 import "@ui5/webcomponents-react/dist/Assets.js";
 import "@ui5/webcomponents-icons/dist/Assets.js";
+import "./ui5-idioma";
