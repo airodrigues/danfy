@@ -28,7 +28,8 @@
     "api": "API",
     "faq": "FAQ",
     "entrar": "Sign in",
-    "criarConta": "Create free account"
+    "criarConta": "Create free account",
+    "minhaConta": "My account"
   },
   "Dropzone": {
     "erroTipo": "Upload an XML file (.xml).",

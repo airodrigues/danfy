@@ -48,6 +48,16 @@ describe("AppShell", () => {
     expect(links).toEqual(["/pt/app", "/pt/app/chaves", "/pt/app/configuracoes", "/pt/docs/api"]);
   });
 
+  it("Docs abre em outra aba; os demais itens ficam na mesma", async () => {
+    caminho = "/pt/app";
+    montar();
+    const nav = await screen.findByRole("navigation", { name: pt.Shell.navegacao });
+    const porHref = Object.fromEntries(Array.from(nav.querySelectorAll("a")).map((a) => [a.getAttribute("href"), a]));
+    expect(porHref["/pt/docs/api"]?.getAttribute("target")).toBe("_blank");
+    expect(porHref["/pt/docs/api"]?.getAttribute("rel")).toContain("noopener");
+    expect(porHref["/pt/app"]?.hasAttribute("target")).toBe(false);
+  });
+
   it("só administradores veem o item Administração", async () => {
     caminho = "/pt/app";
     montar("pt", true);

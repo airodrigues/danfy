@@ -158,7 +158,10 @@ describe("Histórico", () => {
     expect(within(painel).getByText("ID da requisição: req-detalhe-1")).toBeInTheDocument();
     expect(within(painel).getByText(/Assinatura válida/)).toBeInTheDocument();
     expect(within(painel).getByTestId("preview")).toHaveAttribute("data-fonte", `/api/web/pdf/${ID1}`);
-    expect(within(painel).getByRole("link", { name: /Baixar PDF/ })).toHaveAttribute("href", `/api/web/pdf/${ID1}`);
+    const baixar = within(painel).getByRole("link", { name: /Baixar PDF/ });
+    expect(baixar).toHaveAttribute("href", `/api/web/pdf/${ID1}`);
+    // O PDF abre em outra aba (o visualizador do navegador permite salvar); a área logada fica onde estava.
+    expect(baixar).toHaveAttribute("target", "_blank");
     expect(within(painel).getByRole("link", { name: pt.Historico.painel.expandir })).toHaveAttribute(
       "href",
       `/app/geracoes/${ID1}`,

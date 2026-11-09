@@ -28,7 +28,8 @@
     "api": "API",
     "faq": "Perguntas frequentes",
     "entrar": "Entrar",
-    "criarConta": "Criar conta grátis"
+    "criarConta": "Criar conta grátis",
+    "minhaConta": "Minha conta"
   },
   "Dropzone": {
     "erroTipo": "Envie um arquivo XML (.xml).",
