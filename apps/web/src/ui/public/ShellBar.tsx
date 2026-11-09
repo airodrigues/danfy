@@ -17,7 +17,8 @@ const ANCORAS = [
   ["faq", "faq"],
 ] as const;
 
-export function ShellBar({ temaInicial = "system" }: { temaInicial?: Theme }) {
+/** `logado`: indício de sessão (cookie do Supabase), só para a interface — nenhuma decisão de acesso usa isso. */
+export function ShellBar({ temaInicial = "system", logado = false }: { temaInicial?: Theme; logado?: boolean }) {
   const t = useTranslations("Shell");
   const tt = useTranslations("Theme");
   const [aberto, setAberto] = useState(false);
@@ -68,10 +69,16 @@ export function ShellBar({ temaInicial = "system" }: { temaInicial?: Theme }) {
               label={tt("label")}
               names={{ light: tt("light"), dark: tt("dark"), system: tt("system") }}
             />
-            <ButtonLink href="/entrar" variante="secundario">
-              {t("entrar")}
-            </ButtonLink>
-            <ButtonLink href="/cadastro">{t("criarConta")}</ButtonLink>
+            {logado ? (
+              <ButtonLink href="/app">{t("minhaConta")}</ButtonLink>
+            ) : (
+              <>
+                <ButtonLink href="/entrar" variante="secundario">
+                  {t("entrar")}
+                </ButtonLink>
+                <ButtonLink href="/cadastro">{t("criarConta")}</ButtonLink>
+              </>
+            )}
           </div>
         </nav>
       </div>

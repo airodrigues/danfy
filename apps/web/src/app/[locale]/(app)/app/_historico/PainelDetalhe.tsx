@@ -75,7 +75,7 @@ export function DetalheConteudo({ detalhe }: { detalhe: DetalheRender }) {
         <>
           <PdfPreview key={detalhe.id} fonte={urlPdf(detalhe.id)} titulo={t("painel.previa", { numero })} />
           <div className={s.acoesDetalhe}>
-            <ButtonAnchor href={urlPdf(detalhe.id)} download>
+            <ButtonAnchor href={urlPdf(detalhe.id)} target="_blank" rel="noopener">
               <Download size={16} aria-hidden="true" /> {t("painel.baixar")}
             </ButtonAnchor>
           </div>

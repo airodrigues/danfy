@@ -10,7 +10,7 @@ import { MenuSeparator } from "@ui5/webcomponents-react/MenuSeparator";
 import { ShellBar } from "@ui5/webcomponents-react/ShellBar";
 import { ShellBarBranding } from "@ui5/webcomponents-react/ShellBarBranding";
 import { ShellBarSpacer } from "@ui5/webcomponents-react/ShellBarSpacer";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { Link, usePathname, useRouter } from "../../i18n/navigation";
 import { LocaleSwitch } from "../public/LocaleSwitch";
@@ -22,7 +22,8 @@ const ITENS_BASE = [
   { chave: "historico", href: "/app" },
   { chave: "chaves", href: "/app/chaves" },
   { chave: "configuracoes", href: "/app/configuracoes" },
-  { chave: "docs", href: "/docs/api" },
+  // Documentação abre em outra aba: a área logada continua aberta onde estava.
+  { chave: "docs", href: "/docs/api", novaAba: true },
 ] as const;
 
 const ITEM_ADMIN = { chave: "admin", href: "/admin" } as const;
@@ -56,6 +57,7 @@ export function AppShell({ email, sair, temaInicial, isAdmin = false, children }
   const tt = useTranslations("Theme");
   const pathname = usePathname();
   const router = useRouter();
+  const locale = useLocale();
   const ITENS: readonly Item[] = isAdmin ? [...ITENS_BASE, ITEM_ADMIN] : ITENS_BASE;
 
   const botaoMenu = useRef<HTMLElement | null>(null);
@@ -92,6 +94,7 @@ export function AppShell({ email, sair, temaInicial, isAdmin = false, children }
                 href={item.href}
                 className={s.item}
                 aria-current={ativo(pathname, item) ? "page" : undefined}
+                {...("novaAba" in item && item.novaAba ? { target: "_blank", rel: "noopener" } : {})}
               >
                 {t(`nav.${item.chave}`)}
               </Link>
@@ -120,11 +123,18 @@ export function AppShell({ email, sair, temaInicial, isAdmin = false, children }
         onClose={() => setMenuNav(false)}
         onItemClick={(e) => {
           const href = e.detail.item.dataset.href;
-          if (href) router.push(href as never);
+          if (!href) return;
+          if (e.detail.item.dataset.novaAba === "true") window.open(`/${locale}${href}`, "_blank", "noopener");
+          else router.push(href as never);
         }}
       >
         {ITENS.map((item) => (
-          <MenuItem key={item.chave} text={t(`nav.${item.chave}`)} data-href={item.href} />
+          <MenuItem
+            key={item.chave}
+            text={t(`nav.${item.chave}`)}
+            data-href={item.href}
+            data-nova-aba={"novaAba" in item && item.novaAba ? "true" : undefined}
+          />
         ))}
       </Menu>
 
