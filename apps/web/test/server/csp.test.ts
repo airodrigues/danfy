@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CABECALHOS_SEGURANCA, montarCsp } from "../../src/server/csp";
+import { CABECALHOS_SEGURANCA, lerEnvCsp, montarCsp } from "../../src/server/csp";
 
 const env = { supabaseUrl: "https://abc.supabase.co/" };
 const diretiva = (csp: string, nome: string) =>
@@ -34,6 +34,13 @@ describe("montarCsp", () => {
 
   it("não usa unsafe-* em scripts", () => {
     expect(diretiva(csp, "script-src")).not.toMatch(/unsafe/);
+  });
+
+  it("desenvolvimento libera 'unsafe-eval' (o Next em dev avalia módulos com eval); produção não", () => {
+    expect(diretiva(montarCsp("n", { ...env, dev: true }), "script-src")).toContain("'unsafe-eval'");
+    expect(diretiva(montarCsp("n", { ...env, dev: false }), "script-src")).not.toContain("unsafe");
+    expect(lerEnvCsp({ NODE_ENV: "development" }).dev).toBe(true);
+    expect(lerEnvCsp({ NODE_ENV: "production" }).dev).toBeFalsy();
   });
 
   it("acrescenta o host do Sentry só quando há DSN válido", () => {
