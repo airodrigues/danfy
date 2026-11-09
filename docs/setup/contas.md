@@ -92,6 +92,8 @@ Atenção: no plano Free o Supabase **pausa o projeto após 7 dias sem uso** e n
 5. Em **Settings**, depois **Functions**, confira que a região é **São Paulo (gru1)**.
 6. Em **Analytics**, clique em **Enable**.
 
+**Homologação e produção.** O projeto `danfy` (`https://danfy.vercel.app`) é a **homologação**: todas as variáveis apontam para o `danfy-dev` e `DANFY_ENV=dev` (isso também permite `DANFY_SENHA_MIN` abaixo de 10 ali). A **produção** será um segundo projeto na Vercel, importando o mesmo repositório, com o domínio próprio, as variáveis do `danfy-prod` e `DANFY_ENV=prod`. Sem `DANFY_ENV=dev`, um deploy de Production da Vercel é tratado como produção.
+
 Atenção: o plano Hobby **proíbe uso comercial** e não registra eventos personalizados do Analytics. Antes de abrir para clientes, mude para o **Pro** (US$ 20/mês).
 
 ## 4. Cloudflare Turnstile (proteção contra robôs)
