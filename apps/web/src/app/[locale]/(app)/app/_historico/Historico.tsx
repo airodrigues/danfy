@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../../../ui/app/ui5-init";
 import { FlexibleColumnLayout } from "@ui5/webcomponents-react/FlexibleColumnLayout";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -166,12 +167,16 @@ export function Historico({
           startColumn={lista}
           midColumn={
             selecionada ? (
-              <PainelDetalhe
-                key={selecionada.id}
-                linha={selecionada}
-                carregar={carregarDetalhe}
-                onFechar={() => setSelecionadoId(null)}
-              />
+              // O FlexibleColumnLayout repassa `slot="midColumn"` ao elemento raiz recebido; um componente
+              // React não o encaminha ao DOM, e a coluna ficaria vazia. O <div> recebe o slot.
+              <div className={s.detalheColuna}>
+                <PainelDetalhe
+                  key={selecionada.id}
+                  linha={selecionada}
+                  carregar={carregarDetalhe}
+                  onFechar={() => setSelecionadoId(null)}
+                />
+              </div>
             ) : undefined
           }
         />

@@ -150,6 +150,8 @@ describe("Histórico", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Abrir geração 1234" }));
     const painel = await screen.findByRole("complementary", { name: pt.Historico.painel.rotulo });
     expect(within(painel).getByRole("heading", { name: "NFS-e nº 1234" })).toBeInTheDocument();
+    // O painel só aparece no navegador se estiver dentro de um elemento com slot="midColumn" (filho direto do FCL).
+    expect(painel.closest('[slot="midColumn"]')?.parentElement?.tagName.toLowerCase()).toBe("ui5-flexible-column-layout");
     expect(carregarDetalhe).toHaveBeenCalledWith(ID1);
     expect(await within(painel).findByText("Prestador Exemplo Ltda")).toBeInTheDocument();
     expect(within(painel).getByText("35503080000000012")).toBeInTheDocument();

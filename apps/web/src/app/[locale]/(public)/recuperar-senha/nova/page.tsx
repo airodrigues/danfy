@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cadastrar, novaSenha, recuperar } from "../../../../../server/auth/acoes";
-import { obterSupabasePublico, obterTurnstileSiteKey } from "../../../../../server/deps";
+import { obterSenhaMin, obterSupabasePublico, obterTurnstileSiteKey } from "../../../../../server/deps";
 import { AuthForm } from "../../../../../ui/public/AuthForm";
 import s from "../../../../../ui/public/auth.module.css";
 
@@ -24,6 +24,7 @@ export default async function Page({ params }: Props) {
         locale={locale}
         siteKey={obterTurnstileSiteKey()}
         supabase={obterSupabasePublico()}
+        senhaMin={obterSenhaMin()}
         acoes={{ cadastrar, recuperar, novaSenha }}
       />
     </div>

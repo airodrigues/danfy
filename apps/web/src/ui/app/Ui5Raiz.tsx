@@ -1,9 +1,7 @@
 "use client";
 
 // A configuração do UI5 precisa vir antes de qualquer componente (a ordem dos imports importa).
-import "./ui5-config";
-import "@ui5/webcomponents-react/dist/Assets.js";
-import "@ui5/webcomponents-icons/dist/Assets.js";
+import "./ui5-init";
 import { setLanguage } from "@ui5/webcomponents-base/dist/config/Language.js";
 import { setTheme } from "@ui5/webcomponents-base/dist/config/Theme.js";
 import { ThemeProvider } from "@ui5/webcomponents-react/ThemeProvider";

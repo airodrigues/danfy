@@ -1,5 +1,6 @@
 import type { TipoOtp } from "./auth/callback";
 import type { AuthFluxoDeps } from "./auth/fluxos";
+import { resolverSenhaMin } from "./auth/senha-min";
 import { usuarioSemVinculo, type AuthAdmin } from "./account";
 import { createDb, type Db } from "./db/client";
 import { criarEnviadorResend, criarEnviadorSemEnvio, type EnviadorEmail } from "./email";
@@ -114,7 +115,13 @@ export async function obterDepsAuth(): Promise<AuthFluxoDeps> {
     resetPasswordForEmail: (email, opts) => supabase.auth.resetPasswordForEmail(email, opts),
     updateUser: (args) => supabase.auth.updateUser(args),
     siteUrl: obterSiteUrl(),
+    senhaMin: obterSenhaMin(),
   };
+}
+
+/** Mínimo de caracteres da senha (DANFY_SENHA_MIN; produção nunca abaixo de 10). */
+export function obterSenhaMin(): number {
+  return resolverSenhaMin(process.env);
 }
 
 /** Link de e-mail (confirmação, recuperação): cria a sessão por token_hash, sem depender do code verifier. */

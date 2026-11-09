@@ -3,6 +3,8 @@
   flex-direction: column;
   gap: var(--dfy-space-4);
   max-width: 48rem;
+  width: 100%;
+  margin-inline: auto;
 }
 .titulo {
   margin: 0;

@@ -41,7 +41,7 @@ export async function salvarPerfil(
   return { ok: true };
 }
 
-/** Só para identidades de e-mail; o mínimo de 10 caracteres é imposto por `definirNovaSenha`. */
+/** Só para identidades de e-mail; o mínimo de caracteres da senha (DANFY_SENHA_MIN) é imposto por `definirNovaSenha`. */
 export async function alterarSenha(entrada: { senha: string }): Promise<ResultadoSenha> {
   const sessao = await obterResolverSessao()();
   if (!sessao) return { ok: false, erro: "PROIBIDO" };

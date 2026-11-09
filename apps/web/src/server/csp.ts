@@ -1,6 +1,8 @@
 export interface EnvCsp {
   supabaseUrl: string;
   sentryDsn?: string;
+  /** Só em `next dev`: o webpack de desenvolvimento avalia módulos com eval. Nunca em produção. */
+  dev?: boolean;
 }
 
 /** Origem (`https://host`) de uma URL, ou `undefined` se inválida/vazia. */
@@ -27,7 +29,7 @@ export function montarCsp(nonce: string, env: EnvCsp): string {
   );
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${env.dev ? " 'unsafe-eval'" : ""} ${TURNSTILE}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "worker-src 'self' blob:",
@@ -50,10 +52,11 @@ export const CABECALHOS_SEGURANCA: Record<string, string> = {
  * Lê só variáveis públicas (as mesmas que o navegador recebe), para o proxy não importar `deps.ts`.
  * O host do Sentry vem do DSN público: é o navegador que envia eventos.
  */
-export function lerEnvCsp(): EnvCsp {
-  const sentryDsn = (process.env["NEXT_PUBLIC_SENTRY_DSN"] ?? "").trim();
+export function lerEnvCsp(env: Record<string, string | undefined> = process.env): EnvCsp {
+  const sentryDsn = (env["NEXT_PUBLIC_SENTRY_DSN"] ?? "").trim();
   return {
-    supabaseUrl: (process.env["NEXT_PUBLIC_SUPABASE_URL"] ?? "").trim(),
+    supabaseUrl: (env["NEXT_PUBLIC_SUPABASE_URL"] ?? "").trim(),
     ...(sentryDsn ? { sentryDsn } : {}),
+    ...(env["NODE_ENV"] === "development" ? { dev: true } : {}),
   };
 }

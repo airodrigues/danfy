@@ -59,6 +59,16 @@ describe("AuthForm", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
+  it("cadastro com senhaMin=6: mostra a dica dinâmica e só bloqueia abaixo de 6", async () => {
+    const cadastrar = vi.fn(async () => ({ ok: true as const }));
+    montar("cadastro", { senhaMin: 6, acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });
+    expect(screen.getByText("Mínimo de 6 caracteres.")).toBeTruthy();
+    const u = await preencher("a@exemplo.com", "12345");
+    await u.click(screen.getByRole("button", { name: "Criar conta" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/pelo menos 6 caracteres/);
+    expect(cadastrar).not.toHaveBeenCalled();
+  });
+
   it("cadastro: senha de 9 caracteres mostra erro e não chama o servidor", async () => {
     const cadastrar = vi.fn(async () => ({ ok: true as const }));
     montar("cadastro", { acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });
@@ -75,6 +85,22 @@ describe("AuthForm", () => {
     await u.click(screen.getByRole("button", { name: "Criar conta" }));
     expect(await screen.findByText(/Confira seu e-mail/)).toBeTruthy();
     expect(cadastrar).toHaveBeenCalledWith({ email: "a@exemplo.com", senha: "umasenhalonga", token: "", locale: "pt" });
+  });
+
+  it("cadastro que já entra (projeto sem confirmação de e-mail) vai direto para a área logada", async () => {
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...original, assign } });
+    try {
+      const cadastrar = vi.fn(async () => ({ ok: true as const, logado: true as const }));
+      montar("cadastro", { acoes: { cadastrar, recuperar: vi.fn(), novaSenha: vi.fn() } });
+      const u = await preencher("a@exemplo.com", "umasenhalonga");
+      await u.click(screen.getByRole("button", { name: "Criar conta" }));
+      await waitFor(() => expect(assign).toHaveBeenCalledWith("/pt/app?conta=nova"));
+      expect(screen.queryByText(/Confira seu e-mail/)).toBeNull();
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
   });
 
   it("cadastro com widget: o token do Turnstile segue para a ação", async () => {

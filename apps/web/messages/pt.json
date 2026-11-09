@@ -196,7 +196,7 @@
     "cotasTitulo": "Cotas e limites",
     "cotasTexto": "Só gerações com sucesso contam para a cota mensal da conta. Cada resposta traz X-Danfy-Quota-Limit e X-Danfy-Quota-Remaining. Ao exceder o limite, a resposta é 429 LIMITE_EXCEDIDO com o cabeçalho Retry-After, em segundos. Há também um limite de rajada por minuto, por chave. Toda resposta traz X-Request-Id; informe-o ao falar com o suporte.",
     "errosTitulo": "Erros",
-    "errosTexto": "Os erros vêm como JSON no formato { codigo, mensagem, detalhes }. O idioma da mensagem segue o cabeçalho Accept-Language.",
+    "errosTexto": "Os erros vêm como JSON no formato '{ codigo, mensagem, detalhes }'. O idioma da mensagem segue o cabeçalho Accept-Language.",
     "colunas": {
       "codigo": "Código",
       "http": "HTTP",
@@ -253,7 +253,7 @@
       "entrar": "Acesse seu histórico e suas chaves de API.",
       "cadastro": "Grátis. Guarde seus PDFs por 90 dias e use a API.",
       "recuperar": "Informe seu e-mail e enviaremos um link para criar uma nova senha.",
-      "nova": "Escolha uma senha com pelo menos 10 caracteres."
+      "nova": "Escolha uma senha com pelo menos {min} caracteres."
     },
     "meta": {
       "entrar": "Entre no Danfy com e-mail, Google ou Microsoft.",
@@ -264,7 +264,7 @@
     "email": "E-mail",
     "senha": "Senha",
     "novaSenha": "Nova senha",
-    "senhaDica": "Mínimo de 10 caracteres.",
+    "senhaDica": "Mínimo de {min} caracteres.",
     "acao": {
       "entrar": "Entrar",
       "cadastro": "Criar conta",
@@ -294,7 +294,7 @@
     },
     "novaOk": "Senha atualizada. Entrando...",
     "erros": {
-      "senhaCurta": "A senha precisa ter pelo menos 10 caracteres.",
+      "senhaCurta": "A senha precisa ter pelo menos {min} caracteres.",
       "senhaFraca": "Escolha uma senha mais forte.",
       "emailInvalido": "Informe um e-mail válido.",
       "turnstile": "Não foi possível concluir a verificação anti-robô. Tente novamente.",
@@ -637,7 +637,7 @@
       "nova": "Nova senha",
       "alterar": "Alterar senha",
       "ok": "Senha alterada.",
-      "curta": "A senha precisa ter pelo menos 10 caracteres.",
+      "curta": "A senha precisa ter pelo menos {min} caracteres.",
       "fraca": "Escolha uma senha mais forte.",
       "falha": "Não foi possível alterar a senha. Entre novamente e tente de novo."
     },

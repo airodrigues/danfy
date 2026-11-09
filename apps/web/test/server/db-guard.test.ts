@@ -12,6 +12,11 @@ describe("ehProducao", () => {
     expect(ehProducao({ DANFY_PROD_DB_REF: "prodref" }, URL_PROD)).toBe(true);
     expect(ehProducao({ DANFY_PROD_DB_REF: "prodref" }, URL_DEV)).toBe(false);
   });
+  it("pooler do Supabase: o ref vem no usuário (postgres.<ref>), não no host", () => {
+    const pooler = (ref: string) => `postgresql://postgres.${ref}:x@aws-0-sa-east-1.pooler.supabase.com:6543/postgres`;
+    expect(ehProducao({ DANFY_PROD_DB_REF: "prodref" }, pooler("prodref"))).toBe(true);
+    expect(ehProducao({ DANFY_PROD_DB_REF: "prodref" }, pooler("devref"))).toBe(false);
+  });
   it("sem sinais, não é produção", () => {
     expect(ehProducao({}, URL_DEV)).toBe(false);
     expect(ehProducao({ DANFY_ENV: "dev" }, URL_DEV)).toBe(false);
