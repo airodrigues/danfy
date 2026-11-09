@@ -136,6 +136,25 @@ describe("lerEntrada", () => {
     expect(e2.detalhes.motivo).toBe("ENTRADA");
   });
 
+  it("evento vazio (campo marcado sem arquivo, como no Postman) é tratado como ausente", async () => {
+    for (const vazio of [new Blob([]), ""] as const) {
+      const fd = new FormData();
+      fd.set("xml", new Blob(["<NFSe/>"]), "a.xml");
+      if (typeof vazio === "string") fd.set("evento", vazio);
+      else fd.set("evento", vazio, "");
+      const r = await lerEntrada(new Request("http://x/api", { method: "POST", body: fd }), MAX);
+      expect(r.eventoXml).toBeUndefined();
+    }
+  });
+
+  it("xml vazio é ENTRADA (não PARSE)", async () => {
+    const fd = new FormData();
+    fd.set("xml", new Blob([]), "");
+    const e = await erroDe(lerEntrada(new Request("http://x/api", { method: "POST", body: fd }), MAX));
+    expect(e.codigo).toBe("XML_MALFORMADO");
+    expect(e.detalhes.motivo).toBe("ENTRADA");
+  });
+
   it("campo xml enviado como texto não quebra", async () => {
     const fd = new FormData();
     fd.set("xml", "<NFSe/>");

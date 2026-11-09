@@ -99,10 +99,15 @@ export async function lerEntrada(req: Request, maxBytes: number): Promise<Entrad
     }
     const o = opcoes(bruto);
     const xml = await bytesDoCampo(campoXml, maxBytes);
+    if (xml.byteLength === 0) throw entradaInvalida();
     const evento = fd.get("evento");
     const token = fd.get("cf-turnstile-response");
     const out: Entrada = { xml, ...o };
-    if (evento !== null) out.eventoXml = await bytesDoCampo(evento, maxBytes);
+    // Campo marcado sem arquivo (ex.: Postman) chega vazio: equivale a não enviar o evento.
+    if (evento !== null) {
+      const bytes = await bytesDoCampo(evento, maxBytes);
+      if (bytes.byteLength > 0) out.eventoXml = bytes;
+    }
     if (typeof token === "string" && token !== "") out.turnstileToken = token;
     return out;
   }
