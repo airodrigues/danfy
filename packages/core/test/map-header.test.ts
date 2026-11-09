@@ -90,9 +90,13 @@ describe("identificação", () => {
   it("nNFSe, nDPS e série", () => {
     expect(map()).toMatchObject({ nNFSe: "123", nDPS: "45", serie: "1" });
   });
-  it('qrUrl === "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=" + chave', () => {
-    const m = map();
+  it('qrUrl em produção (tpAmb 1) === "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=" + chave', () => {
+    const m = map({ tpAmb: "1" });
     expect(m.qrUrl).toBe("https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=" + m.chaveAcesso);
+  });
+  it("qrUrl em produção restrita (tpAmb 2) aponta para a consulta pública da produção restrita", () => {
+    const m = map({ tpAmb: "2" });
+    expect(m.qrUrl).toBe("https://www.producaorestrita.nfse.gov.br/ConsultaPublica/?tpc=1&chave=" + m.chaveAcesso);
   });
   it('canhotNumChave = "nNFSe / chave"', () => {
     expect(map().canhotNumChave).toBe(`123 / ${NFSE_DEFAULTS.chave}`);

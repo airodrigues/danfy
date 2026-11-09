@@ -282,7 +282,7 @@ O desenhista é genérico. Uma nova NT significa nova especificação, não novo
   - PIS e COFINS são exibidos como 0,00.
 - **Nota 12:** campo sem informação no XML é exibido como "-".
 - **Chave de acesso:** `id` sem o prefixo "NFS", em um único bloco de 50 dígitos.
-- **QR Code:** `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>`, com no mínimo 1,52 × 1,52 cm, em X 17,48 cm e Y 1,67 cm, e o texto complementar em 3 linhas de 6pt.
+- **QR Code:** `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>` (produção restrita, `tpAmb = 2`: `https://www.producaorestrita.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>`, onde essas notas existem; a NT-008 só cita o de produção), com no mínimo 1,52 × 1,52 cm, em X 17,48 cm e Y 1,67 cm, e o texto complementar em 3 linhas de 6pt.
 - **Tipografia** (item 2.4), sempre Arimo em preto K100:
 
   | Elemento | Tamanho | Estilo |

@@ -5,7 +5,13 @@ import { fmtDate, fmtDateTime, truncate } from "../../format/text.js";
 import { type DanfseModel, LIMITES } from "./model.js";
 import { type Ctx, descricao, first, t, txt } from "./map-util.js";
 
+/** Consulta pública de produção (NT-008 v1.02, item 2.4.3). */
 export const QR_URL_BASE = "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=";
+/**
+ * Consulta pública da produção restrita (tpAmb = 2). A NT-008 só cita o endereço de produção, mas uma NFS-e de
+ * produção restrita só existe no portal da produção restrita: apontar o QR para a produção dá "não encontrada".
+ */
+export const QR_URL_BASE_PRODUCAO_RESTRITA = "https://www.producaorestrita.nfse.gov.br/ConsultaPublica/?tpc=1&chave=";
 
 export type HeaderSlice = Pick<
   DanfseModel,
@@ -36,7 +42,7 @@ export function mapHeader({ nfse, dps }: Ctx): HeaderSlice {
     ambGer: descricao("ambGer", t(nfse, "ambGer"), Infinity),
     tpAmb: descricao("tpAmb", tpAmb, Infinity),
     homologacao: tpAmb === "2",
-    qrUrl: QR_URL_BASE + chave,
+    qrUrl: (tpAmb === "2" ? QR_URL_BASE_PRODUCAO_RESTRITA : QR_URL_BASE) + chave,
     chaveAcesso: truncate(chave, LIMITES.chaveAcesso),
     nNFSe,
     dCompet: fmtDate(t(dps, "dCompet")),
