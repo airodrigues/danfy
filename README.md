@@ -1,4 +1,4 @@
-# Danfy
+# ![Danfy](./.github/capa.jpg)
 
 Recebeu uma nota fiscal de serviço em XML e precisa de uma versão para leitura ou impressão? O Danfy transforma o XML da NFS-e Nacional em um DANFSe em PDF.
 
