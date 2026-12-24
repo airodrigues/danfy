@@ -1,5 +1,9 @@
 # ![Danfy](./.github/capa.jpg)
 
+<p align="center">
+  <a href="https://danfy.vercel.app/pt"><img src="./.github/botao.svg" alt="Testar Danfy" width="168"></a><br><sub>Ambiente de testes. Use dados fictícios.</sub>
+</p>
+
 Recebeu uma nota fiscal de serviço em XML e precisa de uma versão para leitura ou impressão? O Danfy transforma o XML da NFS-e Nacional em um DANFSe em PDF.
 
 **TypeScript · Next.js · Supabase · pnpm · Turborepo**
